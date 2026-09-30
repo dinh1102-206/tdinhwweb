@@ -1,7 +1,7 @@
 FROM node:20-alpine
 
 # Cài đặt Python3 để chạy module Obfuscator
-RUN apk add --no-cache python3 py3-pip
+RUN apk add --no-cache python3 py3-pip && ln -sf /usr/bin/python3 /usr/bin/python
 
 WORKDIR /app
 

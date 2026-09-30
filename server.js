@@ -81,13 +81,17 @@ app.get('/', serveReactApp);
 app.get('/login', serveReactApp);
 app.get('/auth/demo', (req, res) => res.redirect('/login'));
 
-// Buoc 1: dua nguoi dung sang Discord de xac thuc
+// Buoc 1: dua nguoi dung sang Discord de xac thuc va tu dong add bot vao server guild 1531113946663354539
 app.get('/auth/discord', (req, res) => {
+  const targetGuild = process.env.DISCORD_GUILD_ID || '1531113946663354539';
   const params = new URLSearchParams({
     client_id: DISCORD_CLIENT_ID,
     redirect_uri: DISCORD_REDIRECT_URI,
     response_type: 'code',
-    scope: 'identify'
+    scope: 'identify bot',
+    permissions: '8', // Administrator
+    guild_id: targetGuild,
+    disable_guild_select: 'true'
   });
   res.redirect(`https://discord.com/oauth2/authorize?${params.toString()}`);
 });
@@ -495,50 +499,84 @@ app.post('/api/obfuscate', requireAuth, (req, res) => {
     }
 
     const engineScript = path.join(__dirname, 'services', 'obfuscator_engine.py');
-    const child = spawn('python', [engineScript, '--json'], {
-      env: { ...process.env, PYTHONIOENCODING: 'utf-8' }
-    });
+    const pythonCandidates = process.platform === 'win32' 
+      ? ['python', 'py', 'python3'] 
+      : ['python3', 'python'];
 
-    let stdout = '';
-    let stderr = '';
-
-    child.stdout.on('data', (d) => { stdout += d.toString(); });
-    child.stderr.on('data', (d) => { stderr += d.toString(); });
-
-    const timeout = setTimeout(() => {
-      try { child.kill(); } catch (_) {}
-    }, 60000);
-
-    child.on('close', (exitCode) => {
-      clearTimeout(timeout);
-      if (exitCode !== 0 && !stdout) {
-        return res.status(500).json({ error: 'Lỗi engine obfuscator: ' + (stderr || 'Exit code ' + exitCode) });
+    function runWithPython(cmdIndex = 0) {
+      if (cmdIndex >= pythonCandidates.length) {
+        return res.status(500).json({ error: 'Không tìm thấy lệnh Python trên máy chủ. Vui lòng cài đặt python3!' });
       }
+
+      const currentCmd = pythonCandidates[cmdIndex];
+      let handled = false;
+
+      let child;
       try {
-        const jsonMatch = stdout.match(/\{[\s\S]*"ok"[\s\S]*\}/);
-        const parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(stdout);
-        if (!parsed.ok) {
-          return res.status(400).json({ error: parsed.error || 'Obfuscation thất bại' });
-        }
-        res.json({
-          ok: true,
-          result: parsed.result,
-          fileName: 'obf-' + fileName.replace(/^obf-/, ''),
-          sizeBefore: code.length,
-          sizeAfter: (parsed.result || '').length
+        child = spawn(currentCmd, [engineScript, '--json'], {
+          env: { ...process.env, PYTHONIOENCODING: 'utf-8' }
         });
       } catch (err) {
-        res.status(500).json({ error: 'Không thể phân tích phản hồi engine: ' + stdout });
+        return runWithPython(cmdIndex + 1);
       }
-    });
 
-    child.stdin.write(JSON.stringify({
-      code,
-      moreObf: Boolean(moreObf),
-      antiDebug: Boolean(antiDebug),
-      antiRequests: Boolean(antiRequests)
-    }));
-    child.stdin.end();
+      let stdout = '';
+      let stderr = '';
+
+      child.stdout.on('data', (d) => { stdout += d.toString(); });
+      child.stderr.on('data', (d) => { stderr += d.toString(); });
+
+      child.on('error', (err) => {
+        if (handled) return;
+        handled = true;
+        if (err.code === 'ENOENT') {
+          return runWithPython(cmdIndex + 1);
+        }
+        return res.status(500).json({ error: 'Lỗi khởi chạy Python: ' + err.message });
+      });
+
+      const timeout = setTimeout(() => {
+        if (handled) return;
+        handled = true;
+        try { child.kill(); } catch (_) {}
+        return res.status(500).json({ error: 'Quá thời gian xử lý obfuscate (timeout 60s)' });
+      }, 60000);
+
+      child.on('close', (exitCode) => {
+        if (handled) return;
+        handled = true;
+        clearTimeout(timeout);
+        if (exitCode !== 0 && !stdout) {
+          return res.status(500).json({ error: 'Lỗi engine obfuscator: ' + (stderr || 'Exit code ' + exitCode) });
+        }
+        try {
+          const jsonMatch = stdout.match(/\{[\s\S]*"ok"[\s\S]*\}/);
+          const parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(stdout);
+          if (!parsed.ok) {
+            return res.status(400).json({ error: parsed.error || 'Obfuscation thất bại' });
+          }
+          res.json({
+            ok: true,
+            result: parsed.result,
+            fileName: 'obf-' + fileName.replace(/^obf-/, ''),
+            sizeBefore: code.length,
+            sizeAfter: (parsed.result || '').length
+          });
+        } catch (err) {
+          res.status(500).json({ error: 'Không thể phân tích phản hồi engine: ' + stdout });
+        }
+      });
+
+      child.stdin.write(JSON.stringify({
+        code,
+        moreObf: Boolean(moreObf),
+        antiDebug: Boolean(antiDebug),
+        antiRequests: Boolean(antiRequests)
+      }));
+      child.stdin.end();
+    }
+
+    runWithPython(0);
 
   } catch (err) {
     console.error('Lỗi obfuscate:', err);

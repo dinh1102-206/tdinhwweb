@@ -305,6 +305,22 @@ export default function TokenManagerView({ sessions, onRefresh }) {
 
             <button 
               type="button"
+              onClick={() => {
+                if (!sessions || sessions.length === 0) return;
+                const all = sessions.map(s => s.token || s.tokenPreview).filter(Boolean).join('\n');
+                navigator.clipboard.writeText(all);
+                setStatusMsg(`Đã sao chép toàn bộ ${sessions.length} token đầy đủ vào clipboard!`);
+                setTimeout(() => setStatusMsg(''), 3000);
+              }}
+              disabled={totalTokens === 0}
+              className="btn-neya btn-neya-ghost"
+              style={{ padding: '7px 14px', fontSize: '11px' }}
+            >
+              <Copy size={12} /> Sao chép tất cả
+            </button>
+
+            <button 
+              type="button"
               onClick={handleExportTokens}
               disabled={totalTokens === 0}
               className="btn-neya btn-neya-ghost"

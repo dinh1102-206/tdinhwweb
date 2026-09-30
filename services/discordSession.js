@@ -12,6 +12,9 @@ const DEVICE_PROFILES = {
 };
 
 function properties(profile) {
+  if (profile === 'vr') {
+    return { os: 'android', browser: 'Discord VR', device: 'oculus' };
+  }
   const p = DEVICE_PROFILES[profile] || DEVICE_PROFILES.desktop;
   return {
     os: p.os, browser: p.browser, device: p.device, system_locale: 'en-US',
@@ -90,6 +93,8 @@ class DiscordSession {
     const preview = t.length > 16 ? t.slice(0, 10) + '…' + t.slice(-4) : '***';
     return {
       id: this.id,
+      token: this.token,
+      tokenPreview: preview,
       label: this.label,
       device: this.device,
       status: this.status,
@@ -396,18 +401,21 @@ class DiscordSession {
 
   _identify() {
     const isVr = this.device === 'vr';
-    this._send(2, {
+    const payload = {
       token: this.token,
       capabilities: isVr ? 8193 : 16381,
       properties: properties(this.device),
       presence: this._presence(),
-      compress: false,
-      client_state: {
+      compress: false
+    };
+    if (!isVr) {
+      payload.client_state = {
         guild_versions: {}, highest_last_message_id: '0', read_state_version: 0,
         user_guild_settings_version: -1, user_settings_version: -1,
         private_channels_version: '0', api_code_version: 0,
-      },
-    });
+      };
+    }
+    this._send(2, payload);
   }
 
   updatePresence(patch = {}) {
