@@ -6,11 +6,14 @@ import Hero from './components/Hero';
 import Features from './components/Features';
 import Dashboard from './components/Dashboard';
 import { getBackendBase, setBackendBase, isHostedOnPages, resolveBackendUrl } from './utils/backendConfig';
+import { parseCurrentRoute, updateUrl } from './utils/router';
 import './styles/neya-theme.css';
 
 export default function App() {
+  const initialRoute = parseCurrentRoute();
   const [user, setUser] = useState(null);
-  const [activeView, setActiveView] = useState('landing');
+  const [activeView, setActiveView] = useState(initialRoute.view);
+  const [activeTab, setActiveTab] = useState(initialRoute.tab);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState('');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -24,10 +27,16 @@ export default function App() {
       if (res.ok) {
         const data = await res.json();
         setUser(data);
-        setActiveView('dashboard');
+        const currentRoute = parseCurrentRoute();
+        const targetView = currentRoute.view === 'landing' && (window.location.pathname === '/' || window.location.pathname.endsWith('/')) ? 'dashboard' : currentRoute.view;
+        const targetTab = currentRoute.tab || 'tokens';
+        setActiveView(targetView);
+        setActiveTab(targetTab);
+        updateUrl(targetView, targetTab);
       } else {
         setUser(null);
         setActiveView('landing');
+        updateUrl('landing');
       }
     } catch (_) {
       setUser(null);
@@ -39,6 +48,15 @@ export default function App() {
 
   useEffect(() => {
     fetchUser();
+
+    const handlePopState = () => {
+      const route = parseCurrentRoute();
+      setActiveView(route.view);
+      if (route.tab) setActiveTab(route.tab);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('hashchange', handlePopState);
 
     // Check for login errors in URL
     const params = new URLSearchParams(window.location.search);
@@ -54,7 +72,29 @@ export default function App() {
       // Clean query string from browser URL
       window.history.replaceState({}, document.title, window.location.pathname);
     }
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('hashchange', handlePopState);
+    };
   }, []);
+
+  const handleSelectView = (view, tab) => {
+    if (view === 'dashboard' && !user) {
+      window.location.href = '/auth/discord';
+      return;
+    }
+    const nextTab = tab || (view === 'dashboard' ? (activeTab || 'tokens') : '');
+    setActiveView(view);
+    if (nextTab) setActiveTab(nextTab);
+    updateUrl(view, nextTab);
+  };
+
+  const handleSelectTab = (tab) => {
+    setActiveTab(tab);
+    setActiveView('dashboard');
+    updateUrl('dashboard', tab);
+  };
 
   const handleLogout = async () => {
     try {
@@ -62,6 +102,7 @@ export default function App() {
     } catch (_) {}
     setUser(null);
     setActiveView('landing');
+    updateUrl('landing');
     window.location.href = '/';
   };
 
@@ -104,13 +145,7 @@ export default function App() {
       {/* Top Navbar */}
       <Navbar 
         user={user} 
-        onNavigate={(view) => {
-          if (view === 'dashboard' && !user) {
-            window.location.href = '/auth/discord';
-            return;
-          }
-          setActiveView(view);
-        }} 
+        onNavigate={(view) => handleSelectView(view)} 
         activeTab={activeView}
         onToggleMobileSidebar={() => setMobileSidebarOpen(prev => !prev)}
         onLogout={handleLogout}
@@ -119,17 +154,8 @@ export default function App() {
       {/* View Switcher */}
       {activeView === 'landing' || !user ? (
         <>
-          <Hero onGetStarted={() => {
-            if (user) setActiveView('dashboard');
-            else window.location.href = '/auth/discord';
-          }} />
-          <Features onNavigate={(view) => {
-            if (view === 'dashboard' && !user) {
-              window.location.href = '/auth/discord';
-              return;
-            }
-            setActiveView(view);
-          }} />
+          <Hero onGetStarted={() => handleSelectView('dashboard')} />
+          <Features onNavigate={(view) => handleSelectView(view)} />
         </>
       ) : (
         <Dashboard 
@@ -138,6 +164,8 @@ export default function App() {
           onLogout={handleLogout}
           mobileSidebarOpen={mobileSidebarOpen}
           onCloseMobileSidebar={() => setMobileSidebarOpen(false)}
+          activeTab={activeTab}
+          onSelectTab={handleSelectTab}
         />
       )}
       {/* GitHub Pages Backend Connector Widget */}

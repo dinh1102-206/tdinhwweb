@@ -21,12 +21,12 @@ export default function Features({ onNavigate }) {
   ];
 
   const features = [
-    { icon: <Layers size={18} color="#00f2fe" />, title: 'Đa Session Tokens', desc: 'Nhập hàng loạt token Discord, quản trị độc lập hoặc điều khiển tập trung chỉ với 1 click.' },
-    { icon: <Volume2 size={18} color="#00f2fe" />, title: 'Voice Hang 24/7', desc: 'Tự động treo phòng voice, tự rejoin khi disconnect, chống kick và giữ đèn mic phát sáng.' },
-    { icon: <Sparkles size={18} color="#00f2fe" />, title: 'RPC & Custom Status', desc: 'Tùy biến game Playing, Streaming, Spotify, Meta Quest VR cùng ảnh lớn ảnh nhỏ sắc nét.' },
-    { icon: <Repeat size={18} color="#00f2fe" />, title: 'Treo Trụ & Treo Ngôn', desc: 'Hỗ trợ 2 chế độ độc quyền: Treo Trụ (1 tin nhắn giữ nguyên xuống dòng) & Treo Ngôn (xoay vòng câu).' },
-    { icon: <ShieldCheck size={18} color="#00f2fe" />, title: 'Lưu Hồ Sơ Khách Hàng', desc: 'Bảo lưu vĩnh viễn cấu hình, ghi chú riêng, export file backup JSON token an toàn tuyệt đối.' },
-    { icon: <Coins size={18} color="#00f2fe" />, title: 'Đồng bộ Credit Cloud', desc: 'Hạ tầng Firestore cập nhật số dư credit tức thời, hỗ trợ gói duy trì không giới hạn.' }
+    { id: 'tokens', icon: <Layers size={18} color="#00f2fe" />, title: 'Đa Session Tokens', desc: 'Nhập hàng loạt token Discord, quản trị độc lập hoặc điều khiển tập trung chỉ với 1 click.' },
+    { id: 'voice', icon: <Volume2 size={18} color="#00f2fe" />, title: 'Voice Hang 24/7', desc: 'Tự động treo phòng voice, tự rejoin khi disconnect, chống kick và giữ đèn mic phát sáng.' },
+    { id: 'status', icon: <Sparkles size={18} color="#00f2fe" />, title: 'RPC & Custom Status', desc: 'Tùy biến game Playing, Streaming, Spotify, Meta Quest VR cùng ảnh lớn ảnh nhỏ sắc nét.' },
+    { id: 'ngon', icon: <Repeat size={18} color="#00f2fe" />, title: 'Treo Trụ & Treo Ngôn', desc: 'Hỗ trợ 2 chế độ độc quyền: Treo Trụ (1 tin nhắn giữ nguyên xuống dòng) & Treo Ngôn (xoay vòng câu).' },
+    { id: 'profile', icon: <ShieldCheck size={18} color="#00f2fe" />, title: 'Lưu Hồ Sơ Khách Hàng', desc: 'Bảo lưu vĩnh viễn cấu hình, ghi chú riêng, export file backup JSON token an toàn tuyệt đối.' },
+    { id: 'credits', icon: <Coins size={18} color="#00f2fe" />, title: 'Đồng bộ Credit Cloud', desc: 'Hạ tầng Firestore cập nhật số dư credit tức thời, hỗ trợ gói duy trì không giới hạn.' }
   ];
 
   return (
@@ -81,7 +81,7 @@ export default function Features({ onNavigate }) {
             key={i} 
             className="glass-panel glow-cyan" 
             style={{ padding: '20px', cursor: 'pointer' }}
-            onClick={() => onNavigate('dashboard')}
+            onClick={() => onNavigate('dashboard', f.id)}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
               <div style={{

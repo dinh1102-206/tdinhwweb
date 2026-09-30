@@ -13,7 +13,8 @@ data/users.json
 data/sessions.json
 
 # Build outputs (allow public/dist for direct zero-config production deploy)
-dist/
+/dist/
+!public/dist/
 
 # OS / Editor files
 .DS_Store

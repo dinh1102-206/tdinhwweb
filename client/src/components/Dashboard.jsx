@@ -35,8 +35,18 @@ const VIEW_WALLPAPERS = {
   profile: 'view-profile'
 };
 
-export default function Dashboard({ user, onRefreshUser, onLogout, mobileSidebarOpen, onCloseMobileSidebar }) {
-  const [activeTab, setActiveTab] = useState('tokens');
+export default function Dashboard({ 
+  user, 
+  onRefreshUser, 
+  onLogout, 
+  mobileSidebarOpen, 
+  onCloseMobileSidebar,
+  activeTab: propActiveTab,
+  onSelectTab: propOnSelectTab
+}) {
+  const [internalTab, setInternalTab] = useState('tokens');
+  const activeTab = propActiveTab || internalTab;
+  const setActiveTab = propOnSelectTab || setInternalTab;
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(false);
 
