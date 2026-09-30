@@ -8,6 +8,7 @@ const db = require('./db');
 const sessionManager = require('./services/sessionManager');
 const { TokenRegenerator, regenerateTokens } = require('./services/tokenChanger');
 const logger = require('./services/loggerService');
+const link4mService = require('./services/link4mService');
 
 const {
   DISCORD_CLIENT_ID,
@@ -221,7 +222,7 @@ app.get('/app', requireAuth, serveReactApp);
 app.use('/app-assets', express.static(path.join(__dirname, 'custom-app')));
 
 // ---------------------------------------------------------------------------
-// API: thong tin user + credit + customer profile
+// API: thong tin user + credit + points + customer profile
 // ---------------------------------------------------------------------------
 app.get('/api/me', requireAuth, (req, res) => {
   const user = db.getUser(req.session.discordId);
@@ -235,6 +236,8 @@ app.get('/api/me', requireAuth, (req, res) => {
     isSuperOwner: db.isSuperOwner(user.id),
     isAdmin: db.isAdmin(user.id),
     credits: user.credits,
+    points: user.points !== undefined ? user.points : 0,
+    unlockedFeatures: user.unlockedFeatures || {},
     createdAt: user.createdAt,
     notes: user.notes || '',
     contact: user.contact || '',
@@ -242,6 +245,253 @@ app.get('/api/me', requireAuth, (req, res) => {
     config: user.config || {},
     history: user.history || []
   });
+});
+
+// ---------------------------------------------------------------------------
+// LINK4M SHORTENER & VERIFICATION ROUTES
+// ---------------------------------------------------------------------------
+app.post('/api/link4m/generate', requireAuth, async (req, res) => {
+  try {
+    const originHost = req.get('host') || 'localhost:3000';
+    const result = await link4mService.generateShortLink(req.session.discordId, originHost);
+    res.json(result);
+  } catch (err) {
+    console.error('Lỗi tạo link rút gọn Link4M:', err);
+    res.status(500).json({ error: 'Không thể tạo link rút gọn: ' + err.message });
+  }
+});
+
+app.post('/api/link4m/verify-manual', requireAuth, (req, res) => {
+  const { token } = req.body || {};
+  if (!token) return res.status(400).json({ error: 'Vui lòng cung cấp mã token' });
+
+  const verified = link4mService.verifyToken(token);
+  if (!verified) {
+    return res.status(400).json({ error: 'Mã token không hợp lệ hoặc đã được sử dụng / hết hạn' });
+  }
+
+  // Cộng 10 points cho user hiện tại
+  const updatedUser = db.addPoints(req.session.discordId, 10, 'link4m_bypass');
+  res.json({
+    ok: true,
+    message: '🎉 Chúc mừng! Bạn đã nhận thành công +10 Points!',
+    points: updatedUser ? updatedUser.points : 10
+  });
+});
+
+const handleVerifyLink = async (req, res) => {
+  const token = req.query.token;
+  const verified = link4mService.verifyToken(token);
+
+  if (!verified) {
+    return res.send(`<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lỗi Xác Minh - tdintasked</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 20%, #151828 0%, #080a10 100%);
+      color: #f0f4fc;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: rgba(18, 22, 34, 0.85);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(239, 68, 68, 0.15);
+      backdrop-filter: blur(16px);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+    }
+    .icon { font-size: 56px; margin-bottom: 20px; }
+    h1 { font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 800; color: #ff5252; margin-bottom: 12px; }
+    p { font-size: 14px; color: #94a3b8; line-height: 1.6; margin-bottom: 25px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 28px;
+      background: linear-gradient(135deg, #00f2fe, #4facfe);
+      color: #060913;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 242, 254, 0.3);
+      transition: all 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(0, 242, 254, 0.5); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">⚠️</div>
+    <h1>Xác Minh Thất Bại</h1>
+    <p>Liên kết không hợp lệ, đã hết hạn hoặc đã được sử dụng trước đó. Mỗi link chỉ có hiệu lực nhận thưởng 1 lần duy nhất.</p>
+    <a href="/dashboard" class="btn">Quay lại Dashboard</a>
+  </div>
+</body>
+</html>`);
+  }
+
+  // Cộng 10 points cho user
+  const updatedUser = db.addPoints(verified.userId, 10, 'link4m_bypass');
+  const pointsTotal = updatedUser ? (updatedUser.points || 10) : 10;
+
+  return res.send(`<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vượt Link Thành Công! +10 Points - tdintasked</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 20%, #0d1f2d 0%, #060913 100%);
+      color: #f0f4fc;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: rgba(14, 22, 36, 0.9);
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(0, 242, 254, 0.2);
+      backdrop-filter: blur(20px);
+      border-radius: 22px;
+      padding: 42px;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .icon { font-size: 60px; margin-bottom: 16px; animation: bounce 1s infinite alternate ease-in-out; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-8px); } }
+    h1 { font-family: 'Outfit', sans-serif; font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      background: rgba(56, 239, 125, 0.15);
+      border: 1px solid rgba(56, 239, 125, 0.4);
+      color: #38ef7d;
+      font-weight: 800;
+      font-size: 16px;
+      border-radius: 30px;
+      margin-bottom: 20px;
+    }
+    p { font-size: 14px; color: #94a3b8; line-height: 1.6; margin-bottom: 24px; }
+    .points-box {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px dashed rgba(0, 242, 254, 0.3);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 28px;
+    }
+    .points-val { font-size: 28px; font-weight: 800; color: #00f2fe; font-family: 'Outfit', sans-serif; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #00f2fe, #4facfe);
+      color: #060913;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      border-radius: 12px;
+      box-shadow: 0 4px 25px rgba(0, 242, 254, 0.4);
+      transition: all 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(0, 242, 254, 0.6); }
+    .progress-bar-wrap {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      margin-top: 20px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: #00f2fe;
+      width: 100%;
+      animation: shrink 4s linear forwards;
+    }
+    @keyframes shrink { from { width: 100%; } to { width: 0%; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">💎</div>
+    <h1>Vượt Link Thành Công!</h1>
+    <div class="badge">+10 POINTS NHẬN THƯỞNG</div>
+    <p>Tuyệt vời! Bạn đã vượt liên kết Link4M thành công. 10 Points đã được cộng thẳng vào số dư của bạn.</p>
+    <div class="points-box">
+      <div style="font-size: 12px; color: #828ca0; margin-bottom: 4px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Số dư Points hiện tại</div>
+      <div class="points-val">💎 ${pointsTotal} Points</div>
+    </div>
+    <a href="/dashboard" class="btn">Vào Dashboard Ngay (<span id="timer">4</span>s)</a>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar"></div>
+    </div>
+  </div>
+  <script>
+    let timeLeft = 4;
+    const timerElem = document.getElementById('timer');
+    const interval = setInterval(() => {
+      timeLeft--;
+      if (timerElem) timerElem.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(interval);
+        window.location.href = '/dashboard';
+      }
+    }, 1000);
+  </script>
+</body>
+</html>`);
+};
+
+app.get('/verify-link/:slug', handleVerifyLink);
+app.get('/verify-link', handleVerifyLink);
+
+// ---------------------------------------------------------------------------
+// FEATURE UNLOCK & STATUS APIS
+// ---------------------------------------------------------------------------
+app.get('/api/features/status', requireAuth, (req, res) => {
+  const status = db.getUserFeaturesStatus(req.session.discordId);
+  res.json({ ok: true, ...status });
+});
+
+app.post('/api/features/unlock', requireAuth, (req, res) => {
+  const { featureId, planKey } = req.body || {};
+  if (!featureId || !planKey) {
+    return res.status(400).json({ error: 'Vui lòng cung cấp featureId và planKey' });
+  }
+
+  try {
+    const result = db.unlockFeature(req.session.discordId, featureId, planKey);
+    const updatedStatus = db.getUserFeaturesStatus(req.session.discordId);
+    res.json({ ok: true, result, status: updatedStatus });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 app.get('/api/config', requireAuth, (req, res) => {
@@ -405,6 +655,9 @@ app.post('/api/sessions/:id/voice', requireAuth, (req, res) => {
 });
 
 app.post('/api/sessions/:id/spam', requireAuth, (req, res) => {
+  if (!db.isFeatureUnlocked(req.session.discordId, 'ngon')) {
+    return res.status(403).json({ error: 'Tính năng Treo Trụ & Treo Ngôn đang bị khóa. Vui lòng mở khóa bằng Points!' });
+  }
   const s = sessionManager.get(req.params.id, req.session.discordId);
   if (!s) return res.status(404).json({ error: 'not found' });
   const b = req.body || {};
@@ -448,6 +701,9 @@ app.post('/api/sessions/voice-all', requireAuth, (req, res) => {
 });
 
 app.post('/api/sessions/spam-all', requireAuth, (req, res) => {
+  if (!db.isFeatureUnlocked(req.session.discordId, 'ngon')) {
+    return res.status(403).json({ error: 'Tính năng Treo Trụ & Treo Ngôn đang bị khóa. Vui lòng mở khóa bằng Points!' });
+  }
   const b = req.body || {};
   const count = sessionManager.spamAll(req.session.discordId, b.action !== 'stop');
   res.json({ ok: true, count });
@@ -457,6 +713,9 @@ app.post('/api/sessions/spam-all', requireAuth, (req, res) => {
 // TOKEN CHANGER API (tdinh handoff regenerator)
 // ---------------------------------------------------------------------------
 app.post('/api/tokens/change', requireAuth, async (req, res) => {
+  if (!db.isFeatureUnlocked(req.session.discordId, 'changer')) {
+    return res.status(403).json({ error: 'Tính năng Token Changer đang bị khóa. Vui lòng mở khóa bằng Points!' });
+  }
   try {
     const { tokens, applyToSessions } = req.body || {};
     let tokenList = [];
@@ -505,6 +764,9 @@ app.post('/api/tokens/change', requireAuth, async (req, res) => {
 });
 
 app.post('/api/sessions/:id/regenerate-token', requireAuth, async (req, res) => {
+  if (!db.isFeatureUnlocked(req.session.discordId, 'changer')) {
+    return res.status(403).json({ error: 'Tính năng Token Changer đang bị khóa. Vui lòng mở khóa bằng Points!' });
+  }
   try {
     const result = await sessionManager.regenerateToken(req.params.id, req.session.discordId);
     if (!result.success) {
@@ -531,6 +793,9 @@ app.post('/api/logs/clear', requireAuth, (req, res) => {
 });
 
 app.post('/api/webhook/test', requireAuth, async (req, res) => {
+  if (!db.isFeatureUnlocked(req.session.discordId, 'webhook')) {
+    return res.status(403).json({ error: 'Tính năng Discord Webhook đang bị khóa. Vui lòng mở khóa bằng Points!' });
+  }
   const { url, title, description } = req.body || {};
   if (!url || !url.startsWith('https://discord.com/api/webhooks/')) {
     return res.status(400).json({ error: 'Webhook URL Discord không hợp lệ. Phải bắt đầu bằng https://discord.com/api/webhooks/' });
@@ -556,6 +821,9 @@ app.post('/api/webhook/test', requireAuth, async (req, res) => {
 
 // BATCH TOKEN CHECKER & ACCOUNT INSPECTOR API
 app.post('/api/tokens/check-batch', requireAuth, async (req, res) => {
+  if (!db.isFeatureUnlocked(req.session.discordId, 'checker')) {
+    return res.status(403).json({ error: 'Tính năng Token Checker Pro đang bị khóa. Vui lòng mở khóa bằng Points!' });
+  }
   const { tokens = [] } = req.body || {};
   if (!Array.isArray(tokens) || tokens.length === 0) {
     return res.status(400).json({ error: 'Vui lòng cung cấp danh sách token cần kiểm tra' });
@@ -632,6 +900,9 @@ app.post('/api/tokens/check-batch', requireAuth, async (req, res) => {
 // PYTHON OBFUSCATOR API (Tsunami / PyMeomeo Engine)
 // ---------------------------------------------------------------------------
 app.post('/api/obfuscate', requireAuth, (req, res) => {
+  if (!db.isFeatureUnlocked(req.session.discordId, 'obfuscator')) {
+    return res.status(403).json({ error: 'Tính năng Python Obfuscator đang bị khóa. Vui lòng mở khóa bằng Points!' });
+  }
   try {
     const { code, fileName = 'script.py', moreObf, antiDebug, antiRequests } = req.body || {};
     if (!code || typeof code !== 'string' || !code.trim()) {
