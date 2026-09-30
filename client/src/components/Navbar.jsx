@@ -7,6 +7,7 @@ import {
   ArrowRight, 
   LogOut 
 } from 'lucide-react';
+import { resolveBackendUrl } from '../utils/backendConfig';
 
 export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSidebar, onLogout }) {
   useEffect(() => {
@@ -161,7 +162,7 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <a 
-              href="/auth/discord" 
+              href={resolveBackendUrl('/auth/discord')} 
               className="btn-neya btn-neya-discord glow-effect"
               style={{ padding: '7px 16px', fontSize: '12px', borderRadius: '6px' }}
             >

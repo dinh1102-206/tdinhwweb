@@ -12,6 +12,7 @@ import {
   Terminal,
   ArrowRight
 } from 'lucide-react';
+import { resolveBackendUrl } from '../utils/backendConfig';
 
 export default function Hero({ onGetStarted }) {
   return (
@@ -63,7 +64,7 @@ export default function Hero({ onGetStarted }) {
 
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
           <a 
-            href="/auth/discord" 
+            href={resolveBackendUrl('/auth/discord')} 
             className="btn-neya btn-neya-discord glow-effect"
             style={{ padding: '12px 28px', fontSize: '15px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
           >

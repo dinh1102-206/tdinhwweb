@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, X, Server, Check } from 'lucide-react';
 import SecurityGuard from './components/SecurityGuard';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Features from './components/Features';
 import Dashboard from './components/Dashboard';
+import { getBackendBase, setBackendBase, isHostedOnPages, resolveBackendUrl } from './utils/backendConfig';
 import './styles/neya-theme.css';
 
 export default function App() {
@@ -13,6 +14,9 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState('');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [showConfigModal, setShowConfigModal] = useState(false);
+  const [backendInput, setBackendInput] = useState(getBackendBase());
+  const isPages = isHostedOnPages();
 
   const fetchUser = async () => {
     try {
@@ -135,6 +139,127 @@ export default function App() {
           mobileSidebarOpen={mobileSidebarOpen}
           onCloseMobileSidebar={() => setMobileSidebarOpen(false)}
         />
+      )}
+      {/* GitHub Pages Backend Connector Widget */}
+      {isPages && (
+        <>
+          <div style={{
+            position: 'fixed',
+            bottom: '16px',
+            right: '16px',
+            zIndex: 9999
+          }}>
+            <button
+              type="button"
+              onClick={() => setShowConfigModal(true)}
+              className="btn-neya btn-neya-ghost"
+              style={{
+                background: 'rgba(8, 10, 15, 0.92)',
+                border: '1px solid rgba(0, 242, 254, 0.4)',
+                boxShadow: '0 4px 20px rgba(0, 0, 0, 0.6), 0 0 10px rgba(0, 242, 254, 0.2)',
+                padding: '7px 12px',
+                fontSize: '11px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px'
+              }}
+            >
+              <Server size={13} style={{ color: '#00f2fe' }} />
+              <span>{backendInput ? 'Backend: Connected' : '⚙️ Cấu hình Backend API'}</span>
+            </button>
+          </div>
+
+          {showConfigModal && (
+            <div style={{
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              background: 'rgba(0, 0, 0, 0.8)',
+              backdropFilter: 'blur(8px)',
+              zIndex: 10000,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '16px'
+            }}>
+              <div className="glass-panel" style={{
+                maxWidth: '460px',
+                width: '100%',
+                padding: '24px',
+                position: 'relative'
+              }}>
+                <button
+                  type="button"
+                  onClick={() => setShowConfigModal(false)}
+                  style={{
+                    position: 'absolute',
+                    top: '16px',
+                    right: '16px',
+                    background: 'none',
+                    border: 'none',
+                    color: '#848e9f',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <X size={18} />
+                </button>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+                  <Server size={18} style={{ color: '#00f2fe' }} />
+                  <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#f5f7fc' }}>
+                    Kết Nối Backend (GitHub Pages)
+                  </h3>
+                </div>
+
+                <p style={{ fontSize: '12px', color: '#9ba4b5', lineHeight: 1.5, marginBottom: '16px' }}>
+                  GitHub Pages chỉ chạy giao diện tĩnh (HTML/CSS/JS). Để dùng các tính năng Bot Discord, Voice 24/7, Treo ngôn, và Obfuscator, bạn hãy nhập URL của máy chủ Backend (VD: link deploy trên Render.com hoặc VPS):
+                </p>
+
+                <div style={{ marginBottom: '16px' }}>
+                  <label className="neya-label">Địa chỉ Backend Server URL</label>
+                  <input
+                    type="url"
+                    className="neya-input mono"
+                    placeholder="https://tdinhwweb.onrender.com"
+                    value={backendInput}
+                    onChange={(e) => setBackendInput(e.target.value)}
+                  />
+                  <span style={{ fontSize: '10px', color: '#616a7d', marginTop: '4px', display: 'block' }}>
+                    Ví dụ: https://tdinhwweb.onrender.com hoặc https://api.yourdomain.com
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+                  <button
+                    type="button"
+                    className="btn-neya btn-neya-ghost"
+                    onClick={() => {
+                      setBackendBase('');
+                      setBackendInput('');
+                      setShowConfigModal(false);
+                      window.location.reload();
+                    }}
+                  >
+                    Xóa kết nối
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-neya btn-neya-cyan"
+                    onClick={() => {
+                      setBackendBase(backendInput);
+                      setShowConfigModal(false);
+                      window.location.reload();
+                    }}
+                  >
+                    <Check size={14} /> Lưu & Áp dụng
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
