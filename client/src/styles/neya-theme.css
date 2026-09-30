@@ -1,33 +1,32 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&display=swap');
 
 :root {
-  --bg-deep: #050608;
-  --bg-surface: rgba(8, 10, 15, 0.68);
-  --bg-surface-elevated: rgba(12, 16, 24, 0.82);
-  --bg-input: rgba(4, 5, 8, 0.65);
+  --bg-deep: #07090e;
+  --bg-surface: rgba(13, 17, 24, 0.72);
+  --bg-surface-elevated: rgba(18, 24, 38, 0.85);
+  --bg-input: rgba(6, 8, 13, 0.75);
   
-  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.2);
   --border-active: rgba(0, 242, 254, 0.5);
-  --border-hover: rgba(255, 255, 255, 0.22);
   
-  --text-main: #f5f7fc;
-  --text-muted: #9ba4b5;
-  --text-dim: #616a7d;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
   
   --cyan-neon: #00f2fe;
+  --cyan-glow: rgba(0, 242, 254, 0.25);
   --green-neon: #38ef7d;
-  --purple-neon: #b388ff;
-  --red-neon: #ff4b4b;
-  --amber-neon: #ffb703;
+  --purple-neon: #a78bfa;
+  --red-neon: #f87171;
+  --amber-neon: #fbbf24;
   
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Syne', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Outfit', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
   
-  --header-height: 58px;
-  --sidebar-width: 228px;
-  
-  --wallpaper-current: url('/wallpapers/creation-ascii.png');
+  --header-height: 60px;
+  --sidebar-width: 240px;
 }
 
 * {
@@ -50,10 +49,19 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   position: relative;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-/* NỀN CỰC KỲ RÕ RÀNG, ĐỘ TƯƠNG PHẢN CAO, TỪNG PHẦN CÓ NỀN RIÊNG */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+/* Atmospheric Ambient Mesh Glow (Replaces busy wallpapers with luxury dark aesthetic) */
 body::before {
   content: '';
   position: fixed;
@@ -63,73 +71,15 @@ body::before {
   bottom: 0;
   z-index: -2;
   background-image: 
-    linear-gradient(180deg, rgba(4, 5, 7, 0.42) 0%, rgba(4, 5, 7, 0.62) 55%, rgba(4, 5, 7, 0.88) 100%),
-    var(--wallpaper-current);
-  background-position: center center;
-  background-size: cover;
+    radial-gradient(circle at 50% -10%, rgba(0, 242, 254, 0.08) 0%, transparent 60%),
+    radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.06) 0%, transparent 45%),
+    radial-gradient(circle at 10% 40%, rgba(56, 189, 248, 0.04) 0%, transparent 40%);
   background-repeat: no-repeat;
   background-attachment: fixed;
-  filter: brightness(1.05) contrast(1.12);
-  transition: background-image 0.35s ease;
   pointer-events: none;
 }
 
-/* 1. Trang chủ / Landing / Sảnh: Bàn tay Creation Ascii */
-body.view-landing::before {
-  --wallpaper-current: url('/wallpapers/creation-ascii.png');
-  background-position: center 35%;
-}
-
-/* 2. Mục Quản lý Token: Kali Linux Cyber Dragon & Hacker Boy */
-body.view-tokens::before {
-  --wallpaper-current: url('/wallpapers/kali-dragon.png');
-  background-position: center 30%;
-}
-
-/* 3. Mục Voice 24/7 & Status RPC: Terminal Code Stacktrace & Anime Boy */
-body.view-voice::before,
-body.view-status::before {
-  --wallpaper-current: url('/wallpapers/terminal-code.png');
-  background-position: center 25%;
-}
-
-/* 4. Mục Treo Trụ & Treo Ngôn: Thần Chết Grim Reaper Minimal Dark */
-body.view-ngon::before {
-  --wallpaper-current: url('/wallpapers/grim-reaper.png');
-  background-position: center right;
-}
-
-/* 5. Mục Đổi Định Dạng Token: Kali Cyber */
-body.view-changer::before {
-  --wallpaper-current: url('/wallpapers/kali-dragon.png');
-  background-position: center 35%;
-}
-
-/* 6. Mục Hồ sơ Khách Hàng: Bàn tay Creation Ascii */
-body.view-profile::before {
-  --wallpaper-current: url('/wallpapers/creation-ascii.png');
-  background-position: center 30%;
-}
-
-/* 7. Mục Nạp Credit: Grim Reaper */
-body.view-credits::before {
-  --wallpaper-current: url('/wallpapers/grim-reaper.png');
-  background-position: center right;
-}
-
-/* 8. Mục Python Obfuscator: Terminal Code Stacktrace */
-body.view-obfuscator::before {
-  --wallpaper-current: url('/wallpapers/terminal-code.png');
-  background-position: center 25%;
-}
-
-/* 9. Mục Admin Root Panel: The Creation Ascii */
-body.view-admin::before {
-  --wallpaper-current: url('/wallpapers/creation-ascii.png');
-  background-position: center 30%;
-}
-
-/* Lớp Vignette viền màn hình siêu mỏng, giữ ảnh sáng rõ */
+/* Subtle Modern High-Tech Grid Pattern */
 body::after {
   content: '';
   position: fixed;
@@ -139,86 +89,89 @@ body::after {
   bottom: 0;
   z-index: -1;
   background-image: 
-    radial-gradient(ellipse at 50% 30%, rgba(0, 242, 254, 0.05) 0%, transparent 65%),
-    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 36px;
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
   pointer-events: none;
 }
 
-/* Minimal Scrollbars */
-::-webkit-scrollbar { width: 5px; height: 5px; }
+/* Minimal Modern Scrollbars */
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--cyan-neon); }
 
-/* Typography */
+/* Typography Helpers */
 .mono { font-family: var(--font-mono); }
-.font-display { font-family: var(--font-display); }
+.font-display { font-family: var(--font-heading); }
 .lc { text-transform: lowercase; }
 
-/* Obsidian Glass Panels - Trong suốt hơn để thấy rõ nền */
+/* Obsidian Luxury Glass Panels */
 .glass-panel {
   background: var(--bg-surface);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-panel:hover {
   border-color: var(--border-hover);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 
 .glass-panel.glow-cyan {
-  border-color: rgba(0, 242, 254, 0.25);
+  border-color: rgba(0, 242, 254, 0.2);
 }
 
 .glass-panel.glow-cyan:hover {
-  border-color: rgba(0, 242, 254, 0.5);
-  box-shadow: 0 10px 30px rgba(0, 242, 254, 0.12);
+  border-color: rgba(0, 242, 254, 0.45);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), 0 0 25px rgba(0, 242, 254, 0.12);
 }
 
 /* Pill Badges */
 .pill-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
+  gap: 6px;
+  padding: 4px 10px;
   border-radius: 6px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   color: var(--text-muted);
 }
 
 .pill-badge.active {
-  background: rgba(0, 242, 254, 0.12);
+  background: rgba(0, 242, 254, 0.1);
   border-color: rgba(0, 242, 254, 0.35);
   color: var(--cyan-neon);
+  box-shadow: 0 0 12px rgba(0, 242, 254, 0.15);
 }
 
 .pill-badge.success {
-  background: rgba(56, 239, 125, 0.12);
+  background: rgba(56, 239, 125, 0.1);
   border-color: rgba(56, 239, 125, 0.35);
   color: var(--green-neon);
 }
 
-/* Modern Tactical Buttons */
+/* Modern Tactical SaaS Buttons */
 .btn-neya {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   padding: 8px 16px;
-  border-radius: 7px;
-  font-size: 12px;
-  font-weight: 700;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   text-decoration: none;
   border: 1px solid transparent;
   outline: none;
@@ -226,84 +179,87 @@ body::after {
 }
 
 .btn-neya-primary {
-  background: #ffffff;
-  color: #000000;
-  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, #00f2fe 0%, #00b4d8 100%);
+  color: #040810;
+  font-weight: 800;
+  box-shadow: 0 4px 18px rgba(0, 242, 254, 0.3);
 }
 
 .btn-neya-primary:hover {
-  background: #e4e7ed;
+  background: linear-gradient(135deg, #38f8ff 0%, #00c4e8 100%);
   transform: translateY(-1px);
-  box-shadow: 0 4px 18px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 24px rgba(0, 242, 254, 0.45);
 }
 
 .btn-neya-cyan {
-  background: var(--cyan-neon);
-  color: #000000;
+  background: linear-gradient(135deg, #00f2fe 0%, #00b4d8 100%);
+  color: #040810;
   font-weight: 800;
-  box-shadow: 0 2px 14px rgba(0, 242, 254, 0.25);
+  box-shadow: 0 4px 18px rgba(0, 242, 254, 0.3);
 }
 
 .btn-neya-cyan:hover {
-  background: #38f8ff;
+  background: linear-gradient(135deg, #38f8ff 0%, #00c4e8 100%);
   transform: translateY(-1px);
-  box-shadow: 0 4px 20px rgba(0, 242, 254, 0.45);
+  box-shadow: 0 6px 24px rgba(0, 242, 254, 0.45);
 }
 
 .btn-neya-ghost {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.04);
   color: var(--text-main);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .btn-neya-ghost:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
   transform: translateY(-1px);
 }
 
 .btn-neya-danger {
-  background: rgba(255, 75, 75, 0.12);
-  color: #ff6b6b;
-  border: 1px solid rgba(255, 75, 75, 0.35);
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
 .btn-neya-danger:hover {
-  background: rgba(255, 75, 75, 0.22);
-  border-color: #ff4b4b;
+  background: rgba(239, 68, 68, 0.22);
+  border-color: #ef4444;
   color: #ffffff;
   transform: translateY(-1px);
 }
 
 .btn-neya-discord {
-  background: #5865F2;
+  background: linear-gradient(135deg, #5865F2 0%, #4752c4 100%);
   color: #ffffff;
-  box-shadow: 0 4px 16px rgba(88, 101, 242, 0.35);
+  font-weight: 700;
+  box-shadow: 0 4px 20px rgba(88, 101, 242, 0.4);
 }
 
 .btn-neya-discord:hover {
-  background: #4752c4;
+  background: linear-gradient(135deg, #6775f5 0%, #5865F2 100%);
   transform: translateY(-1px);
+  box-shadow: 0 6px 26px rgba(88, 101, 242, 0.55);
 }
 
-/* Compact & Sharp Inputs */
+/* Sharp Modern Inputs & Textareas */
 .neya-input, .neya-select, .neya-textarea {
   width: 100%;
-  padding: 8px 12px;
-  border-radius: 7px;
+  padding: 10px 14px;
+  border-radius: 8px;
   background: var(--bg-input);
   border: 1px solid var(--border-subtle);
   color: var(--text-main);
   font-family: var(--font-sans);
   font-size: 13px;
   outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: all 0.18s ease;
 }
 
 .neya-input:focus, .neya-select:focus, .neya-textarea:focus {
   border-color: var(--cyan-neon);
-  box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
-  background: rgba(6, 8, 14, 0.85);
+  box-shadow: 0 0 0 3px rgba(0, 242, 254, 0.15);
+  background: rgba(8, 11, 18, 0.95);
 }
 
 .neya-label {
@@ -311,29 +267,12 @@ body::after {
   font-size: 11px;
   font-weight: 700;
   color: var(--text-muted);
-  margin-bottom: 5px;
+  margin-bottom: 6px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
-/* Layout: Header & Dashboard */
-.td-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--header-height);
-  z-index: 100;
-  background: rgba(5, 6, 8, 0.82);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-bottom: 1px solid var(--border-subtle);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 20px;
-}
-
+/* Dashboard Shell Layout */
 .dashboard-container {
   display: flex;
   min-height: 100vh;
@@ -342,14 +281,14 @@ body::after {
 
 .dashboard-sidebar {
   width: var(--sidebar-width);
-  padding: 14px 10px;
+  padding: 18px 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   border-right: 1px solid var(--border-subtle);
-  background: rgba(5, 6, 8, 0.78);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(7, 9, 14, 0.88);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   position: fixed;
   top: var(--header-height);
   bottom: 0;
@@ -362,7 +301,7 @@ body::after {
 .dashboard-main {
   flex: 1;
   margin-left: var(--sidebar-width);
-  padding: 20px 28px;
+  padding: 28px 36px;
   max-width: 1560px;
   width: calc(100% - var(--sidebar-width));
 }
@@ -370,29 +309,30 @@ body::after {
 @media (max-width: 960px) {
   .dashboard-sidebar {
     transform: translateX(-100%);
-    width: 250px;
+    width: 260px;
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .dashboard-sidebar.open {
     transform: translateX(0);
-    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.8);
+    box-shadow: 10px 0 50px rgba(0, 0, 0, 0.9);
   }
   .dashboard-main {
     margin-left: 0;
     width: 100%;
-    padding: 16px 12px;
+    padding: 20px 14px;
   }
 }
 
-/* Nav Link Item */
+/* Sidebar Navigation Items */
 .sidebar-nav-item {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 8px 11px;
-  border-radius: 7px;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-family: var(--font-sans);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-muted);
   background: transparent;
   border: 1px solid transparent;
@@ -401,17 +341,18 @@ body::after {
   width: 100%;
   text-align: left;
   margin-bottom: 3px;
+  position: relative;
 }
 
 .sidebar-nav-item:hover {
-  color: var(--text-main);
+  color: #ffffff;
   background: rgba(255, 255, 255, 0.05);
 }
 
 .sidebar-nav-item.active {
   color: var(--cyan-neon);
-  background: rgba(0, 242, 254, 0.09);
-  border-color: rgba(0, 242, 254, 0.25);
+  background: linear-gradient(90deg, rgba(0, 242, 254, 0.12) 0%, rgba(0, 242, 254, 0.02) 100%);
+  border-left: 3px solid var(--cyan-neon);
   font-weight: 700;
 }
 
@@ -419,10 +360,10 @@ body::after {
 .discord-preview-card {
   width: 320px;
   background: #111214;
-  border-radius: 12px;
+  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 242, 254, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 24px rgba(0, 242, 254, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   transition: transform 0.3s ease;
 }
 
@@ -485,8 +426,8 @@ body::after {
 
 .discord-rpc-box {
   background: #1e1f22;
-  border-radius: 7px;
-  padding: 9px;
+  border-radius: 8px;
+  padding: 10px;
   margin-top: 8px;
 }
 
@@ -501,21 +442,21 @@ body::after {
 
 .discord-rpc-content {
   display: flex;
-  gap: 9px;
+  gap: 10px;
   align-items: center;
 }
 
 .discord-rpc-image-wrap {
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
 }
 
 .discord-rpc-large-img {
-  width: 42px;
-  height: 42px;
-  border-radius: 6px;
+  width: 44px;
+  height: 44px;
+  border-radius: 7px;
   object-fit: cover;
 }
 
@@ -523,15 +464,15 @@ body::after {
   position: absolute;
   bottom: -3px;
   right: -3px;
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   border: 2px solid #1e1f22;
   object-fit: cover;
 }
 
 .discord-rpc-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: #f2f3f5;
   line-height: 1.2;
@@ -541,4 +482,14 @@ body::after {
   font-size: 11px;
   color: #b5bac1;
   line-height: 1.3;
+}
+
+/* Spinner Animation */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
 }

@@ -34,21 +34,20 @@ export default function Hero({ onGetStarted }) {
         </div>
         
         <h1 style={{
-          fontSize: 'clamp(34px, 4.8vw, 64px)',
+          fontSize: 'clamp(36px, 4.6vw, 60px)',
           fontWeight: 800,
-          lineHeight: 1.08,
+          lineHeight: 1.15,
           letterSpacing: '-0.03em',
           marginBottom: '20px',
           color: '#ffffff'
-        }} className="lc">
-          hiện diện<br />
-          tuyệt đối,<br />
+        }}>
+          Hiện Diện Tuyệt Đối,<br />
           <span style={{
-            background: 'linear-gradient(135deg, #ffffff 0%, #00f2fe 100%)',
+            background: 'linear-gradient(135deg, #00f2fe 0%, #4facfe 50%, #9d4edd 100%)',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent'
           }}>
-            hoạt động<br />độc lập 24/7.
+            Hoạt Động Độc Lập 24/7
           </span>
         </h1>
 
