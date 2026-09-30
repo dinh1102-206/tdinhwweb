@@ -16,8 +16,10 @@ import {
   Tv,
   Gamepad2,
   ShieldCheck,
-  Smartphone,
-  Monitor
+  Monitor,
+  AlertCircle,
+  RefreshCw,
+  Info
 } from 'lucide-react';
 
 export default function StatusRpcView({ sessions, onRefresh }) {
@@ -119,16 +121,20 @@ export default function StatusRpcView({ sessions, onRefresh }) {
         body: JSON.stringify(formData)
       });
 
-      // 2. Cập nhật cho tất cả sessions
+      // 2. Cập nhật và khởi chạy cho tất cả sessions
       const res = await fetch('/api/sessions/update-all', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
       });
       if (!res.ok) throw new Error('Cập nhật thất bại');
-      setStatusMsg(`Đã lưu Backend và áp dụng Rich Presence thành công cho TẤT CẢ (${sessions?.length || 0}) token!`);
-      if (onRefresh) onRefresh();
-      setTimeout(() => setStatusMsg(''), 4500);
+
+      // Tự động kích hoạt toàn bộ token nếu đang tắt
+      await fetch('/api/sessions/start-all', { method: 'POST' });
+
+      if (onRefresh) await onRefresh();
+      setStatusMsg(`Đã lưu cấu hình và gửi gói lệnh Rich Presence đến Discord Gateway cho ${sessions?.length || 0} token!`);
+      setTimeout(() => setStatusMsg(''), 5000);
     } catch (err) {
       alert('Lỗi: ' + err.message);
     } finally {
@@ -206,6 +212,9 @@ export default function StatusRpcView({ sessions, onRefresh }) {
   ];
 
   const totalTokens = sessions?.length || 0;
+  const onlineCount = sessions?.filter(s => s.state === 'online').length || 0;
+  const errorSessions = sessions?.filter(s => s.state === 'error') || [];
+  const stoppedCount = sessions?.filter(s => s.state === 'stopped').length || 0;
 
   // Format số giờ để hiển thị trên preview
   const formatHours = (hoursStr) => {
@@ -224,9 +233,71 @@ export default function StatusRpcView({ sessions, onRefresh }) {
         <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#f5f7fc', marginBottom: '4px' }}>
           Tùy Chỉnh Trạng Thái &amp; Rich Presence Nâng Cao
         </h3>
-        <p style={{ fontSize: '13px', color: '#9ba4b5', marginBottom: '18px' }}>
+        <p style={{ fontSize: '13px', color: '#9ba4b5', marginBottom: '16px' }}>
           Giả lập Custom VR Status (Oculus Quest), tùy biến số giờ đã chơi (ví dụ 12938194812 tiếng), các nút bấm (Buttons) và áp dụng cho <strong>tất cả {totalTokens} token</strong>.
         </p>
+
+        {/* Token Live Health Status Bar */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px', flexWrap: 'wrap' }}>
+          <span className="pill-badge" style={{ 
+            color: onlineCount > 0 ? '#38ef7d' : '#9ba4b5', 
+            borderColor: onlineCount > 0 ? 'rgba(56, 239, 125, 0.4)' : undefined,
+            background: onlineCount > 0 ? 'rgba(56, 239, 125, 0.1)' : undefined
+          }}>
+            <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: onlineCount > 0 ? '#38ef7d' : '#888', display: 'inline-block', marginRight: '4px' }}></span>
+            {onlineCount} / {totalTokens} Token Online
+          </span>
+
+          {errorSessions.length > 0 && (
+            <span className="pill-badge" style={{ color: '#ff6b6b', borderColor: 'rgba(255, 75, 75, 0.4)', background: 'rgba(255, 75, 75, 0.12)' }}>
+              <AlertCircle size={10} style={{ marginRight: '3px' }} /> {errorSessions.length} Token Lỗi (4004)
+            </span>
+          )}
+
+          {stoppedCount > 0 && (
+            <span className="pill-badge" style={{ color: '#ffb703' }}>
+              {stoppedCount} Token Chưa Bật
+            </span>
+          )}
+
+          <button 
+            type="button" 
+            onClick={async () => {
+              await fetch('/api/sessions/start-all', { method: 'POST' });
+              if (onRefresh) onRefresh();
+            }}
+            className="btn-neya btn-neya-ghost" 
+            style={{ padding: '3px 8px', fontSize: '11px', marginLeft: 'auto' }}
+            title="Gửi lại kết nối cho toàn bộ token"
+          >
+            <RefreshCw size={11} /> Kết nối lại
+          </button>
+        </div>
+
+        {/* Error Alert Box if any token is dead */}
+        {errorSessions.length > 0 && (
+          <div style={{ 
+            padding: '12px 14px', 
+            borderRadius: '8px', 
+            background: 'rgba(255, 75, 75, 0.1)', 
+            border: '1px solid rgba(255, 75, 75, 0.35)', 
+            color: '#ff6b6b', 
+            fontSize: '12px', 
+            marginBottom: '16px' 
+          }}>
+            <div style={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+              <AlertCircle size={14} /> Phát hiện {errorSessions.length} Token không hợp lệ:
+            </div>
+            {errorSessions.slice(0, 3).map(s => (
+              <div key={s.id} style={{ fontSize: '11px', color: '#ffaaaa', marginBottom: '2px' }}>
+                • <strong>{s.username || s.id}</strong>: {s.lastMessage || 'Token hết hạn hoặc sai mật khẩu (Close 4004)'}
+              </div>
+            ))}
+            <div style={{ marginTop: '8px', fontSize: '11px', color: '#b5bac1' }}>
+              💡 Token bị đổi mật khẩu hoặc hết hạn thì RPC sẽ không thể hiển thị trên Discord. Vui lòng sang tab <strong>Kho Token</strong> để cập nhật token mới!
+            </div>
+          </div>
+        )}
 
         {statusMsg && (
           <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(56, 239, 125, 0.12)', border: '1px solid rgba(56, 239, 125, 0.35)', color: '#38ef7d', fontSize: '12px', fontWeight: 700, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>

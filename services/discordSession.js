@@ -196,7 +196,12 @@ class DiscordSession {
     const acts = [];
     if (this.rpcName) {
       const a = { name: String(this.rpcName).slice(0, 128), type: Number(this.rpcType) || 0, created_at: Date.now() };
-      if (this.rpcAppId) a.application_id = String(this.rpcAppId).trim();
+      
+      // Fallback application_id to valid snowflake if not provided so rich assets render
+      const defaultAppId = process.env.DISCORD_CLIENT_ID || '1553247529116631181';
+      const appId = this.rpcAppId ? String(this.rpcAppId).trim() : defaultAppId;
+      if (appId) a.application_id = appId;
+
       if (this.rpcDetails) a.details = String(this.rpcDetails).slice(0, 128);
       if (this.rpcState) a.state = String(this.rpcState).slice(0, 128);
 
@@ -216,8 +221,11 @@ class DiscordSession {
       // Elapsed timestamps (ví dụ: đã chơi 12938194812 tiếng)
       if (this.rpcTimeMode === 'custom_hours' && this.rpcCustomHours) {
         const hours = Math.max(0, Number(this.rpcCustomHours) || 0);
+        const msElapsed = Math.floor(hours * 3600 * 1000);
+        const startTs = Date.now() - msElapsed;
+        // Ensure positive safe Unix timestamp
         a.timestamps = {
-          start: Math.max(0, Date.now() - Math.floor(hours * 3600 * 1000))
+          start: startTs > 0 ? startTs : 1000
         };
       } else if (this.rpcTimeMode === 'live') {
         if (!this._rpcStartTime) this._rpcStartTime = Date.now();
@@ -226,19 +234,16 @@ class DiscordSession {
         a.timestamps = { start: Number(this.rpcStartTimestamp) };
       }
 
-      // Buttons
-      if (this.rpcButton1Label) {
-        a.buttons = [String(this.rpcButton1Label).slice(0, 32)];
-        if (this.rpcButton2Label) {
-          a.buttons.push(String(this.rpcButton2Label).slice(0, 32));
-        }
-        if (this.rpcButton1Url || this.rpcButton2Url) {
-          a.metadata = {
-            button_urls: [
-              this.rpcButton1Url ? String(this.rpcButton1Url) : 'https://discord.gg',
-              this.rpcButton2Url ? String(this.rpcButton2Url) : 'https://discord.gg'
-            ]
-          };
+      // Buttons (Format chuẩn Discord Gateway Opcode 3: array of { label, url })
+      if (this.rpcButton1Label && this.rpcButton1Url) {
+        a.buttons = [
+          { label: String(this.rpcButton1Label).slice(0, 32), url: String(this.rpcButton1Url).trim() }
+        ];
+        if (this.rpcButton2Label && this.rpcButton2Url) {
+          a.buttons.push({
+            label: String(this.rpcButton2Label).slice(0, 32),
+            url: String(this.rpcButton2Url).trim()
+          });
         }
       }
       
@@ -433,12 +438,19 @@ class DiscordSession {
   }
 
   updateConfig(patch = {}) {
+    const deviceChanged = patch.device != null && patch.device !== this.device;
+    if (patch.label != null) this.label = patch.label;
+    if (patch.device != null) this.device = patch.device;
+
     // Update presence
     this.updatePresence(patch);
 
-    // Update label / device
-    if (patch.label != null) this.label = patch.label;
-    if (patch.device != null) this.device = patch.device;
+    if (!this.running) {
+      this.start();
+    } else if (deviceChanged) {
+      // Reconnect so Gateway IDENTIFY sends the new device properties (Oculus Meta Quest VR)
+      try { if (this.ws) this.ws.close(); } catch (_) {}
+    }
 
     // Update voice settings
     if (patch.guildId != null) this.guildId = String(patch.guildId);
