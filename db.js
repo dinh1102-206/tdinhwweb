@@ -309,17 +309,6 @@ const FEATURE_PLANS = {
       '3d': { label: '3 Ngày (72 Giờ)', hours: 72, cost: 30 },
       '7d': { label: '7 Ngày (1 Tuần)', hours: 168, cost: 60 },
     }
-  },
-  all: {
-    id: 'all',
-    name: '👑 VIP All-In-One Pass',
-    description: 'Mở khóa TOÀN BỘ mọi tính năng VIP trên hệ thống cùng lúc!',
-    plans: {
-      '24h': { label: 'VIP 24 Giờ (1 Ngày)', hours: 24, cost: 30 },
-      '3d': { label: 'VIP 3 Ngày (72 Giờ)', hours: 72, cost: 60 },
-      '7d': { label: 'VIP 7 Ngày (1 Tuần)', hours: 168, cost: 100 },
-      '30d': { label: 'VIP 30 Ngày (1 Tháng)', hours: 720, cost: 300 }
-    }
   }
 };
 
@@ -387,11 +376,6 @@ function isFeatureUnlocked(userId, featureId) {
   const now = Date.now();
   const unlocked = user.unlockedFeatures || {};
   
-  // Check VIP All-In-One pass
-  if (unlocked.all && unlocked.all.expiresAt && unlocked.all.expiresAt > now) {
-    return true;
-  }
-  
   // Check specific feature
   if (unlocked[featureId] && unlocked[featureId].expiresAt && unlocked[featureId].expiresAt > now) {
     return true;
@@ -458,12 +442,9 @@ function getUserFeaturesStatus(id) {
   const now = Date.now();
   
   const unlocked = (user && user.unlockedFeatures) ? user.unlockedFeatures : {};
-  const vipAll = Boolean(unlocked.all && unlocked.all.expiresAt > now);
-  const vipAllExpiresAt = vipAll ? unlocked.all.expiresAt : null;
   
   const status = {};
   for (const featId of Object.keys(FEATURE_PLANS)) {
-    if (featId === 'all') continue;
     const isFree = FREE_FEATURES.includes(featId);
     if (isFree || isSpecial) {
       status[featId] = {
@@ -471,13 +452,6 @@ function getUserFeaturesStatus(id) {
         isFree: true,
         expiresAt: null,
         remainingHours: null
-      };
-    } else if (vipAll) {
-      status[featId] = {
-        unlocked: true,
-        isVipAll: true,
-        expiresAt: vipAllExpiresAt,
-        remainingHours: Math.max(0, Math.ceil((vipAllExpiresAt - now) / (60 * 60 * 1000)))
       };
     } else {
       const featData = unlocked[featId];
@@ -493,12 +467,12 @@ function getUserFeaturesStatus(id) {
   
   return {
     features: status,
-    vipAll: vipAll ? { unlocked: true, expiresAt: vipAllExpiresAt } : { unlocked: false },
     plans: FEATURE_PLANS,
     points: user ? (user.points || 0) : 0,
     isSpecial
   };
 }
+
 
 function updateUser(id, updateData) {
   const db = readDb();

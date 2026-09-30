@@ -179,9 +179,6 @@ export default function Dashboard({
     const active = isFeatureActive(item.id);
     if (active) {
       if (isUserAdmin) return null;
-      if (featuresStatus?.vipAll?.unlocked) {
-        return { text: 'VIP', color: '#ffb703', bg: 'rgba(255, 183, 3, 0.2)' };
-      }
       const rem = featuresStatus?.features?.[item.id]?.remainingHours;
       return { 
         text: rem ? `${rem}h` : 'ACTIVE', 
@@ -189,6 +186,7 @@ export default function Dashboard({
         bg: 'rgba(56, 239, 125, 0.15)' 
       };
     }
+
 
     return { text: '🔒 Khóa', color: '#ffb703', bg: 'rgba(255, 183, 3, 0.12)' };
   };

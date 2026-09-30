@@ -168,19 +168,14 @@ export default function CreditsView({ user, onRefreshUser }) {
               style={{
                 padding: '14px',
                 borderRadius: '10px',
-                background: key === 'all' ? 'rgba(255, 183, 3, 0.08)' : 'rgba(255, 255, 255, 0.03)',
-                border: key === 'all' ? '1px solid rgba(255, 183, 3, 0.3)' : '1px solid rgba(255, 255, 255, 0.06)'
+                background: 'rgba(255, 255, 255, 0.03)',
+                border: '1px solid rgba(255, 255, 255, 0.06)'
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                <strong style={{ fontSize: '14px', color: key === 'all' ? '#ffb703' : '#f5f7fc' }}>
+                <strong style={{ fontSize: '14px', color: '#f5f7fc' }}>
                   {item.name}
                 </strong>
-                {key === 'all' && (
-                  <span style={{ fontSize: '10px', fontWeight: 800, color: '#ffb703', background: 'rgba(255, 183, 3, 0.2)', padding: '2px 6px', borderRadius: '4px' }}>
-                    VIP PASS
-                  </span>
-                )}
               </div>
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '8px' }}>
                 {item.plans && Object.entries(item.plans).map(([pKey, pVal]) => (

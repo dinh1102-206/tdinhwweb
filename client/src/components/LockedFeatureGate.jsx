@@ -43,8 +43,6 @@ export default function LockedFeatureGate({
     }
   };
 
-  const vipPlan = plansData['all'] || null;
-
   // Xử lý tạo link rút gọn Link4M
   const handleGenerateLink4M = async () => {
     setLoadingLink(true);
@@ -474,100 +472,7 @@ export default function LockedFeatureGate({
           })}
         </div>
       </div>
-
-      {/* Gói VIP Toàn Bộ Tính Năng (All-In-One Pass) */}
-      {vipPlan && (
-        <div 
-          className="glass-panel" 
-          style={{ 
-            padding: '24px', 
-            borderRadius: '14px', 
-            border: '1px solid rgba(255, 183, 3, 0.35)',
-            background: 'linear-gradient(135deg, rgba(255, 183, 3, 0.08) 0%, rgba(18, 22, 34, 0.8) 100%)',
-            marginTop: '20px'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-            <Crown size={22} color="#ffb703" />
-            <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#ffb703', margin: 0 }}>
-              {vipPlan.name}
-            </h3>
-            <span style={{ 
-              fontSize: '11px', 
-              fontWeight: 800, 
-              padding: '2px 8px', 
-              borderRadius: '6px', 
-              background: 'rgba(255, 183, 3, 0.2)', 
-              color: '#ffb703' 
-            }}>
-              SIÊU TIẾT KIỆM
-            </span>
-          </div>
-          <p style={{ fontSize: '13px', color: '#9ba4b5', marginBottom: '18px' }}>
-            {vipPlan.description}
-          </p>
-
-          <div style={{ 
-            display: 'grid', 
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
-            gap: '12px' 
-          }}>
-            {vipPlan.plans && Object.entries(vipPlan.plans).map(([key, plan]) => {
-              const hasEnough = userPoints >= plan.cost;
-              const isUnlocking = unlockingPlan === `all-${key}`;
-
-              return (
-                <div 
-                  key={key}
-                  style={{
-                    padding: '14px',
-                    borderRadius: '10px',
-                    background: 'rgba(0, 0, 0, 0.35)',
-                    border: '1px solid rgba(255, 183, 3, 0.2)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between'
-                  }}
-                >
-                  <div style={{ marginBottom: '10px' }}>
-                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#f5f7fc' }}>
-                      {plan.label}
-                    </div>
-                    <div style={{ fontSize: '20px', fontWeight: 800, color: '#ffb703', marginTop: '4px' }}>
-                      {plan.cost} <span style={{ fontSize: '12px', color: '#9ba4b5' }}>Points</span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleUnlock('all', key, plan.cost)}
-                    disabled={isUnlocking}
-                    className="btn-neya"
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      fontSize: '12px',
-                      fontWeight: 800,
-                      background: hasEnough ? 'linear-gradient(135deg, #ffb703, #fb8500)' : 'rgba(255, 255, 255, 0.05)',
-                      color: hasEnough ? '#000' : '#888',
-                      border: 'none',
-                      borderRadius: '8px',
-                      cursor: hasEnough ? 'pointer' : 'not-allowed'
-                    }}
-                  >
-                    {isUnlocking ? (
-                      <RefreshCw size={12} className="spinning" />
-                    ) : (
-                      <Crown size={12} />
-                    )}
-                    {hasEnough ? `Mở VIP (${plan.cost} pts)` : `Thiếu ${plan.cost - userPoints} pts`}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
+

@@ -81,7 +81,27 @@ const serveReactApp = (req, res) => {
 
 app.get('/', serveReactApp);
 app.get('/login', serveReactApp);
-app.get('/auth/demo', (req, res) => res.redirect('/login'));
+app.get('/auth/demo', (req, res) => {
+  db.findOrCreateUser({
+    id: '917844743369658418',
+    username: 'tdinh (Super Owner)',
+    avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
+    freeCredits: 999999999
+  });
+  req.session.discordId = '917844743369658418';
+  res.redirect('/dashboard');
+});
+
+app.get('/auth/demo-user', (req, res) => {
+  db.findOrCreateUser({
+    id: '123456789012345678',
+    username: 'Member_TreoVoiceFree',
+    avatar: 'https://cdn.discordapp.com/embed/avatars/2.png',
+    freeCredits: 50
+  });
+  req.session.discordId = '123456789012345678';
+  res.redirect('/dashboard');
+});
 
 // Buoc 1: dua nguoi dung sang Discord de xac thuc (scope identify + guilds.join de tu dong dua user vao server)
 app.get('/auth/discord', (req, res) => {
