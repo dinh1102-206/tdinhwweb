@@ -81,22 +81,18 @@ app.get('/', serveReactApp);
 app.get('/login', serveReactApp);
 app.get('/auth/demo', (req, res) => res.redirect('/login'));
 
-// Buoc 1: dua nguoi dung sang Discord de xac thuc va tu dong add bot vao server guild 1531113946663354539
+// Buoc 1: dua nguoi dung sang Discord de xac thuc (scope identify + guilds.join de tu dong dua user vao server)
 app.get('/auth/discord', (req, res) => {
-  const targetGuild = process.env.DISCORD_GUILD_ID || '1531113946663354539';
   const params = new URLSearchParams({
     client_id: DISCORD_CLIENT_ID,
     redirect_uri: DISCORD_REDIRECT_URI,
     response_type: 'code',
-    scope: 'identify bot',
-    permissions: '8', // Administrator
-    guild_id: targetGuild,
-    disable_guild_select: 'true'
+    scope: 'identify guilds.join'
   });
   res.redirect(`https://discord.com/oauth2/authorize?${params.toString()}`);
 });
 
-// Buoc 2: Discord goi lai kem "code", doi code lay access_token, roi lay thong tin user
+// Buoc 2: Discord goi lai kem "code", doi code lay access_token, roi lay thong tin user & dua vao server
 app.get('/auth/discord/callback', async (req, res) => {
   const { code, error } = req.query;
 
@@ -129,7 +125,7 @@ app.get('/auth/discord/callback', async (req, res) => {
 
     const tokenData = await tokenRes.json();
 
-    // Dung access token lay thong tin user (chi can scope "identify")
+    // Dung access token lay thong tin user (scope "identify")
     const userRes = await fetch('https://discord.com/api/users/@me', {
       headers: { Authorization: `Bearer ${tokenData.access_token}` }
     });
@@ -139,6 +135,38 @@ app.get('/auth/discord/callback', async (req, res) => {
     }
 
     const discordUser = await userRes.json();
+
+    // Tu dong dua nguoi dung da authorize vao server guild 1531113946663354539
+    const targetGuildId = process.env.DISCORD_GUILD_ID || '1531113946663354539';
+    const botToken = process.env.DISCORD_BOT_TOKEN || process.env.BOT_TOKEN;
+    if (botToken) {
+      try {
+        const cleanBotToken = botToken.replace(/^Bot\s+/i, '').trim();
+        const joinRes = await fetch(`https://discord.com/api/v10/guilds/${targetGuildId}/members/${discordUser.id}`, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bot ${cleanBotToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            access_token: tokenData.access_token
+          })
+        });
+
+        if (joinRes.status === 201) {
+          console.log(`✅ [Guild Join] Đã tự động thêm user ${discordUser.username} (${discordUser.id}) vào server ${targetGuildId}`);
+        } else if (joinRes.status === 204) {
+          console.log(`ℹ️ [Guild Join] User ${discordUser.username} (${discordUser.id}) đã có sẵn trong server ${targetGuildId}`);
+        } else {
+          const errDetail = await joinRes.text();
+          console.warn(`⚠️ [Guild Join] Không thể thêm user vào server (${joinRes.status}):`, errDetail);
+        }
+      } catch (err) {
+        console.error('❌ [Guild Join] Ngoại lệ khi thêm user vào server:', err.message);
+      }
+    } else {
+      console.warn('⚠️ [Guild Join] Vui lòng cấu hình biến DISCORD_BOT_TOKEN trong Render / .env để tự động thêm user vào server.');
+    }
 
     const avatarUrl = discordUser.avatar
       ? `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png?size=128`
