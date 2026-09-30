@@ -858,7 +858,7 @@ def obf(code):
     tree = ast.parse(code)
     ast.fix_missing_locations(tree)
     obfuscate(tree)
-
+    ast.fix_missing_locations(tree)
     return tree
 # code="""
 
@@ -2088,8 +2088,13 @@ def final(code):
             code = obf(antirq + code)
         else:
             code = obf(code)
-    tree = ast.parse(code)
-    j =  ast.unparse(tree)
+    if isinstance(code, ast.AST):
+        ast.fix_missing_locations(code)
+        j = ast.unparse(code)
+    else:
+        tree = ast.parse(str(code))
+        ast.fix_missing_locations(tree)
+        j = ast.unparse(tree)
     code = _syntax(j)
     code = antibypass() + anti + add(code)
     code = compile(code,'____tsunami____','exec')

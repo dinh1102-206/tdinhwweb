@@ -271,7 +271,7 @@ export default function Dashboard({
                     opacity: isLocked && activeTab !== item.id ? 0.75 : 1
                   }}
                 >
-                  <span style={{ display: 'flex', alignItems: 'center', color: activeTab === item.id ? '#00f2fe' : '#9ba4b5' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', color: activeTab === item.id ? '#38bdf8' : '#94a3b8' }}>
                     {item.icon}
                   </span>
                   <span style={{ flex: 1, textAlign: 'left' }}>{item.label}</span>
@@ -282,7 +282,7 @@ export default function Dashboard({
                       borderRadius: '5px', 
                       background: badge.bg,
                       color: badge.color,
-                      fontWeight: 800,
+                      fontWeight: 700,
                       letterSpacing: '0.02em',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -298,7 +298,7 @@ export default function Dashboard({
         </div>
 
         {/* User Profile Mini Footer with Points & Link4M Button */}
-        <div className="glass-panel" style={{ padding: '12px', borderRadius: '12px' }}>
+        <div className="glass-panel" style={{ padding: '12px', borderRadius: '10px' }}>
           <div 
             onClick={() => handleSelectTab('profile')}
             style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', cursor: 'pointer' }}
@@ -307,17 +307,17 @@ export default function Dashboard({
             <img 
               src={user?.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} 
               alt="Avatar" 
-              style={{ width: '32px', height: '32px', borderRadius: '50%', border: '1.5px solid rgba(0, 242, 254, 0.4)' }}
+              style={{ width: '32px', height: '32px', borderRadius: '50%', border: '1.5px solid rgba(255, 255, 255, 0.15)' }}
             />
             <div style={{ overflow: 'hidden', flex: 1 }}>
-              <div style={{ fontSize: '12px', fontWeight: 800, color: '#f5f7fc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div style={{ fontSize: '12px', fontWeight: 700, color: '#f8fafc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {user?.customNick || user?.username}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
-                <div style={{ fontSize: '11px', color: '#00f2fe', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
-                  <Coins size={11} color="#00f2fe" /> {user?.credits ?? 0} cr
+                <div style={{ fontSize: '11px', color: '#fbbf24', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px' }}>
+                  <Coins size={11} color="#fbbf24" /> {user?.credits ?? 0} cr
                 </div>
-                <div style={{ fontSize: '11px', color: '#ffb703', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '3px' }}>
+                <div style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
                   💎 {user?.points ?? 0} pts
                 </div>
               </div>
@@ -329,17 +329,17 @@ export default function Dashboard({
             type="button"
             onClick={handleQuickLink4M}
             disabled={generatingLink}
-            className="btn-neya btn-neya-cyan"
+            className="btn-neya btn-neya-ghost"
             style={{ 
               width: '100%', 
               padding: '7px 10px', 
               fontSize: '11px', 
               borderRadius: '7px', 
               marginBottom: '6px',
-              fontWeight: 800,
-              background: 'linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(79, 172, 254, 0.25))',
-              border: '1px solid rgba(0, 242, 254, 0.35)',
-              color: '#00f2fe'
+              fontWeight: 600,
+              background: 'rgba(56, 189, 248, 0.08)',
+              border: '1px solid rgba(56, 189, 248, 0.25)',
+              color: '#38bdf8'
             }}
           >
             {generatingLink ? <RefreshCw size={11} className="spinning" /> : <Zap size={11} />}
@@ -349,8 +349,8 @@ export default function Dashboard({
           <button 
             type="button"
             onClick={handleLogout}
-            className="btn-neya btn-neya-danger" 
-            style={{ width: '100%', padding: '6px 10px', fontSize: '11px', borderRadius: '7px' }}
+            className="btn-neya btn-neya-ghost" 
+            style={{ width: '100%', padding: '6px 10px', fontSize: '11px', borderRadius: '7px', color: '#94a3b8' }}
           >
             <LogOut size={11} /> Đăng xuất
           </button>

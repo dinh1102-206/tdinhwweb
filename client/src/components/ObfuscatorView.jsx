@@ -150,36 +150,34 @@ if __name__ == '__main__':
   return (
     <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
       {/* Header */}
-      <div style={{ marginBottom: '20px' }}>
-        <div className="pill-badge active" style={{ marginBottom: '8px' }}>
-          <Shield size={12} color="#00f2fe" /> PYTHON TSUNAMI / PYMEOMEO OBFUSCATOR
+      <div style={{ marginBottom: '22px' }}>
+        <div className="pill-badge active" style={{ marginBottom: '10px' }}>
+          <Shield size={12} color="#38bdf8" /> PYTHON TSUNAMI / PYMEOMEO OBFUSCATOR
         </div>
-        <h2 style={{ fontSize: '24px', fontWeight: 800, color: '#f5f7fc', letterSpacing: '-0.02em', marginBottom: '4px' }}>
+        <h2 style={{ fontSize: '22px', fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.02em', marginBottom: '6px' }}>
           {toolMode === 'obf' ? 'Công Cụ Mã Hóa Python (Python File Obfuscator)' : 'Công Cụ Làm Đẹp & Định Dạng Python (De-obf / Beautifier)'}
         </h2>
-        <p style={{ fontSize: '13px', color: '#848e9f', marginBottom: '14px' }}>
+        <p style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '16px', lineHeight: 1.5 }}>
           {toolMode === 'obf'
             ? 'Bảo vệ mã nguồn Python tối đa chống decompiler, pycdc, uncompyle6 với nhiều tầng AST Confusion, Anti-Debug và Marshal Bytecode.'
             : 'Chuẩn hóa định dạng AST, làm sạch thụt lề, giải mã các chuỗi ký tự cơ bản giúp code Python trở nên sạch sẽ, dễ đọc và tối ưu.'}
         </p>
 
-        {/* Mode Selector Tabs */}
-        <div style={{ display: 'flex', gap: '8px' }}>
+        {/* Mode Selector Tabs (Segmented Control) */}
+        <div className="segmented-control">
           <button
             type="button"
             onClick={() => setToolMode('obf')}
-            className={`btn-neya ${toolMode === 'obf' ? 'btn-neya-primary' : 'btn-neya-ghost'}`}
-            style={{ padding: '6px 16px', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}
+            className={`segmented-btn ${toolMode === 'obf' ? 'active' : ''}`}
           >
             <Shield size={13} /> Mã Hóa AST (Obfuscator)
           </button>
           <button
             type="button"
             onClick={() => setToolMode('beautify')}
-            className={`btn-neya ${toolMode === 'beautify' ? 'btn-neya-primary' : 'btn-neya-ghost'}`}
-            style={{ padding: '6px 16px', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}
+            className={`segmented-btn ${toolMode === 'beautify' ? 'active' : ''}`}
           >
-            <Code2 size={13} /> Làm Đẹp & Định Dạng (De-obf)
+            <Code2 size={13} /> Làm Đẹp &amp; Định Dạng (De-obf)
           </button>
         </div>
       </div>
@@ -208,15 +206,15 @@ if __name__ == '__main__':
         <div className="glass-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <FileCode size={15} color="#00f2fe" />
-              <span style={{ fontSize: '13px', fontWeight: 700, color: '#f5f7fc' }}>
+              <FileCode size={15} color="#38bdf8" />
+              <span style={{ fontSize: '13px', fontWeight: 600, color: '#f8fafc' }}>
                 Mã Nguồn Đầu Vào ({fileName})
               </span>
             </div>
 
             {/* Upload File Input */}
-            <label className="btn-neya btn-neya-ghost" style={{ padding: '5px 10px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}>
-              <UploadCloud size={13} color="#00f2fe" /> Tải file .py
+            <label className="btn-neya btn-neya-ghost" style={{ padding: '4px 10px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}>
+              <UploadCloud size={13} color="#38bdf8" /> Tải file .py
               <input 
                 type="file" 
                 accept=".py,.txt" 
@@ -244,7 +242,7 @@ if __name__ == '__main__':
           {/* Options Switches */}
           {toolMode === 'obf' ? (
             <div style={{ 
-              marginTop: '16px', 
+              marginTop: '14px', 
               padding: '12px', 
               background: 'rgba(255, 255, 255, 0.02)', 
               border: '1px solid rgba(255, 255, 255, 0.06)', 
@@ -253,52 +251,52 @@ if __name__ == '__main__':
               flexDirection: 'column',
               gap: '10px'
             }}>
-              <div style={{ fontSize: '11px', fontWeight: 800, color: '#848e9f', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                 Cấu hình bảo vệ (Obfuscation Options)
               </div>
 
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '12px', color: '#dbdee1' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '12px', color: '#cbd5e1' }}>
                 <input 
                   type="checkbox" 
                   checked={moreObf} 
                   onChange={(e) => setMoreObf(e.target.checked)} 
-                  style={{ accentColor: '#00f2fe' }}
+                  style={{ accentColor: '#38bdf8' }}
                 />
                 <span><strong>More OBF Layers</strong> — Phức tạp hóa AST cấu trúc lặp nâng cao (Khuyên dùng)</span>
               </label>
 
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '12px', color: '#dbdee1' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '12px', color: '#cbd5e1' }}>
                 <input 
                   type="checkbox" 
                   checked={antiDebug} 
                   onChange={(e) => setAntiDebug(e.target.checked)} 
-                  style={{ accentColor: '#00f2fe' }}
+                  style={{ accentColor: '#38bdf8' }}
                 />
                 <span><strong>Anti Debug &amp; Tamper</strong> — Khóa traceback inspect &amp; chống sửa đổi file</span>
               </label>
 
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '12px', color: '#dbdee1' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '12px', color: '#cbd5e1' }}>
                 <input 
                   type="checkbox" 
                   checked={antiRequests} 
                   onChange={(e) => setAntiRequests(e.target.checked)} 
-                  style={{ accentColor: '#00f2fe' }}
+                  style={{ accentColor: '#38bdf8' }}
                 />
                 <span><strong>Anti Requests Sniffer</strong> — Chống bắt gói Wireshark/Fiddler/Burp</span>
               </label>
             </div>
           ) : (
             <div style={{
-              marginTop: '16px',
-              padding: '14px',
-              background: 'rgba(0, 242, 254, 0.04)',
-              border: '1px solid rgba(0, 242, 254, 0.15)',
+              marginTop: '14px',
+              padding: '12px',
+              background: 'rgba(56, 189, 248, 0.04)',
+              border: '1px solid rgba(56, 189, 248, 0.12)',
               borderRadius: '8px',
               fontSize: '12px',
-              color: '#9ba4b5',
+              color: '#94a3b8',
               lineHeight: 1.6
             }}>
-              <strong style={{ color: '#00f2fe', display: 'block', marginBottom: '4px' }}>✨ Chế độ Làm Đẹp & Chuẩn Hóa Code:</strong>
+              <strong style={{ color: '#38bdf8', display: 'block', marginBottom: '4px' }}>✨ Chế độ Làm Đẹp & Chuẩn Hóa Code:</strong>
               Hệ thống sẽ chạy phân tích trừu tượng AST (Abstract Syntax Tree), tự động căn chỉnh thụt dòng tiêu chuẩn PEP8, loại bỏ các ký tự rác và định dạng code Python sáng sủa nhất có thể.
             </div>
           )}
@@ -308,8 +306,8 @@ if __name__ == '__main__':
               type="button"
               onClick={toolMode === 'obf' ? handleObfuscate : handleBeautify}
               disabled={loading || !inputCode.trim()}
-              className="btn-neya btn-neya-cyan glow-effect"
-              style={{ width: '100%', padding: '11px', fontSize: '13px' }}
+              className="btn-neya btn-neya-primary"
+              style={{ width: '100%', padding: '10px', fontSize: '13px' }}
             >
               <Zap size={14} /> 
               {loading 
@@ -323,8 +321,8 @@ if __name__ == '__main__':
         <div className="glass-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Terminal size={15} color="#38ef7d" />
-              <span style={{ fontSize: '13px', fontWeight: 700, color: '#f5f7fc' }}>
+              <Terminal size={15} color="#10b981" />
+              <span style={{ fontSize: '13px', fontWeight: 600, color: '#f8fafc' }}>
                 Kết Quả Bảo Mật {outputFileName && `(${outputFileName})`}
               </span>
             </div>

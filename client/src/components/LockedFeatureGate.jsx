@@ -211,21 +211,21 @@ export default function LockedFeatureGate({
           flexWrap: 'wrap', 
           alignItems: 'center', 
           justifyContent: 'center', 
-          gap: '12px',
-          margin: '20px 0 10px' 
+          gap: '10px',
+          margin: '18px 0 10px' 
         }}>
           <div style={{
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            padding: '10px 20px',
-            borderRadius: '10px',
-            background: 'rgba(0, 0, 0, 0.4)',
-            border: '1px solid rgba(0, 242, 254, 0.3)'
+            padding: '8px 16px',
+            borderRadius: '8px',
+            background: 'rgba(255, 255, 255, 0.04)',
+            border: '1px solid rgba(255, 255, 255, 0.09)'
           }}>
-            <Coins size={18} color="#00f2fe" />
-            <span style={{ fontSize: '13px', color: '#9ba4b5', fontWeight: 600 }}>Số dư của bạn:</span>
-            <span style={{ fontSize: '18px', fontWeight: 800, color: '#00f2fe' }}>
+            <Coins size={16} color="#fbbf24" />
+            <span style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 500 }}>Số dư của bạn:</span>
+            <span style={{ fontSize: '15px', fontWeight: 700, color: '#38bdf8' }}>
               💎 {userPoints} Points
             </span>
           </div>
@@ -235,19 +235,12 @@ export default function LockedFeatureGate({
             onClick={handleGenerateLink4M}
             disabled={loadingLink}
             className="btn-neya btn-neya-primary"
-            style={{ 
-              padding: '11px 22px', 
-              fontSize: '14px', 
-              fontWeight: 800,
-              background: 'linear-gradient(135deg, #00f2fe, #4facfe)',
-              color: '#060913',
-              boxShadow: '0 4px 20px rgba(0, 242, 254, 0.35)'
-            }}
+            style={{ padding: '9px 18px', fontSize: '13px' }}
           >
             {loadingLink ? (
-              <RefreshCw size={16} className="spinning" />
+              <RefreshCw size={14} className="spinning" />
             ) : (
-              <Zap size={16} />
+              <Zap size={14} />
             )}
             ⚡ Vượt Link4M (+10 Points Miễn Phí)
           </button>
@@ -259,16 +252,16 @@ export default function LockedFeatureGate({
               disabled={claimingToken}
               className="btn-neya"
               style={{
-                padding: '11px 22px',
-                fontSize: '14px',
-                fontWeight: 800,
-                background: 'linear-gradient(135deg, #38ef7d, #11998e)',
-                color: '#060913',
-                border: 'none',
-                boxShadow: '0 4px 20px rgba(56, 239, 125, 0.35)'
+                padding: '9px 18px',
+                fontSize: '13px',
+                fontWeight: 600,
+                background: '#10b981',
+                color: '#ffffff',
+                border: '1px solid rgba(16, 185, 129, 0.5)',
+                boxShadow: '0 2px 10px rgba(16, 185, 129, 0.25)'
               }}
             >
-              {claimingToken ? <RefreshCw size={16} className="spinning" /> : <Gift size={16} />}
+              {claimingToken ? <RefreshCw size={14} className="spinning" /> : <Gift size={14} />}
               Nhận +10 Points Ngay
             </button>
           )}
@@ -277,10 +270,10 @@ export default function LockedFeatureGate({
             type="button"
             onClick={handleManualCheck}
             className="btn-neya btn-neya-ghost"
-            style={{ padding: '10px 16px', fontSize: '13px' }}
+            style={{ padding: '9px 15px', fontSize: '12.5px' }}
             title="Kiểm tra lại số dư sau khi vượt link"
           >
-            <RefreshCw size={14} /> Kiểm tra Points
+            <RefreshCw size={13} /> Kiểm tra Points
           </button>
         </div>
 
@@ -389,15 +382,15 @@ export default function LockedFeatureGate({
 
       {/* Danh sách các gói mở khóa tính năng này */}
       <div style={{ marginBottom: '24px' }}>
-        <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#f5f7fc', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Clock size={16} color="#00f2fe" />
+        <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#f8fafc', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <Clock size={16} color="#38bdf8" />
           Chọn Thời Gian Mở Khóa ({currentFeature.name})
         </h3>
 
         <div style={{ 
           display: 'grid', 
           gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', 
-          gap: '16px' 
+          gap: '14px' 
         }}>
           {currentFeature.plans && Object.entries(currentFeature.plans).map(([key, plan]) => {
             const hasEnough = userPoints >= plan.cost;
@@ -408,38 +401,38 @@ export default function LockedFeatureGate({
                 key={key} 
                 className="glass-panel" 
                 style={{ 
-                  padding: '20px', 
-                  borderRadius: '12px',
-                  border: hasEnough ? '1px solid rgba(0, 242, 254, 0.25)' : '1px solid rgba(255, 255, 255, 0.08)',
+                  padding: '18px', 
+                  borderRadius: '10px',
+                  border: hasEnough ? '1px solid rgba(56, 189, 248, 0.25)' : '1px solid rgba(255, 255, 255, 0.08)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  transition: 'all 0.2s',
-                  background: 'rgba(16, 20, 30, 0.65)'
+                  transition: 'all 0.18s ease',
+                  background: 'rgba(15, 20, 30, 0.7)'
                 }}
               >
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                    <span style={{ fontSize: '15px', fontWeight: 800, color: '#f5f7fc' }}>
+                    <span style={{ fontSize: '14px', fontWeight: 700, color: '#f8fafc' }}>
                       {plan.label}
                     </span>
                     <span style={{ 
                       fontSize: '11px', 
-                      fontWeight: 700, 
+                      fontWeight: 600, 
                       padding: '2px 8px', 
-                      borderRadius: '6px', 
-                      background: 'rgba(0, 242, 254, 0.1)', 
-                      color: '#00f2fe' 
+                      borderRadius: '5px', 
+                      background: 'rgba(56, 189, 248, 0.08)', 
+                      color: '#38bdf8' 
                     }}>
                       {plan.hours} Giờ
                     </span>
                   </div>
 
-                  <div style={{ marginBottom: '16px' }}>
-                    <span style={{ fontSize: '26px', fontWeight: 800, color: '#00f2fe', fontFamily: 'Outfit' }}>
+                  <div style={{ marginBottom: '14px' }}>
+                    <span style={{ fontSize: '24px', fontWeight: 800, color: '#38bdf8' }}>
                       {plan.cost}
                     </span>
-                    <span style={{ fontSize: '13px', color: '#9ba4b5', marginLeft: '6px', fontWeight: 600 }}>
+                    <span style={{ fontSize: '12px', color: '#94a3b8', marginLeft: '6px', fontWeight: 500 }}>
                       Points ({Math.ceil(plan.cost / 10)} lần vượt link)
                     </span>
                   </div>

@@ -66,19 +66,19 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
             width: '26px',
             height: '26px',
             borderRadius: '6px',
-            background: 'linear-gradient(135deg, rgba(0,242,254,0.2) 0%, rgba(157,78,221,0.2) 100%)',
-            border: '1px solid rgba(0,242,254,0.4)',
+            background: 'linear-gradient(135deg, rgba(56,189,248,0.15) 0%, rgba(99,102,241,0.15) 100%)',
+            border: '1px solid rgba(56,189,248,0.3)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center'
           }}>
-            <Terminal size={14} color="#00f2fe" />
+            <Terminal size={14} color="#38bdf8" />
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontWeight: 800, fontSize: '15px', letterSpacing: '-0.02em', color: '#f5f7fc' }}>
-              tdintasked<span style={{ color: '#00f2fe' }}>.</span>
+            <span style={{ fontWeight: 800, fontSize: '15px', letterSpacing: '-0.02em', color: '#f8fafc' }}>
+              tdintasked<span style={{ color: '#38bdf8' }}>.</span>
             </span>
-            <span style={{ fontSize: '8px', color: '#848e9f', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: '-3px' }}>
+            <span style={{ fontSize: '8px', color: '#64748b', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: '-3px' }}>
               tdinh system
             </span>
           </div>
@@ -86,16 +86,16 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
       </div>
 
       {/* Nav Links */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '20px', fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '20px', fontSize: '12px', fontWeight: 600, letterSpacing: '0.02em' }}>
         <span 
           onClick={() => onNavigate('landing')} 
-          style={{ cursor: 'pointer', color: activeTab === 'landing' ? '#00f2fe' : '#9ba4b5', transition: 'color 0.15s ease' }}
+          style={{ cursor: 'pointer', color: activeTab === 'landing' ? '#38bdf8' : '#94a3b8', transition: 'color 0.15s ease' }}
         >
           Trang chủ
         </span>
         <span 
           onClick={() => onNavigate(user ? 'dashboard' : 'landing')} 
-          style={{ cursor: 'pointer', color: activeTab === 'dashboard' ? '#00f2fe' : '#9ba4b5', transition: 'color 0.15s ease' }}
+          style={{ cursor: 'pointer', color: activeTab === 'dashboard' ? '#38bdf8' : '#94a3b8', transition: 'color 0.15s ease' }}
         >
           Bảng điều khiển
         </span>
@@ -110,16 +110,16 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
               display: 'flex',
               alignItems: 'center',
               gap: '5px',
-              padding: '4px 9px',
-              background: 'rgba(0, 242, 254, 0.08)',
-              border: '1px solid rgba(0, 242, 254, 0.25)',
-              borderRadius: '6px',
+              padding: '4px 10px',
+              background: 'rgba(245, 158, 11, 0.08)',
+              border: '1px solid rgba(245, 158, 11, 0.22)',
+              borderRadius: '7px',
               fontSize: '11px',
-              fontWeight: 800,
-              color: '#00f2fe'
+              fontWeight: 700,
+              color: '#fbbf24'
             }}>
-              <Coins size={12} color="#00f2fe" />
-              <span>{user.credits ?? 0}</span>
+              <Coins size={12} color="#fbbf24" />
+              <span>{user.credits ?? 0} cr</span>
             </div>
 
             {/* User Mini Profile Chip */}
@@ -129,11 +129,12 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
                 display: 'flex',
                 alignItems: 'center',
                 gap: '7px',
-                padding: '3px 8px 3px 4px',
+                padding: '3px 9px 3px 4px',
                 background: 'rgba(255, 255, 255, 0.04)',
                 border: '1px solid rgba(255, 255, 255, 0.08)',
-                borderRadius: '6px',
-                cursor: 'pointer'
+                borderRadius: '7px',
+                cursor: 'pointer',
+                transition: 'border-color 0.15s ease'
               }}
               title="Vào bảng điều khiển"
             >
@@ -142,7 +143,7 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
                 alt="Avatar" 
                 style={{ width: '22px', height: '22px', borderRadius: '4px' }}
               />
-              <span style={{ fontSize: '12px', fontWeight: 700, color: '#f5f7fc' }}>
+              <span style={{ fontSize: '12px', fontWeight: 600, color: '#f8fafc' }}>
                 {user.customNick || user.username}
               </span>
             </div>
@@ -151,8 +152,8 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
             <button
               type="button"
               onClick={handleLogoutClick}
-              className="btn-neya btn-neya-danger"
-              style={{ padding: '5px 11px', fontSize: '11px', borderRadius: '6px' }}
+              className="btn-neya btn-neya-ghost"
+              style={{ padding: '5px 10px', fontSize: '11px', borderRadius: '7px', color: '#94a3b8' }}
               title="Đăng xuất khỏi hệ thống"
             >
               <LogOut size={12} />

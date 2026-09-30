@@ -101,25 +101,25 @@ export default function VoiceView({ sessions, onRefresh }) {
       <div className="glass-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
         <div>
           <div className="pill-badge active" style={{ marginBottom: '6px' }}>
-            <Volume2 size={12} color="#00f2fe" /> HỆ THỐNG VOICE HANG 24/7
+            <Volume2 size={12} color="#38bdf8" /> HỆ THỐNG VOICE HANG 24/7
           </div>
-          <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#f5f7fc' }}>
+          <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#f8fafc' }}>
             Tự Động Treo Voice 24/7 Toàn Bộ Token
           </h3>
-          <p style={{ fontSize: '13px', color: '#9ba4b5', marginTop: '2px' }}>
+          <p style={{ fontSize: '13px', color: '#94a3b8', marginTop: '2px' }}>
             Chỉ cần nhập ID một lần duy nhất — toàn bộ token trong kho sẽ đồng loạt tham gia phòng voice và duy trì kết nối 24/7.
           </p>
         </div>
 
         <div className={`pill-badge ${connectedCount > 0 ? 'active' : ''}`}>
-          <Radio size={12} color={connectedCount > 0 ? '#38ef7d' : '#9ba4b5'} />
-          Đang trong voice: <strong style={{ color: connectedCount > 0 ? '#38ef7d' : '#9ba4b5' }}>{connectedCount} / {totalTokens} token</strong>
+          <Radio size={12} color={connectedCount > 0 ? '#10b981' : '#94a3b8'} />
+          Đang trong voice: <strong style={{ color: connectedCount > 0 ? '#10b981' : '#94a3b8' }}>{connectedCount} / {totalTokens} token</strong>
         </div>
       </div>
 
       {statusMsg && (
-        <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(56, 239, 125, 0.12)', border: '1px solid rgba(56, 239, 125, 0.35)', color: '#38ef7d', fontSize: '12px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <CheckCircle2 size={14} color="#38ef7d" /> {statusMsg}
+        <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', color: '#10b981', fontSize: '12px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <CheckCircle2 size={14} color="#10b981" /> {statusMsg}
         </div>
       )}
 
@@ -137,7 +137,7 @@ export default function VoiceView({ sessions, onRefresh }) {
                 placeholder="VD: 120539129482910492"
                 required
               />
-              <span style={{ fontSize: '11px', color: '#616a7d', marginTop: '4px', display: 'block' }}>
+              <span style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', display: 'block' }}>
                 ID của máy chủ Discord chứa kênh voice
               </span>
             </div>
@@ -152,7 +152,7 @@ export default function VoiceView({ sessions, onRefresh }) {
                 placeholder="VD: 120539129482910499"
                 required
               />
-              <span style={{ fontSize: '11px', color: '#616a7d', marginTop: '4px', display: 'block' }}>
+              <span style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', display: 'block' }}>
                 ID của kênh thoại cần treo 24/7
               </span>
             </div>
@@ -160,25 +160,25 @@ export default function VoiceView({ sessions, onRefresh }) {
 
           {/* Tùy chọn Mute / Deafen */}
           <div style={{ display: 'flex', gap: '20px', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 600, color: '#f5f7fc' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 500, color: '#f8fafc' }}>
               <input 
                 type="checkbox" 
                 checked={mute} 
                 onChange={e => setMute(e.target.checked)} 
-                style={{ width: '16px', height: '16px', accentColor: '#00f2fe' }}
+                style={{ width: '15px', height: '15px', accentColor: '#38bdf8' }}
               />
-              <MicOff size={14} color={mute ? "#00f2fe" : "#848e9f"} />
+              <MicOff size={14} color={mute ? "#38bdf8" : "#94a3b8"} />
               Tắt mic (Self Mute)
             </label>
 
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 600, color: '#f5f7fc' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 500, color: '#f8fafc' }}>
               <input 
                 type="checkbox" 
                 checked={deaf} 
                 onChange={e => setDeaf(e.target.checked)} 
-                style={{ width: '16px', height: '16px', accentColor: '#00f2fe' }}
+                style={{ width: '15px', height: '15px', accentColor: '#38bdf8' }}
               />
-              <Headphones size={14} color={deaf ? "#00f2fe" : "#848e9f"} />
+              <Headphones size={14} color={deaf ? "#38bdf8" : "#94a3b8"} />
               Tắt tai nghe (Self Deafen)
             </label>
           </div>
@@ -188,10 +188,10 @@ export default function VoiceView({ sessions, onRefresh }) {
             <button 
               type="submit" 
               disabled={loading || totalTokens === 0}
-              className="btn-neya btn-neya-cyan"
-              style={{ padding: '10px 24px', fontSize: '13px' }}
+              className="btn-neya btn-neya-primary"
+              style={{ padding: '9px 20px', fontSize: '13px' }}
             >
-              <Play size={14} fill="currentColor" /> {loading ? 'Đang gửi lệnh...' : `Kích hoạt treo Voice cho TẤT CẢ (${totalTokens} token)`}
+              <Play size={13} fill="currentColor" /> {loading ? 'Đang gửi lệnh...' : `Kích hoạt treo Voice cho TẤT CẢ (${totalTokens} token)`}
             </button>
 
             <button 

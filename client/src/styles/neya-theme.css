@@ -1,28 +1,28 @@
 /* ==========================================================================
-   TDINTASKED CYBER-LUXURY THEME V2.0
-   Clean, modern, high-contrast dark aesthetic with Plus Jakarta Sans & Space Grotesk
+   TDINTASKED LUXURY DARK THEME V3.0
+   Minimalist, high-end developer dashboard aesthetic (Linear / Vercel style)
    ========================================================================== */
 
 :root {
-  --bg-deep: #050608;
-  --bg-surface: rgba(12, 16, 26, 0.78);
-  --bg-surface-elevated: rgba(18, 24, 38, 0.9);
-  --bg-input: rgba(8, 11, 18, 0.85);
+  --bg-deep: #07090e;
+  --bg-surface: rgba(13, 17, 26, 0.82);
+  --bg-surface-elevated: rgba(19, 25, 38, 0.94);
+  --bg-input: rgba(9, 13, 20, 0.85);
   
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.2);
-  --border-glow: rgba(0, 242, 254, 0.45);
+  --border-hover: rgba(255, 255, 255, 0.16);
+  --border-accent: rgba(56, 189, 248, 0.35);
   
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
   --text-dim: #64748b;
   
-  --cyan-neon: #00f2fe;
-  --cyan-glow: rgba(0, 242, 254, 0.25);
-  --green-neon: #10b981;
-  --purple-neon: #8b5cf6;
-  --red-neon: #ef4444;
-  --amber-neon: #f59e0b;
+  --accent-sky: #38bdf8;
+  --accent-blue: #0284c7;
+  --green-emerald: #10b981;
+  --purple-indigo: #6366f1;
+  --red-rose: #f43f5e;
+  --amber-gold: #f59e0b;
   
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
@@ -80,9 +80,9 @@ body::before {
   bottom: 0;
   z-index: -2;
   background-image: 
-    radial-gradient(circle at 50% -15%, rgba(0, 242, 254, 0.09) 0%, transparent 60%),
-    radial-gradient(circle at 90% 90%, rgba(139, 92, 246, 0.07) 0%, transparent 50%),
-    radial-gradient(circle at 10% 40%, rgba(16, 185, 129, 0.04) 0%, transparent 45%);
+    radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.06) 0%, transparent 55%),
+    radial-gradient(circle at 90% 90%, rgba(99, 102, 241, 0.05) 0%, transparent 45%),
+    radial-gradient(circle at 10% 40%, rgba(16, 185, 129, 0.03) 0%, transparent 40%);
   background-repeat: no-repeat;
   background-attachment: fixed;
   pointer-events: none;
@@ -98,17 +98,17 @@ body::after {
   bottom: 0;
   z-index: -1;
   background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 40px 40px;
   pointer-events: none;
 }
 
 /* Minimal Modern Scrollbars */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: var(--cyan-neon); }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
 
 /* Typography & Utility Helpers */
 .mono { font-family: var(--font-mono); }
@@ -118,69 +118,115 @@ body::after {
 /* Obsidian Luxury Glass Panels */
 .glass-panel {
   background: var(--bg-surface);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-subtle);
-  border-radius: 14px;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-panel:hover {
   border-color: var(--border-hover);
-  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .glass-panel.glow-cyan {
-  border-color: rgba(0, 242, 254, 0.2);
+  border-color: rgba(56, 189, 248, 0.2);
 }
 
 .glass-panel.glow-cyan:hover {
-  border-color: rgba(0, 242, 254, 0.5);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 30px rgba(0, 242, 254, 0.15);
+  border-color: rgba(56, 189, 248, 0.4);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.1);
 }
 
-/* Modern Pill Badges */
+/* Modern Clean Badges */
 .pill-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 20px;
+  padding: 3px 9px;
+  border-radius: 6px;
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   color: var(--text-muted);
 }
 
 .pill-badge.active {
-  background: rgba(0, 242, 254, 0.1);
-  border-color: rgba(0, 242, 254, 0.35);
-  color: var(--cyan-neon);
-  box-shadow: 0 0 14px rgba(0, 242, 254, 0.18);
+  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.25);
+  color: var(--accent-sky);
 }
 
 .pill-badge.success {
-  background: rgba(16, 185, 129, 0.1);
-  border-color: rgba(16, 185, 129, 0.35);
-  color: var(--green-neon);
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.25);
+  color: var(--green-emerald);
 }
 
-/* High-Tech Tactical Buttons */
+.pill-badge.warning {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.25);
+  color: var(--amber-gold);
+}
+
+/* High-End Sleek Segmented Control */
+.segmented-control {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(11, 15, 24, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.segmented-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.segmented-btn.active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  font-weight: 600;
+}
+
+/* Minimalist Refined Button System */
 .btn-neya {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 9px 18px;
-  border-radius: 10px;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 7px;
   font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   text-decoration: none;
   border: 1px solid transparent;
   outline: none;
@@ -191,98 +237,109 @@ body::after {
   transform: scale(0.98);
 }
 
+/* Primary Button: Crisp High-Contrast White (Linear/Vercel standard) */
 .btn-neya-primary {
-  background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
-  color: #040810;
-  font-weight: 700;
-  box-shadow: 0 4px 20px rgba(0, 242, 254, 0.35);
+  background: #ffffff;
+  color: #080c14;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 10px rgba(255, 255, 255, 0.08);
 }
 
 .btn-neya-primary:hover {
-  background: linear-gradient(135deg, #38f8ff 0%, #00c4e8 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 28px rgba(0, 242, 254, 0.5);
+  background: #e2e8f0;
+  color: #000000;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
+/* Deep Sapphire/Azure Action Button */
 .btn-neya-cyan {
-  background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
-  color: #040810;
-  font-weight: 700;
-  box-shadow: 0 4px 20px rgba(0, 242, 254, 0.35);
+  background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+  font-weight: 600;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .btn-neya-cyan:hover {
-  background: linear-gradient(135deg, #38f8ff 0%, #00c4e8 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 28px rgba(0, 242, 254, 0.5);
+  background: linear-gradient(180deg, #0369a1 0%, #075985 100%);
+  border-color: rgba(56, 189, 248, 0.6);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
 }
 
+/* Refined Ghost/Glass Button */
 .btn-neya-ghost {
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-main);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .btn-neya-ghost:hover {
   background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
   transform: translateY(-1px);
 }
 
+/* Danger Button */
 .btn-neya-danger {
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(244, 63, 94, 0.1);
+  color: #fb7185;
+  border: 1px solid rgba(244, 63, 94, 0.25);
 }
 
 .btn-neya-danger:hover {
-  background: rgba(239, 68, 68, 0.22);
-  border-color: #ef4444;
+  background: rgba(244, 63, 94, 0.18);
+  border-color: #f43f5e;
   color: #ffffff;
   transform: translateY(-1px);
 }
 
+/* Discord Signature Button */
 .btn-neya-discord {
-  background: linear-gradient(135deg, #5865F2 0%, #4752c4 100%);
+  background: linear-gradient(180deg, #5865F2 0%, #4752c4 100%);
   color: #ffffff;
-  font-weight: 700;
-  box-shadow: 0 4px 22px rgba(88, 101, 242, 0.45);
+  font-weight: 600;
+  border: 1px solid rgba(88, 101, 242, 0.5);
+  box-shadow: 0 2px 10px rgba(88, 101, 242, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .btn-neya-discord:hover {
-  background: linear-gradient(135deg, #6775f5 0%, #5865F2 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(88, 101, 242, 0.6);
+  background: linear-gradient(180deg, #4752c4 0%, #3c45a5 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(88, 101, 242, 0.45);
 }
 
 /* Sharp Modern Inputs & Textareas */
 .neya-input, .neya-select, .neya-textarea, .input-neya {
   width: 100%;
-  padding: 11px 15px;
-  border-radius: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
   background: var(--bg-input);
   border: 1px solid var(--border-subtle);
   color: var(--text-main);
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: 13px;
   outline: none;
-  transition: all 0.2s ease;
+  transition: all 0.18s ease;
 }
 
 .neya-input:focus, .neya-select:focus, .neya-textarea:focus, .input-neya:focus {
-  border-color: var(--cyan-neon);
-  box-shadow: 0 0 0 3px rgba(0, 242, 254, 0.15);
-  background: rgba(9, 13, 22, 0.98);
+  border-color: var(--accent-sky);
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16);
+  background: rgba(10, 14, 22, 0.95);
 }
 
 .neya-label {
   display: block;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-muted);
-  margin-bottom: 7px;
+  margin-bottom: 6px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
 }
 
 /* Dashboard Shell Layout */
@@ -294,14 +351,14 @@ body::after {
 
 .dashboard-sidebar {
   width: var(--sidebar-width);
-  padding: 20px 14px;
+  padding: 16px 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   border-right: 1px solid var(--border-subtle);
-  background: rgba(8, 10, 16, 0.92);
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
+  background: rgba(9, 12, 18, 0.94);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   position: fixed;
   top: var(--header-height);
   bottom: 0;
@@ -314,7 +371,7 @@ body::after {
 .dashboard-main {
   flex: 1;
   margin-left: var(--sidebar-width);
-  padding: 32px 40px;
+  padding: 28px 36px;
   max-width: 1580px;
   width: calc(100% - var(--sidebar-width));
 }
@@ -327,12 +384,12 @@ body::after {
   }
   .dashboard-sidebar.open {
     transform: translateX(0);
-    box-shadow: 10px 0 60px rgba(0, 0, 0, 0.95);
+    box-shadow: 10px 0 50px rgba(0, 0, 0, 0.9);
   }
   .dashboard-main {
     margin-left: 0;
     width: 100%;
-    padding: 20px 14px;
+    padding: 18px 12px;
   }
 }
 
@@ -341,8 +398,8 @@ body::after {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
-  border-radius: 9px;
+  padding: 8px 12px;
+  border-radius: 7px;
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
@@ -353,7 +410,7 @@ body::after {
   transition: all 0.15s ease;
   width: 100%;
   text-align: left;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
   position: relative;
 }
 
@@ -363,26 +420,28 @@ body::after {
 }
 
 .sidebar-nav-item.active {
-  color: var(--cyan-neon);
-  background: linear-gradient(90deg, rgba(0, 242, 254, 0.14) 0%, rgba(0, 242, 254, 0.02) 100%);
-  border-left: 3px solid var(--cyan-neon);
-  font-weight: 700;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 3px solid var(--accent-sky);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 /* 3D Discord Profile Card Preview */
 .discord-preview-card {
   width: 320px;
   background: #111214;
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 30px rgba(0, 242, 254, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  transition: transform 0.3s ease;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 20px rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.25s ease;
 }
 
 .discord-preview-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(0, 242, 254, 0.4);
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.3);
 }
 
 .discord-banner {
