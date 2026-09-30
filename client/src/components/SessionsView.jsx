@@ -1,0 +1,198 @@
+import React, { useState } from 'react';
+import { 
+  Radio, 
+  Volume2, 
+  MessageSquare, 
+  Play, 
+  Square, 
+  Pause, 
+  RefreshCw, 
+  Trash2, 
+  User, 
+  Layers 
+} from 'lucide-react';
+
+export default function SessionsView({ sessions, onRefresh }) {
+  const [changingId, setChangingId] = useState(null);
+
+  const handleToggle = async (id, currentState) => {
+    const act = (currentState === 'online' || currentState === 'connecting') ? 'stop' : 'start';
+    try {
+      await fetch(`/api/sessions/${id}/${act}`, { method: 'POST' });
+      onRefresh();
+    } catch (err) {
+      alert('Lỗi: ' + err.message);
+    }
+  };
+
+  const handleRegenToken = async (id) => {
+    if (!confirm('Hệ thống sẽ dùng Discord Handoff để sinh token mới cho session này và tự động ngắt token cũ. Tiếp tục?')) return;
+    setChangingId(id);
+    try {
+      const res = await fetch(`/api/sessions/${id}/regenerate-token`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        alert('Lỗi đổi token: ' + (data.error || 'Thất bại'));
+      } else {
+        alert(`Đã đổi token thành công cho @${data.result.username || 'user'}! Token mới đã được cập nhật vào session.`);
+        onRefresh();
+      }
+    } catch (err) {
+      alert('Lỗi: ' + err.message);
+    } finally {
+      setChangingId(null);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!confirm('Bạn có chắc chắn muốn xóa session này?')) return;
+    try {
+      await fetch(`/api/sessions/${id}`, { method: 'DELETE' });
+      onRefresh();
+    } catch (err) {
+      alert('Lỗi: ' + err.message);
+    }
+  };
+
+  const handleStartAll = async () => {
+    try {
+      await fetch('/api/sessions/start-all', { method: 'POST' });
+      onRefresh();
+    } catch (err) {
+      alert('Lỗi: ' + err.message);
+    }
+  };
+
+  const handleStopAll = async () => {
+    try {
+      await fetch('/api/sessions/stop-all', { method: 'POST' });
+      onRefresh();
+    } catch (err) {
+      alert('Lỗi: ' + err.message);
+    }
+  };
+
+  const onlineCount = sessions?.filter(s => s.state === 'online').length || 0;
+  const voiceCount = sessions?.filter(s => s.voiceState === 'connected' || s.voiceState === 'joining').length || 0;
+  const spamCount = sessions?.filter(s => s.spamming).length || 0;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {/* Top Bar with Counters & Batch Actions */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div className="pill-badge active" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <Layers size={12} /> tổng: {sessions?.length || 0}
+          </div>
+          <div className="pill-badge" style={{ color: '#38ef7d', borderColor: 'rgba(56, 239, 125, 0.3)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <Radio size={12} color="#38ef7d" /> online: {onlineCount}
+          </div>
+          <div className="pill-badge" style={{ color: '#00f2fe', borderColor: 'rgba(0, 242, 254, 0.3)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <Volume2 size={12} color="#00f2fe" /> voice: {voiceCount}
+          </div>
+          <div className="pill-badge" style={{ color: '#ff4b2b', borderColor: 'rgba(255, 75, 43, 0.3)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <MessageSquare size={12} color="#ff4b2b" /> spam: {spamCount}
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <button 
+            onClick={handleStartAll} 
+            className="btn-neya btn-neya-primary" 
+            style={{ padding: '8px 16px', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}
+          >
+            <Play size={13} fill="currentColor" /> Bật tất cả
+          </button>
+          <button 
+            onClick={handleStopAll} 
+            className="btn-neya btn-neya-ghost" 
+            style={{ padding: '8px 16px', fontSize: '12px', color: '#ff4b2b', borderColor: 'rgba(255, 75, 43, 0.3)', display: 'flex', alignItems: 'center', gap: '6px' }}
+          >
+            <Square size={13} fill="currentColor" /> Dừng tất cả
+          </button>
+        </div>
+      </div>
+
+      {!sessions || sessions.length === 0 ? (
+        <div className="glass-panel" style={{ padding: '48px', textAlign: 'center', color: '#8b95a5' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
+            <Layers size={36} color="#00f2fe" style={{ opacity: 0.8 }} />
+          </div>
+          <div style={{ fontSize: '16px', fontWeight: 700, color: '#ffffff', marginBottom: '6px' }}>Chưa có session nào</div>
+          <p style={{ fontSize: '13px', color: '#8b95a5' }}>
+            Nhấn vào mục "Thêm token" ở thanh menu bên trái để paste token và khởi tạo tài khoản.
+          </p>
+        </div>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px' }}>
+          {sessions.map(s => (
+            <div key={s.id} className="glass-panel" style={{ padding: '20px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+                <div>
+                  <div style={{ fontSize: '16px', fontWeight: 800 }}>{s.label}</div>
+                  <div className="mono" style={{ fontSize: '11px', color: '#8b95a5', marginTop: '2px' }}>
+                    {s.device} · {s.tokenPreview}
+                  </div>
+                </div>
+
+                <div 
+                  className={`pill-badge ${s.state === 'online' ? 'active' : ''}`}
+                  style={{ 
+                    color: s.state === 'online' ? '#38ef7d' : s.state === 'error' ? '#ff4b2b' : '#8b95a5',
+                    borderColor: s.state === 'online' ? 'rgba(56, 239, 125, 0.3)' : 'rgba(255,255,255,0.1)'
+                  }}
+                >
+                  ● {s.state}
+                </div>
+              </div>
+
+              <div style={{ fontSize: '13px', color: '#8b95a5', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <User size={13} /> {s.username || 'Chưa đăng nhập'} {s.lastMessage ? `· ${s.lastMessage}` : ''}
+              </div>
+
+              <div style={{ display: 'flex', gap: '14px', fontSize: '12px', color: '#5c6575', marginBottom: '16px', flexWrap: 'wrap' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <Volume2 size={12} /> Voice: <b style={{ color: s.voiceState === 'connected' ? '#38ef7d' : '#8b95a5' }}>{s.voiceState}</b>
+                </span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <MessageSquare size={12} /> Spam: <b style={{ color: s.spamming ? '#38ef7d' : '#8b95a5' }}>{s.spamming ? 'Bật' : 'Tắt'}</b>
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button 
+                  onClick={() => handleToggle(s.id, s.state)}
+                  className={`btn-neya ${s.state === 'online' || s.state === 'connecting' ? 'btn-neya-ghost' : 'btn-neya-primary'}`}
+                  style={{ flex: 1, padding: '8px 12px', fontSize: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}
+                >
+                  {s.state === 'online' || s.state === 'connecting' ? (
+                    <><Pause size={12} /> Tạm dừng</>
+                  ) : (
+                    <><Play size={12} fill="currentColor" /> Kích hoạt</>
+                  )}
+                </button>
+                <button
+                  onClick={() => handleRegenToken(s.id)}
+                  disabled={changingId === s.id}
+                  title="Tái tạo token mới an toàn qua Discord Handoff"
+                  className="btn-neya btn-neya-ghost"
+                  style={{ padding: '8px 12px', fontSize: '12px', color: '#00f2fe', borderColor: 'rgba(0, 242, 254, 0.3)', display: 'flex', alignItems: 'center', gap: '5px' }}
+                >
+                  <RefreshCw size={12} className={changingId === s.id ? "spin-icon" : ""} />
+                  {changingId === s.id ? 'Đang đổi...' : 'Đổi token'}
+                </button>
+                <button 
+                  onClick={() => handleDelete(s.id)}
+                  className="btn-neya btn-neya-ghost"
+                  style={{ padding: '8px 12px', fontSize: '12px', color: '#ff4b2b', borderColor: 'rgba(255, 75, 43, 0.3)', display: 'flex', alignItems: 'center', gap: '4px' }}
+                >
+                  <Trash2 size={12} /> Xóa
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,630 @@
+require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
+const { spawn } = require('child_process');
+const express = require('express');
+const session = require('express-session');
+const db = require('./db');
+const sessionManager = require('./services/sessionManager');
+const { TokenRegenerator, regenerateTokens } = require('./services/tokenChanger');
+
+const {
+  DISCORD_CLIENT_ID,
+  DISCORD_CLIENT_SECRET,
+  DISCORD_REDIRECT_URI,
+  SESSION_SECRET,
+  PORT = 3000,
+  FREE_SIGNUP_CREDITS = 50
+} = process.env;
+
+const app = express();
+
+app.use(express.json());
+app.use(
+  session({
+    secret: SESSION_SECRET || 'dev_secret_change_me',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 ngay
+      httpOnly: true,
+      sameSite: 'lax'
+    }
+  })
+);
+
+// ---- static assets (React build + public assets) ----
+app.use(express.static(path.join(__dirname, 'public', 'dist')));
+app.use('/public', express.static(path.join(__dirname, 'public')));
+
+// ---------------------------------------------------------------------------
+// AUTH MIDDLEWARE
+// ---------------------------------------------------------------------------
+function requireAuth(req, res, next) {
+  if (req.session && req.session.discordId) return next();
+  if (req.path.startsWith('/api/')) {
+    return res.status(401).json({ error: 'login required' });
+  }
+  return res.redirect('/login');
+}
+
+// ---------------------------------------------------------------------------
+// TRANG CHU / REACT SPA ROUTES
+// ---------------------------------------------------------------------------
+const serveReactApp = (req, res) => {
+  const reactHtml = path.join(__dirname, 'public', 'dist', 'index.html');
+  if (fs.existsSync(reactHtml)) {
+    return res.sendFile(reactHtml);
+  }
+  res.sendFile(path.join(__dirname, 'views', 'index.html'));
+};
+
+app.get('/', serveReactApp);
+app.get('/login', serveReactApp);
+app.get('/auth/demo', (req, res) => res.redirect('/login'));
+
+// Buoc 1: dua nguoi dung sang Discord de xac thuc
+app.get('/auth/discord', (req, res) => {
+  const params = new URLSearchParams({
+    client_id: DISCORD_CLIENT_ID,
+    redirect_uri: DISCORD_REDIRECT_URI,
+    response_type: 'code',
+    scope: 'identify'
+  });
+  res.redirect(`https://discord.com/oauth2/authorize?${params.toString()}`);
+});
+
+// Buoc 2: Discord goi lai kem "code", doi code lay access_token, roi lay thong tin user
+app.get('/auth/discord/callback', async (req, res) => {
+  const { code, error } = req.query;
+
+  if (error) {
+    return res.redirect('/login?error=' + encodeURIComponent(error));
+  }
+  if (!code) {
+    return res.redirect('/login?error=missing_code');
+  }
+
+  try {
+    // Doi authorization code lay access token
+    const tokenRes = await fetch('https://discord.com/api/oauth2/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: DISCORD_CLIENT_ID,
+        client_secret: DISCORD_CLIENT_SECRET,
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: DISCORD_REDIRECT_URI
+      })
+    });
+
+    if (!tokenRes.ok) {
+      const errText = await tokenRes.text();
+      console.error('Discord token exchange failed:', errText);
+      return res.redirect('/login?error=token_exchange_failed');
+    }
+
+    const tokenData = await tokenRes.json();
+
+    // Dung access token lay thong tin user (chi can scope "identify")
+    const userRes = await fetch('https://discord.com/api/users/@me', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` }
+    });
+
+    if (!userRes.ok) {
+      return res.redirect('/login?error=user_fetch_failed');
+    }
+
+    const discordUser = await userRes.json();
+
+    const avatarUrl = discordUser.avatar
+      ? `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png?size=128`
+      : `https://cdn.discordapp.com/embed/avatars/${Number(discordUser.discriminator || 0) % 5}.png`;
+
+    const { user, isNew } = db.findOrCreateUser({
+      id: discordUser.id,
+      username: discordUser.global_name || discordUser.username,
+      avatar: avatarUrl,
+      freeCredits: Number(FREE_SIGNUP_CREDITS)
+    });
+
+    req.session.discordId = user.id;
+
+    res.redirect(isNew ? '/dashboard?welcome=1' : '/dashboard');
+  } catch (err) {
+    console.error(err);
+    res.redirect('/login?error=server_error');
+  }
+});
+
+const handleLogout = (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie('connect.sid');
+    if (req.xhr || req.path.startsWith('/api/')) {
+      return res.json({ ok: true, message: 'logged out' });
+    }
+    res.redirect('/');
+  });
+};
+
+app.get('/auth/logout', handleLogout);
+app.post('/auth/logout', handleLogout);
+app.get('/logout', handleLogout);
+app.post('/api/logout', handleLogout);
+
+// ---------------------------------------------------------------------------
+// DASHBOARD & SPA ROUTES (React UI)
+// ---------------------------------------------------------------------------
+app.get('/dashboard', requireAuth, serveReactApp);
+app.get('/sessions', requireAuth, serveReactApp);
+app.get('/add', requireAuth, serveReactApp);
+app.get('/voice', requireAuth, serveReactApp);
+app.get('/status', requireAuth, serveReactApp);
+app.get('/ngon', requireAuth, serveReactApp);
+app.get('/credits', requireAuth, serveReactApp);
+app.get('/profile', requireAuth, serveReactApp);
+app.get('/app', requireAuth, serveReactApp);
+
+// Cac asset (css/js/img) rieng cua "code cua ban" phuc vu tu thu muc nay
+app.use('/app-assets', express.static(path.join(__dirname, 'custom-app')));
+
+// ---------------------------------------------------------------------------
+// API: thong tin user + credit + customer profile
+// ---------------------------------------------------------------------------
+app.get('/api/me', requireAuth, (req, res) => {
+  const user = db.getUser(req.session.discordId);
+  if (!user) return res.status(404).json({ error: 'not_found' });
+  const role = user.role || db.getUserRole(user.id);
+  res.json({
+    id: user.id,
+    username: user.username,
+    avatar: user.avatar,
+    role,
+    isSuperOwner: db.isSuperOwner(user.id),
+    isAdmin: db.isAdmin(user.id),
+    credits: user.credits,
+    createdAt: user.createdAt,
+    notes: user.notes || '',
+    contact: user.contact || '',
+    customNick: user.customNick || '',
+    config: user.config || {},
+    history: user.history || []
+  });
+});
+
+app.get('/api/config', requireAuth, (req, res) => {
+  const user = db.getUser(req.session.discordId);
+  const userConfig = (user && user.config) ? user.config : {};
+  res.json({ ok: true, config: userConfig });
+});
+
+app.post('/api/config', requireAuth, (req, res) => {
+  const newConfig = req.body || {};
+  const user = db.getUser(req.session.discordId);
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  const mergedConfig = { ...(user.config || {}), ...newConfig };
+  db.updateUser(req.session.discordId, { config: mergedConfig });
+  // Đồng bộ cấu hình cho tất cả sessions
+  sessionManager.updateAll(req.session.discordId, newConfig);
+  res.json({ ok: true, config: mergedConfig });
+});
+
+app.post('/api/profile/update', requireAuth, (req, res) => {
+  const { notes, contact, customNick } = req.body || {};
+  try {
+    const updated = db.updateUser(req.session.discordId, {
+      notes: typeof notes === 'string' ? notes : undefined,
+      contact: typeof contact === 'string' ? contact : undefined,
+      customNick: typeof customNick === 'string' ? customNick : undefined,
+    });
+    res.json({ ok: true, user: updated });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Danh sach goi credit co the mua
+const CREDIT_PACKAGES = {
+  small: { label: 'Gói Nhỏ', credits: 100, price: '20.000đ' },
+  medium: { label: 'Gói Vừa', credits: 550, price: '90.000đ' },
+  large: { label: 'Gói Lớn', credits: 1200, price: '180.000đ' }
+};
+
+app.get('/api/packages', (req, res) => {
+  res.json(CREDIT_PACKAGES);
+});
+
+app.post('/api/purchase', requireAuth, (req, res) => {
+  const { packageId } = req.body || {};
+  const pkg = CREDIT_PACKAGES[packageId];
+  if (!pkg) return res.status(400).json({ error: 'invalid_package' });
+
+  const updated = db.addCredits(req.session.discordId, pkg.credits, 'purchase:' + packageId);
+  res.json({ ok: true, credits: updated.credits, added: pkg.credits });
+});
+
+// ---------------------------------------------------------------------------
+// SESSION API — multi-token presence / voice / ngon
+// ---------------------------------------------------------------------------
+function parseSessionBody(body) {
+  const b = body || {};
+  const ngonRaw = b.ngonText || b.ngonLines || '';
+  const ngonLines = Array.isArray(ngonRaw)
+    ? ngonRaw
+    : String(ngonRaw).split(/\n/).map((l) => l.trim()).filter(Boolean);
+  const tagRaw = b.tagIds || '';
+  const tagIds = Array.isArray(tagRaw)
+    ? tagRaw
+    : String(tagRaw).replace(/,/g, ' ').split(/\s+/).filter(Boolean);
+  const rotRaw = b.rotateStatuses || '';
+  const rotateStatuses = Array.isArray(rotRaw)
+    ? rotRaw
+    : String(rotRaw).split(',').map((s) => s.trim()).filter(Boolean);
+  return {
+    label: b.label || 'tok',
+    device: b.device || 'vr',
+    status: b.status || 'online',
+    customStatus: b.customStatus || b.activity_text || '',
+    rpcName: b.rpcName || '',
+    rpcDetails: b.rpcDetails || '',
+    rpcState: b.rpcState || '',
+    rpcAppId: b.rpcAppId || '',
+    rpcType: b.rpcType != null ? Number(b.rpcType) : 0,
+    rpcLargeImage: b.rpcLargeImage || '',
+    rpcLargeText: b.rpcLargeText || '',
+    rpcSmallImage: b.rpcSmallImage || '',
+    rpcSmallText: b.rpcSmallText || '',
+    rpcTimeMode: b.rpcTimeMode || 'none',
+    rpcCustomHours: b.rpcCustomHours != null ? String(b.rpcCustomHours) : '12938194812',
+    rpcStartTimestamp: b.rpcStartTimestamp || null,
+    rpcStreamUrl: b.rpcStreamUrl || '',
+    rpcPartyCurrent: b.rpcPartyCurrent != null ? Number(b.rpcPartyCurrent) : null,
+    rpcPartyMax: b.rpcPartyMax != null ? Number(b.rpcPartyMax) : null,
+    rpcButton1Label: b.rpcButton1Label || '',
+    rpcButton1Url: b.rpcButton1Url || '',
+    rpcButton2Label: b.rpcButton2Label || '',
+    rpcButton2Url: b.rpcButton2Url || '',
+    guildId: b.guildId || '',
+    channelId: b.channelId || '',
+    textChannelId: b.textChannelId || '',
+    mute: b.mute !== false && b.mute !== 'false',
+    deaf: b.deaf !== false && b.deaf !== 'false',
+    rotateStatuses,
+    ngonLines,
+    tagIds,
+    rotateInterval: Number(b.rotateInterval) || 30,
+    spamInterval: Number(b.spamInterval) || 8,
+    spamEnabled: b.spamEnabled !== false,
+    spamType: b.spamType === 'tru' ? 'tru' : 'ngon',
+    truText: b.truText != null ? String(b.truText) : (b.spamType === 'tru' ? String(b.ngonText || '') : '')
+  };
+}
+
+app.get('/api/sessions', requireAuth, (req, res) => {
+  res.json(sessionManager.list(req.session.discordId));
+});
+
+app.post('/api/sessions', requireAuth, (req, res) => {
+  const body = req.body || {};
+  const shared = parseSessionBody(body);
+  const raw = String(body.tokens || body.token || '').trim();
+  const tokens = raw.split(/\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  if (!tokens.length) return res.status(400).json({ error: 'tokens required' });
+  const created = sessionManager.addMany(req.session.discordId, tokens, shared);
+  res.json({ count: created.length, sessions: created.map((s) => s.toJSON()) });
+});
+
+app.post('/api/sessions/:id/start', requireAuth, (req, res) => {
+  const s = sessionManager.get(req.params.id, req.session.discordId);
+  if (!s) return res.status(404).json({ error: 'not found' });
+  s.start();
+  res.json(s.toJSON());
+});
+
+app.post('/api/sessions/:id/stop', requireAuth, (req, res) => {
+  const s = sessionManager.get(req.params.id, req.session.discordId);
+  if (!s) return res.status(404).json({ error: 'not found' });
+  s.stop();
+  res.json(s.toJSON());
+});
+
+app.post('/api/sessions/:id/update', requireAuth, (req, res) => {
+  const s = sessionManager.get(req.params.id, req.session.discordId);
+  if (!s) return res.status(404).json({ error: 'not found' });
+  const b = req.body || {};
+  s.updateConfig(b);
+  res.json(s.toJSON());
+});
+
+app.post('/api/sessions/:id/voice', requireAuth, (req, res) => {
+  const s = sessionManager.get(req.params.id, req.session.discordId);
+  if (!s) return res.status(404).json({ error: 'not found' });
+  const b = req.body || {};
+  if (b.action === 'leave') s.leaveVoice();
+  else {
+    const gid = b.guildId || s.guildId;
+    const cid = b.channelId || s.channelId;
+    if (!gid || !cid) return res.status(400).json({ error: 'guildId + channelId required' });
+    if (b.mute != null) s.mute = !!b.mute;
+    if (b.deaf != null) s.deaf = !!b.deaf;
+    s.joinVoice(gid, cid);
+  }
+  res.json(s.toJSON());
+});
+
+app.post('/api/sessions/:id/spam', requireAuth, (req, res) => {
+  const s = sessionManager.get(req.params.id, req.session.discordId);
+  if (!s) return res.status(404).json({ error: 'not found' });
+  const b = req.body || {};
+  if (b.textChannelId != null || b.spamInterval != null || b.tagIds != null || b.ngonLines != null) {
+    s.updateConfig(b);
+  }
+  if (b.action === 'start') {
+    s.startSpam();
+  } else if (b.action === 'stop') {
+    s.stopSpam();
+  }
+  res.json(s.toJSON());
+});
+
+app.delete('/api/sessions/:id', requireAuth, (req, res) => {
+  const ok = sessionManager.remove(req.params.id, req.session.discordId);
+  if (!ok) return res.status(404).json({ error: 'not found' });
+  res.json({ ok: true });
+});
+
+// Batch operations
+app.post('/api/sessions/start-all', requireAuth, (req, res) => {
+  const count = sessionManager.startAll(req.session.discordId);
+  res.json({ ok: true, count });
+});
+
+app.post('/api/sessions/stop-all', requireAuth, (req, res) => {
+  const count = sessionManager.stopAll(req.session.discordId);
+  res.json({ ok: true, count });
+});
+
+app.post('/api/sessions/update-all', requireAuth, (req, res) => {
+  const count = sessionManager.updateAll(req.session.discordId, req.body || {});
+  res.json({ ok: true, count });
+});
+
+app.post('/api/sessions/voice-all', requireAuth, (req, res) => {
+  const b = req.body || {};
+  const count = sessionManager.voiceAll(req.session.discordId, b.action || 'join', b.guildId, b.channelId);
+  res.json({ ok: true, count });
+});
+
+app.post('/api/sessions/spam-all', requireAuth, (req, res) => {
+  const b = req.body || {};
+  const count = sessionManager.spamAll(req.session.discordId, b.action !== 'stop');
+  res.json({ ok: true, count });
+});
+
+// ---------------------------------------------------------------------------
+// TOKEN CHANGER API (tdinh handoff regenerator)
+// ---------------------------------------------------------------------------
+app.post('/api/tokens/change', requireAuth, async (req, res) => {
+  try {
+    const { tokens, applyToSessions } = req.body || {};
+    let tokenList = [];
+    if (Array.isArray(tokens)) {
+      tokenList = tokens;
+    } else if (typeof tokens === 'string') {
+      tokenList = tokens.split(/\r?\n/).map(t => t.trim()).filter(t => t && !t.startsWith('#'));
+    }
+
+    if (!tokenList.length) {
+      return res.status(400).json({ error: 'Vui lòng cung cấp ít nhất 1 token hợp lệ' });
+    }
+
+    const clampedTokens = tokenList.slice(0, 100);
+    const results = await regenerateTokens(clampedTokens);
+
+    let updatedSessionsCount = 0;
+    if (applyToSessions) {
+      for (const r of results) {
+        if (r.success && r.newToken) {
+          updatedSessionsCount += sessionManager.updateTokenForOldToken(
+            req.session.discordId,
+            r.oldToken,
+            r.newToken,
+            r.username
+          );
+        }
+      }
+    }
+
+    const successCount = results.filter(r => r.success).length;
+    const failCount = results.length - successCount;
+
+    res.json({
+      ok: true,
+      total: results.length,
+      successCount,
+      failCount,
+      updatedSessionsCount,
+      results
+    });
+  } catch (err) {
+    console.error('Lỗi khi đổi tokens:', err);
+    res.status(500).json({ error: 'Đổi token thất bại: ' + err.message });
+  }
+});
+
+app.post('/api/sessions/:id/regenerate-token', requireAuth, async (req, res) => {
+  try {
+    const result = await sessionManager.regenerateToken(req.params.id, req.session.discordId);
+    if (!result.success) {
+      return res.status(400).json({ error: result.error || 'Đổi token thất bại' });
+    }
+    const session = sessionManager.get(req.params.id, req.session.discordId);
+    res.json({ ok: true, result, session: session ? session.toJSON() : null });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// PYTHON OBFUSCATOR API (Tsunami / PyMeomeo Engine)
+// ---------------------------------------------------------------------------
+app.post('/api/obfuscate', requireAuth, (req, res) => {
+  try {
+    const { code, fileName = 'script.py', moreObf, antiDebug, antiRequests } = req.body || {};
+    if (!code || typeof code !== 'string' || !code.trim()) {
+      return res.status(400).json({ error: 'Vui lòng cung cấp mã nguồn Python hợp lệ' });
+    }
+
+    const engineScript = path.join(__dirname, 'services', 'obfuscator_engine.py');
+    const child = spawn('python', [engineScript, '--json'], {
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8' }
+    });
+
+    let stdout = '';
+    let stderr = '';
+
+    child.stdout.on('data', (d) => { stdout += d.toString(); });
+    child.stderr.on('data', (d) => { stderr += d.toString(); });
+
+    const timeout = setTimeout(() => {
+      try { child.kill(); } catch (_) {}
+    }, 60000);
+
+    child.on('close', (exitCode) => {
+      clearTimeout(timeout);
+      if (exitCode !== 0 && !stdout) {
+        return res.status(500).json({ error: 'Lỗi engine obfuscator: ' + (stderr || 'Exit code ' + exitCode) });
+      }
+      try {
+        const jsonMatch = stdout.match(/\{[\s\S]*"ok"[\s\S]*\}/);
+        const parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(stdout);
+        if (!parsed.ok) {
+          return res.status(400).json({ error: parsed.error || 'Obfuscation thất bại' });
+        }
+        res.json({
+          ok: true,
+          result: parsed.result,
+          fileName: 'obf-' + fileName.replace(/^obf-/, ''),
+          sizeBefore: code.length,
+          sizeAfter: (parsed.result || '').length
+        });
+      } catch (err) {
+        res.status(500).json({ error: 'Không thể phân tích phản hồi engine: ' + stdout });
+      }
+    });
+
+    child.stdin.write(JSON.stringify({
+      code,
+      moreObf: Boolean(moreObf),
+      antiDebug: Boolean(antiDebug),
+      antiRequests: Boolean(antiRequests)
+    }));
+    child.stdin.end();
+
+  } catch (err) {
+    console.error('Lỗi obfuscate:', err);
+    res.status(500).json({ error: 'Lỗi server khi obf: ' + err.message });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// ADMIN & SUPER OWNER APIS
+// ---------------------------------------------------------------------------
+function requireAdmin(req, res, next) {
+  if (!req.session || !req.session.discordId) {
+    return res.status(401).json({ error: 'login required' });
+  }
+  if (!db.isAdmin(req.session.discordId)) {
+    return res.status(403).json({ error: 'Quyền hạn không đủ (Admin only)' });
+  }
+  next();
+}
+
+function requireSuperOwner(req, res, next) {
+  if (!req.session || !req.session.discordId) {
+    return res.status(401).json({ error: 'login required' });
+  }
+  if (!db.isSuperOwner(req.session.discordId)) {
+    return res.status(403).json({ error: 'Chỉ Super Owner mới có quyền thực hiện thao tác này' });
+  }
+  next();
+}
+
+app.get('/api/admin/users', requireAdmin, (req, res) => {
+  const users = db.getAllUsers();
+  res.json({ ok: true, users });
+});
+
+app.post('/api/admin/credits', requireAdmin, (req, res) => {
+  const { userId, amount, action = 'add' } = req.body || {};
+  if (!userId) return res.status(400).json({ error: 'userId required' });
+  const num = Number(amount);
+  if (isNaN(num)) return res.status(400).json({ error: 'Số credit không hợp lệ' });
+
+  try {
+    if (action === 'set') {
+      const updated = db.updateUser(userId, { credits: num });
+      return res.json({ ok: true, user: updated });
+    } else {
+      const updated = db.addCredits(userId, num, 'admin_grant_by_' + req.session.discordId);
+      return res.json({ ok: true, user: updated });
+    }
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get('/api/admin/admins', requireAdmin, (req, res) => {
+  res.json({
+    ok: true,
+    superOwners: db.SUPER_OWNER_IDS,
+    admins: db.getAdminIds()
+  });
+});
+
+app.post('/api/admin/admins', requireSuperOwner, (req, res) => {
+  const { id } = req.body || {};
+  if (!id) return res.status(400).json({ error: 'id required' });
+  try {
+    const list = db.addAdminId(id);
+    res.json({ ok: true, admins: list });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/admin/admins/:id', requireSuperOwner, (req, res) => {
+  try {
+    const list = db.removeAdminId(req.params.id);
+    res.json({ ok: true, admins: list });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get('/api/admin/stats', requireAdmin, (req, res) => {
+  const allUsers = db.getAllUsers();
+  const allSessions = sessionManager.sessions ? Array.from(sessionManager.sessions.values()) : [];
+  const activeSessions = allSessions.filter(s => s.running);
+  res.json({
+    ok: true,
+    totalUsers: allUsers.length,
+    totalSessions: allSessions.length,
+    activeSessions: activeSessions.length,
+    superOwnersCount: db.SUPER_OWNER_IDS.length,
+    adminsCount: db.getAdminIds().length,
+    uptimeSeconds: Math.floor(process.uptime()),
+    memoryUsageMB: Math.round(process.memoryUsage().rss / 1024 / 1024)
+  });
+});
+
+// Catch-all SPA route
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api/') || req.path.startsWith('/auth/')) return next();
+  serveReactApp(req, res);
+});
+
+app.listen(PORT, () => {
+  console.log(`Server dang chay tai http://localhost:${PORT}`);
+});

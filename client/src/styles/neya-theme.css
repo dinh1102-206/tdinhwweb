@@ -1,0 +1,544 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@700;800&display=swap');
+
+:root {
+  --bg-deep: #050608;
+  --bg-surface: rgba(8, 10, 15, 0.68);
+  --bg-surface-elevated: rgba(12, 16, 24, 0.82);
+  --bg-input: rgba(4, 5, 8, 0.65);
+  
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-active: rgba(0, 242, 254, 0.5);
+  --border-hover: rgba(255, 255, 255, 0.22);
+  
+  --text-main: #f5f7fc;
+  --text-muted: #9ba4b5;
+  --text-dim: #616a7d;
+  
+  --cyan-neon: #00f2fe;
+  --green-neon: #38ef7d;
+  --purple-neon: #b388ff;
+  --red-neon: #ff4b4b;
+  --amber-neon: #ffb703;
+  
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  
+  --header-height: 58px;
+  --sidebar-width: 228px;
+  
+  --wallpaper-current: url('/wallpapers/creation-ascii.png');
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+input, textarea, select, pre, code, .selectable, [contenteditable="true"] {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+body {
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* NỀN CỰC KỲ RÕ RÀNG, ĐỘ TƯƠNG PHẢN CAO, TỪNG PHẦN CÓ NỀN RIÊNG */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -2;
+  background-image: 
+    linear-gradient(180deg, rgba(4, 5, 7, 0.42) 0%, rgba(4, 5, 7, 0.62) 55%, rgba(4, 5, 7, 0.88) 100%),
+    var(--wallpaper-current);
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  filter: brightness(1.05) contrast(1.12);
+  transition: background-image 0.35s ease;
+  pointer-events: none;
+}
+
+/* 1. Trang chủ / Landing / Sảnh: Bàn tay Creation Ascii */
+body.view-landing::before {
+  --wallpaper-current: url('/wallpapers/creation-ascii.png');
+  background-position: center 35%;
+}
+
+/* 2. Mục Quản lý Token: Kali Linux Cyber Dragon & Hacker Boy */
+body.view-tokens::before {
+  --wallpaper-current: url('/wallpapers/kali-dragon.png');
+  background-position: center 30%;
+}
+
+/* 3. Mục Voice 24/7 & Status RPC: Terminal Code Stacktrace & Anime Boy */
+body.view-voice::before,
+body.view-status::before {
+  --wallpaper-current: url('/wallpapers/terminal-code.png');
+  background-position: center 25%;
+}
+
+/* 4. Mục Treo Trụ & Treo Ngôn: Thần Chết Grim Reaper Minimal Dark */
+body.view-ngon::before {
+  --wallpaper-current: url('/wallpapers/grim-reaper.png');
+  background-position: center right;
+}
+
+/* 5. Mục Đổi Định Dạng Token: Kali Cyber */
+body.view-changer::before {
+  --wallpaper-current: url('/wallpapers/kali-dragon.png');
+  background-position: center 35%;
+}
+
+/* 6. Mục Hồ sơ Khách Hàng: Bàn tay Creation Ascii */
+body.view-profile::before {
+  --wallpaper-current: url('/wallpapers/creation-ascii.png');
+  background-position: center 30%;
+}
+
+/* 7. Mục Nạp Credit: Grim Reaper */
+body.view-credits::before {
+  --wallpaper-current: url('/wallpapers/grim-reaper.png');
+  background-position: center right;
+}
+
+/* 8. Mục Python Obfuscator: Terminal Code Stacktrace */
+body.view-obfuscator::before {
+  --wallpaper-current: url('/wallpapers/terminal-code.png');
+  background-position: center 25%;
+}
+
+/* 9. Mục Admin Root Panel: The Creation Ascii */
+body.view-admin::before {
+  --wallpaper-current: url('/wallpapers/creation-ascii.png');
+  background-position: center 30%;
+}
+
+/* Lớp Vignette viền màn hình siêu mỏng, giữ ảnh sáng rõ */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  background-image: 
+    radial-gradient(ellipse at 50% 30%, rgba(0, 242, 254, 0.05) 0%, transparent 65%),
+    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 36px;
+  pointer-events: none;
+}
+
+/* Minimal Scrollbars */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--cyan-neon); }
+
+/* Typography */
+.mono { font-family: var(--font-mono); }
+.font-display { font-family: var(--font-display); }
+.lc { text-transform: lowercase; }
+
+/* Obsidian Glass Panels - Trong suốt hơn để thấy rõ nền */
+.glass-panel {
+  background: var(--bg-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.glass-panel:hover {
+  border-color: var(--border-hover);
+}
+
+.glass-panel.glow-cyan {
+  border-color: rgba(0, 242, 254, 0.25);
+}
+
+.glass-panel.glow-cyan:hover {
+  border-color: rgba(0, 242, 254, 0.5);
+  box-shadow: 0 10px 30px rgba(0, 242, 254, 0.12);
+}
+
+/* Pill Badges */
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+}
+
+.pill-badge.active {
+  background: rgba(0, 242, 254, 0.12);
+  border-color: rgba(0, 242, 254, 0.35);
+  color: var(--cyan-neon);
+}
+
+.pill-badge.success {
+  background: rgba(56, 239, 125, 0.12);
+  border-color: rgba(56, 239, 125, 0.35);
+  color: var(--green-neon);
+}
+
+/* Modern Tactical Buttons */
+.btn-neya {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  border: 1px solid transparent;
+  outline: none;
+  white-space: nowrap;
+}
+
+.btn-neya-primary {
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.22);
+}
+
+.btn-neya-primary:hover {
+  background: #e4e7ed;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 18px rgba(255, 255, 255, 0.35);
+}
+
+.btn-neya-cyan {
+  background: var(--cyan-neon);
+  color: #000000;
+  font-weight: 800;
+  box-shadow: 0 2px 14px rgba(0, 242, 254, 0.25);
+}
+
+.btn-neya-cyan:hover {
+  background: #38f8ff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 20px rgba(0, 242, 254, 0.45);
+}
+
+.btn-neya-ghost {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.btn-neya-ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+.btn-neya-danger {
+  background: rgba(255, 75, 75, 0.12);
+  color: #ff6b6b;
+  border: 1px solid rgba(255, 75, 75, 0.35);
+}
+
+.btn-neya-danger:hover {
+  background: rgba(255, 75, 75, 0.22);
+  border-color: #ff4b4b;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-neya-discord {
+  background: #5865F2;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(88, 101, 242, 0.35);
+}
+
+.btn-neya-discord:hover {
+  background: #4752c4;
+  transform: translateY(-1px);
+}
+
+/* Compact & Sharp Inputs */
+.neya-input, .neya-select, .neya-textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.neya-input:focus, .neya-select:focus, .neya-textarea:focus {
+  border-color: var(--cyan-neon);
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+  background: rgba(6, 8, 14, 0.85);
+}
+
+.neya-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Layout: Header & Dashboard */
+.td-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--header-height);
+  z-index: 100;
+  background: rgba(5, 6, 8, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+}
+
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  padding-top: var(--header-height);
+}
+
+.dashboard-sidebar {
+  width: var(--sidebar-width);
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid var(--border-subtle);
+  background: rgba(5, 6, 8, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  position: fixed;
+  top: var(--header-height);
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dashboard-main {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  padding: 20px 28px;
+  max-width: 1560px;
+  width: calc(100% - var(--sidebar-width));
+}
+
+@media (max-width: 960px) {
+  .dashboard-sidebar {
+    transform: translateX(-100%);
+    width: 250px;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .dashboard-sidebar.open {
+    transform: translateX(0);
+    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.8);
+  }
+  .dashboard-main {
+    margin-left: 0;
+    width: 100%;
+    padding: 16px 12px;
+  }
+}
+
+/* Nav Link Item */
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 3px;
+}
+
+.sidebar-nav-item:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-nav-item.active {
+  color: var(--cyan-neon);
+  background: rgba(0, 242, 254, 0.09);
+  border-color: rgba(0, 242, 254, 0.25);
+  font-weight: 700;
+}
+
+/* 3D Discord Profile Card Preview */
+.discord-preview-card {
+  width: 320px;
+  background: #111214;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 242, 254, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.3s ease;
+}
+
+.discord-preview-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(0, 242, 254, 0.35);
+}
+
+.discord-banner {
+  height: 88px;
+  background: linear-gradient(135deg, #131b2e 0%, #080c16 100%);
+  position: relative;
+}
+
+.discord-avatar-wrap {
+  position: absolute;
+  bottom: -26px;
+  left: 14px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #111214;
+  padding: 3px;
+}
+
+.discord-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.discord-status-indicator {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #23a55a;
+  border: 2.5px solid #111214;
+}
+
+.discord-body {
+  padding: 32px 14px 14px;
+  background: #111214;
+}
+
+.discord-username {
+  font-size: 16px;
+  font-weight: 800;
+  color: #f2f3f5;
+}
+
+.discord-handle {
+  font-size: 12px;
+  color: #949ba4;
+  margin-bottom: 8px;
+}
+
+.discord-rpc-box {
+  background: #1e1f22;
+  border-radius: 7px;
+  padding: 9px;
+  margin-top: 8px;
+}
+
+.discord-rpc-header {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #b5bac1;
+  margin-bottom: 5px;
+  letter-spacing: 0.05em;
+}
+
+.discord-rpc-content {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+
+.discord-rpc-image-wrap {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+}
+
+.discord-rpc-large-img {
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.discord-rpc-small-img {
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2px solid #1e1f22;
+  object-fit: cover;
+}
+
+.discord-rpc-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f2f3f5;
+  line-height: 1.2;
+}
+
+.discord-rpc-text {
+  font-size: 11px;
+  color: #b5bac1;
+  line-height: 1.3;
+}

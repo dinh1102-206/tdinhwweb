@@ -1,0 +1,107 @@
+import React from 'react';
+import { Layers, Volume2, Sparkles, MessageSquare, Glasses, Coins, Repeat, ShieldCheck } from 'lucide-react';
+
+export default function Features({ onNavigate }) {
+  const steps = [
+    {
+      num: '01',
+      title: 'Đăng nhập bảo mật',
+      desc: 'OAuth2 chuẩn Discord 1-click. Dữ liệu và cấu hình lưu trữ an toàn trên Cloud Firestore & Local Engine.'
+    },
+    {
+      num: '02',
+      title: 'Tùy chỉnh Voice & RPC',
+      desc: 'Chọn preset Rich Presence, ảnh lớn/nhỏ, cài đặt kênh Voice channel tự động join & rejoin 24/7.'
+    },
+    {
+      num: '03',
+      title: 'Tự động hóa 24/7',
+      desc: 'Hệ thống tdintasked chạy ngầm liên tục trên Cloud. Bạn tắt máy, đi ngủ — Discord vẫn online phát sáng.'
+    }
+  ];
+
+  const features = [
+    { icon: <Layers size={18} color="#00f2fe" />, title: 'Đa Session Tokens', desc: 'Nhập hàng loạt token Discord, quản trị độc lập hoặc điều khiển tập trung chỉ với 1 click.' },
+    { icon: <Volume2 size={18} color="#00f2fe" />, title: 'Voice Hang 24/7', desc: 'Tự động treo phòng voice, tự rejoin khi disconnect, chống kick và giữ đèn mic phát sáng.' },
+    { icon: <Sparkles size={18} color="#00f2fe" />, title: 'RPC & Custom Status', desc: 'Tùy biến game Playing, Streaming, Spotify, Meta Quest VR cùng ảnh lớn ảnh nhỏ sắc nét.' },
+    { icon: <Repeat size={18} color="#00f2fe" />, title: 'Treo Trụ & Treo Ngôn', desc: 'Hỗ trợ 2 chế độ độc quyền: Treo Trụ (1 tin nhắn giữ nguyên xuống dòng) & Treo Ngôn (xoay vòng câu).' },
+    { icon: <ShieldCheck size={18} color="#00f2fe" />, title: 'Lưu Hồ Sơ Khách Hàng', desc: 'Bảo lưu vĩnh viễn cấu hình, ghi chú riêng, export file backup JSON token an toàn tuyệt đối.' },
+    { icon: <Coins size={18} color="#00f2fe" />, title: 'Đồng bộ Credit Cloud', desc: 'Hạ tầng Firestore cập nhật số dư credit tức thời, hỗ trợ gói duy trì không giới hạn.' }
+  ];
+
+  return (
+    <section style={{ padding: '40px 6% 80px', maxWidth: '1360px', margin: '0 auto' }}>
+      {/* 3 Steps Section */}
+      <div style={{ textAlign: 'center', marginBottom: '36px' }}>
+        <div className="pill-badge" style={{ marginBottom: '12px' }}>QUY TRÌNH TINH GỌN</div>
+        <h2 style={{ fontSize: 'clamp(26px, 3.2vw, 42px)', fontWeight: 800 }}>
+          Ba bước khởi tạo — không hơn
+        </h2>
+        <p style={{ color: '#848e9f', fontSize: '13px', marginTop: '6px' }}>
+          Từ đăng nhập tới hệ thống chạy độc lập 24/7 trong chưa đầy hai phút.
+        </p>
+      </div>
+
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+        gap: '16px',
+        marginBottom: '64px'
+      }}>
+        {steps.map((s, i) => (
+          <div key={i} className="glass-panel" style={{ padding: '24px' }}>
+            <div className="mono" style={{ fontSize: '12px', color: '#00f2fe', fontWeight: 800, marginBottom: '12px' }}>
+              {s.num} //
+            </div>
+            <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px', color: '#f3f5fa' }}>
+              {s.title}
+            </h3>
+            <p style={{ fontSize: '13px', color: '#848e9f', lineHeight: 1.6 }}>
+              {s.desc}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Feature Grid */}
+      <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+        <div className="pill-badge active" style={{ marginBottom: '12px' }}>NĂNG LỰC HỆ THỐNG TDINTASKED</div>
+        <h2 style={{ fontSize: 'clamp(24px, 3vw, 36px)', fontWeight: 800 }}>
+          Thiết kế cho hiệu năng tối thượng
+        </h2>
+      </div>
+
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+        gap: '16px'
+      }}>
+        {features.map((f, i) => (
+          <div 
+            key={i} 
+            className="glass-panel glow-cyan" 
+            style={{ padding: '20px', cursor: 'pointer' }}
+            onClick={() => onNavigate('dashboard')}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+              <div style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                background: 'rgba(0, 242, 254, 0.08)',
+                border: '1px solid rgba(0, 242, 254, 0.2)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                {f.icon}
+              </div>
+              <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0, color: '#f3f5fa' }}>{f.title}</h4>
+            </div>
+            <p style={{ fontSize: '12px', color: '#848e9f', lineHeight: 1.5 }}>{f.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Voice | Winter Portal</title>
+<link rel="stylesheet" href="/public/css/style.css" />
+</head>
+<body>
+<canvas id="snow-canvas"></canvas>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main-area">
+    <h1 class="page-title">Voice hang</h1>
+    <p class="page-sub">Join / leave voice cho từng session đang online</p>
+    <div id="list"></div>
+  </main>
+</div>
+<script src="/public/js/snow.js"></script>
+<script src="/public/js/cursor.js"></script>
+<script src="/public/js/shell.js"></script>
+<script>
+function render(list) {
+  const box = document.getElementById('list');
+  if (!list.length) { box.innerHTML = '<div class="panel-card">Chưa có session</div>'; return; }
+  box.innerHTML = list.map(s => `
+    <div class="sess" data-id="${s.id}">
+      <div class="sess-top">
+        <div><div class="sess-title">${esc(s.label)}</div>
+        <div class="sess-meta">${esc(s.username||s.tokenPreview)} · ${esc(s.state)}</div></div>
+        <div class="badge ${s.voiceState==='connected'?'on':''}">${esc(s.voiceState)}</div>
+      </div>
+      <div class="sess-msg">Guild: ${esc(s.guildId||'—')} · Channel: ${esc(s.channelId||'—')}</div>
+      <div class="sess-actions">
+        <button class="btn btn-primary btn-sm" data-act="join" data-cursor-hover>Join VC</button>
+        <button class="btn btn-ghost btn-sm" data-act="leave" data-cursor-hover>Leave</button>
+      </div>
+    </div>`).join('');
+  box.querySelectorAll('[data-act]').forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.closest('.sess').dataset.id;
+      try {
+        if (btn.dataset.act === 'leave') {
+          await api('/api/sessions/'+id+'/voice',{method:'POST',body:JSON.stringify({action:'leave'})});
+        } else {
+          const guildId = prompt('Guild ID');
+          const channelId = prompt('Voice channel ID');
+          if (!guildId||!channelId) return;
+          await api('/api/sessions/'+id+'/voice',{method:'POST',body:JSON.stringify({action:'join',guildId,channelId})});
+        }
+        refresh();
+      } catch(e){ alert(e.message); }
+    };
+  });
+}
+async function refresh(){ try{ render(await api('/api/sessions')); }catch(e){} }
+loadShell('voice'); refresh(); setInterval(refresh, 2500);
+</script>
+</body>
+</html>

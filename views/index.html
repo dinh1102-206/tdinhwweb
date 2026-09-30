@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Winter Portal — Presence · Voice · Multi-token</title>
+<link rel="stylesheet" href="/public/css/style.css" />
+</head>
+<body>
+<canvas id="snow-canvas"></canvas>
+<div class="landing">
+  <nav class="landing-nav">
+    <div class="logo" style="font-family:Quicksand,sans-serif;font-weight:700;font-size:1.25rem">
+      ❄ Winter <span style="color:var(--accent)">Portal</span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a href="/auth/demo" class="btn btn-ghost btn-sm" data-cursor-hover>⚡ Dùng thử Demo</a>
+      <a href="/login" class="btn btn-ghost btn-sm" data-cursor-hover>Đăng nhập</a>
+      <a href="/auth/discord" class="btn btn-discord btn-sm" data-cursor-hover>Vào bằng Discord</a>
+    </div>
+  </nav>
+
+  <section class="landing-hero">
+    <h1>Điều khiển presence &amp;<br /><em>voice hang</em> đa token</h1>
+    <p>
+      Đăng nhập Discord, quản lý nhiều session, treo voice, custom status, RPC Playing,
+      spam ngôn có prefix và tag — giao diện mùa đông, glass blur.
+    </p>
+    <div class="hero-actions">
+      <a href="/auth/demo" class="btn btn-discord" data-cursor-hover>⚡ Bắt đầu dùng thử (Demo)</a>
+      <a href="/auth/discord" class="btn btn-ghost" data-cursor-hover>Vào bằng Discord</a>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3>📋 Multi session</h3>
+        <p>Paste nhiều token, list realtime, start/stop từng session.</p>
+      </div>
+      <div class="feature-card">
+        <h3>🔊 Voice hang</h3>
+        <p>Join voice channel, mute/deaf, giữ kết nối ổn định.</p>
+      </div>
+      <div class="feature-card">
+        <h3>✨ Status &amp; RPC</h3>
+        <p>Custom status + Playing name/details/state, xoay status.</p>
+      </div>
+      <div class="feature-card">
+        <h3>💬 Spam ngôn</h3>
+        <p>File ngôn theo dòng, tự prefix # &gt;, tag nhiều ID cuối câu.</p>
+      </div>
+      <div class="feature-card">
+        <h3>🥽 Device VR</h3>
+        <p>Profile VR / mobile / desktop / console khi online.</p>
+      </div>
+      <div class="feature-card">
+        <h3>💎 Credit</h3>
+        <p>Free khi đăng ký + mua thêm gói khi cần scale.</p>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="/public/js/snow.js"></script>
+<script src="/public/js/cursor.js"></script>
+</body>
+</html>

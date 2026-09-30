@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: tdintasked-winter
+    env: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: FREE_SIGNUP_CREDITS
+        value: 50

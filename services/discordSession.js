@@ -1,0 +1,682 @@
+const WebSocket = require('ws');
+const https = require('https');
+
+const GATEWAY = 'wss://gateway.discord.gg/?v=9&encoding=json';
+
+const DEVICE_PROFILES = {
+  vr: { os: 'android', browser: 'Discord VR', device: 'oculus', browser_user_agent: 'Discord VR / Oculus Quest 2', os_version: '10', client_build_number: 196014 },
+  desktop: { os: 'Windows', browser: 'Discord Client', device: '', browser_user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Discord/1.0.9156', os_version: '10', client_build_number: 260000 },
+  mobile: { os: 'Android', browser: 'Discord Android', device: 'Android', browser_user_agent: 'Mozilla/5.0 (Linux; Android 13) Discord-Android/196014', os_version: '13', client_build_number: 196014 },
+  console: { os: 'Windows', browser: 'Discord Embedded', device: 'PlayStation 5', browser_user_agent: 'Mozilla/5.0 Discord-Embedded', os_version: '10', client_build_number: 260000 },
+  web: { os: 'Windows', browser: 'Chrome', device: '', browser_user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0 Safari/537.36', os_version: '10', client_build_number: 260000 },
+};
+
+function properties(profile) {
+  const p = DEVICE_PROFILES[profile] || DEVICE_PROFILES.desktop;
+  return {
+    os: p.os, browser: p.browser, device: p.device, system_locale: 'en-US',
+    browser_user_agent: p.browser_user_agent, browser_version: '1.0.9156', os_version: p.os_version,
+    referrer: '', referring_domain: '', referrer_current: '', referring_domain_current: '',
+    release_channel: 'stable', client_build_number: p.client_build_number, client_event_source: null, design_id: 0,
+  };
+}
+
+class DiscordSession {
+  constructor(opts, onChange) {
+    this.id = opts.id;
+    this.ownerId = opts.ownerId;
+    this.token = String(opts.token || '').replace(/^Bot\s+/i, '').replace(/^"|"$/g, '').trim();
+    this.label = opts.label || 'session';
+    this.device = opts.device || 'vr';
+    this.status = opts.status || 'online';
+    this.customStatus = opts.customStatus || '';
+    this.rpcName = opts.rpcName || '';
+    this.rpcDetails = opts.rpcDetails || '';
+    this.rpcState = opts.rpcState || '';
+    this.rpcAppId = opts.rpcAppId || '';
+    this.rpcType = opts.rpcType != null ? Number(opts.rpcType) : 0;
+    this.rpcLargeImage = opts.rpcLargeImage || '';
+    this.rpcLargeText = opts.rpcLargeText || '';
+    this.rpcSmallImage = opts.rpcSmallImage || '';
+    this.rpcSmallText = opts.rpcSmallText || '';
+    
+    // Tùy chỉnh thời gian RPC & mở rộng tính năng
+    this.rpcTimeMode = opts.rpcTimeMode || 'none'; // 'none' | 'live' | 'custom_hours' | 'custom_epoch'
+    this.rpcCustomHours = opts.rpcCustomHours != null ? String(opts.rpcCustomHours) : '12938194812';
+    this.rpcStartTimestamp = opts.rpcStartTimestamp || null;
+    this.rpcStreamUrl = opts.rpcStreamUrl || '';
+    this.rpcPartyCurrent = opts.rpcPartyCurrent != null ? Number(opts.rpcPartyCurrent) : null;
+    this.rpcPartyMax = opts.rpcPartyMax != null ? Number(opts.rpcPartyMax) : null;
+    this.rpcButton1Label = opts.rpcButton1Label || '';
+    this.rpcButton1Url = opts.rpcButton1Url || '';
+    this.rpcButton2Label = opts.rpcButton2Label || '';
+    this.rpcButton2Url = opts.rpcButton2Url || '';
+    this._rpcStartTime = Date.now();
+
+    this.guildId = opts.guildId || '';
+    this.channelId = opts.channelId || '';
+    this.textChannelId = opts.textChannelId || '';
+    this.mute = opts.mute !== false && opts.mute !== 'false';
+    this.deaf = opts.deaf !== false && opts.deaf !== 'false';
+    this.rotateStatuses = Array.isArray(opts.rotateStatuses) ? opts.rotateStatuses : [];
+    this.ngonLines = Array.isArray(opts.ngonLines) ? opts.ngonLines : [];
+    this.tagIds = Array.isArray(opts.tagIds) ? opts.tagIds : [];
+    this.rotateInterval = Math.max(5, Number(opts.rotateInterval) || 30);
+    this.spamInterval = Math.max(3, Number(opts.spamInterval) || 8);
+    this.spamEnabled = opts.spamEnabled !== false;
+    this.spamType = opts.spamType === 'tru' ? 'tru' : 'ngon'; // 'tru' (1 fixed multiline message) or 'ngon' (cycle through lines)
+    this.truText = opts.truText != null ? String(opts.truText) : (opts.spamType === 'tru' && opts.ngonText ? String(opts.ngonText) : '');
+    this.onChange = onChange || (() => {});
+    
+    this.state = 'stopped';
+    this.voiceState = 'idle';
+    this.username = null;
+    this.userId = null;
+    this.avatar = null;
+    this.lastMessage = '';
+    this.ws = null;
+    this.seq = null;
+    this.heartbeatTimer = null;
+    this.rotateTimer = null;
+    this.spamTimer = null;
+    this.voiceKeepTimer = null;
+    this.running = false;
+    this._rotIdx = 0;
+    this._spamIdx = 0;
+  }
+
+  toJSON() {
+    const t = this.token;
+    const preview = t.length > 16 ? t.slice(0, 10) + '…' + t.slice(-4) : '***';
+    return {
+      id: this.id,
+      label: this.label,
+      device: this.device,
+      status: this.status,
+      customStatus: this.customStatus,
+      rpcName: this.rpcName,
+      rpcDetails: this.rpcDetails,
+      rpcState: this.rpcState,
+      rpcAppId: this.rpcAppId,
+      rpcType: this.rpcType,
+      rpcLargeImage: this.rpcLargeImage,
+      rpcLargeText: this.rpcLargeText,
+      rpcSmallImage: this.rpcSmallImage,
+      rpcSmallText: this.rpcSmallText,
+      rpcTimeMode: this.rpcTimeMode,
+      rpcCustomHours: this.rpcCustomHours,
+      rpcStartTimestamp: this.rpcStartTimestamp,
+      rpcStreamUrl: this.rpcStreamUrl,
+      rpcPartyCurrent: this.rpcPartyCurrent,
+      rpcPartyMax: this.rpcPartyMax,
+      rpcButton1Label: this.rpcButton1Label,
+      rpcButton1Url: this.rpcButton1Url,
+      rpcButton2Label: this.rpcButton2Label,
+      rpcButton2Url: this.rpcButton2Url,
+      guildId: this.guildId,
+      channelId: this.channelId,
+      textChannelId: this.textChannelId,
+      mute: this.mute,
+      deaf: this.deaf,
+      rotateStatuses: this.rotateStatuses,
+      rotateInterval: this.rotateInterval,
+      spamType: this.spamType,
+      truText: this.truText,
+      ngonLines: this.ngonLines,
+      ngonCount: this.ngonLines.length,
+      tagIds: this.tagIds,
+      spamInterval: this.spamInterval,
+      spamming: Boolean(this.spamTimer),
+      spamEnabled: this.spamEnabled,
+      state: this.state,
+      voiceState: this.voiceState,
+      username: this.username,
+      avatar: this.avatar,
+      lastMessage: this.lastMessage,
+      tokenPreview: preview,
+    };
+  }
+
+  toSaveJSON() {
+    return {
+      id: this.id,
+      ownerId: this.ownerId,
+      token: this.token,
+      label: this.label,
+      device: this.device,
+      status: this.status,
+      customStatus: this.customStatus,
+      rpcName: this.rpcName,
+      rpcDetails: this.rpcDetails,
+      rpcState: this.rpcState,
+      rpcAppId: this.rpcAppId,
+      rpcType: this.rpcType,
+      rpcLargeImage: this.rpcLargeImage,
+      rpcLargeText: this.rpcLargeText,
+      rpcSmallImage: this.rpcSmallImage,
+      rpcSmallText: this.rpcSmallText,
+      rpcTimeMode: this.rpcTimeMode,
+      rpcCustomHours: this.rpcCustomHours,
+      rpcStartTimestamp: this.rpcStartTimestamp,
+      rpcStreamUrl: this.rpcStreamUrl,
+      rpcPartyCurrent: this.rpcPartyCurrent,
+      rpcPartyMax: this.rpcPartyMax,
+      rpcButton1Label: this.rpcButton1Label,
+      rpcButton1Url: this.rpcButton1Url,
+      rpcButton2Label: this.rpcButton2Label,
+      rpcButton2Url: this.rpcButton2Url,
+      guildId: this.guildId,
+      channelId: this.channelId,
+      textChannelId: this.textChannelId,
+      mute: this.mute,
+      deaf: this.deaf,
+      rotateStatuses: this.rotateStatuses,
+      rotateInterval: this.rotateInterval,
+      spamType: this.spamType,
+      truText: this.truText,
+      ngonLines: this.ngonLines,
+      tagIds: this.tagIds,
+      spamInterval: this.spamInterval,
+      spamEnabled: this.spamEnabled,
+      wasRunning: this.running
+    };
+  }
+
+  _emit() {
+    try { this.onChange(this); } catch (_) {}
+  }
+
+  _set(state, msg) {
+    this.state = state;
+    if (msg) this.lastMessage = msg;
+    this._emit();
+  }
+
+  _activities() {
+    const acts = [];
+    if (this.rpcName) {
+      const a = { name: String(this.rpcName).slice(0, 128), type: Number(this.rpcType) || 0, created_at: Date.now() };
+      if (this.rpcAppId) a.application_id = String(this.rpcAppId).trim();
+      if (this.rpcDetails) a.details = String(this.rpcDetails).slice(0, 128);
+      if (this.rpcState) a.state = String(this.rpcState).slice(0, 128);
+
+      // Streaming URL
+      if (Number(this.rpcType) === 1 && this.rpcStreamUrl) {
+        a.url = String(this.rpcStreamUrl).trim();
+      }
+
+      // Party info
+      if (this.rpcPartyCurrent != null && this.rpcPartyMax != null && Number(this.rpcPartyMax) > 0) {
+        a.party = {
+          id: 'party_' + (this.userId || 'tdinh'),
+          size: [Number(this.rpcPartyCurrent) || 1, Number(this.rpcPartyMax) || 5]
+        };
+      }
+
+      // Elapsed timestamps (ví dụ: đã chơi 12938194812 tiếng)
+      if (this.rpcTimeMode === 'custom_hours' && this.rpcCustomHours) {
+        const hours = Math.max(0, Number(this.rpcCustomHours) || 0);
+        a.timestamps = {
+          start: Math.max(0, Date.now() - Math.floor(hours * 3600 * 1000))
+        };
+      } else if (this.rpcTimeMode === 'live') {
+        if (!this._rpcStartTime) this._rpcStartTime = Date.now();
+        a.timestamps = { start: this._rpcStartTime };
+      } else if (this.rpcTimeMode === 'custom_epoch' && this.rpcStartTimestamp) {
+        a.timestamps = { start: Number(this.rpcStartTimestamp) };
+      }
+
+      // Buttons
+      if (this.rpcButton1Label) {
+        a.buttons = [String(this.rpcButton1Label).slice(0, 32)];
+        if (this.rpcButton2Label) {
+          a.buttons.push(String(this.rpcButton2Label).slice(0, 32));
+        }
+        if (this.rpcButton1Url || this.rpcButton2Url) {
+          a.metadata = {
+            button_urls: [
+              this.rpcButton1Url ? String(this.rpcButton1Url) : 'https://discord.gg',
+              this.rpcButton2Url ? String(this.rpcButton2Url) : 'https://discord.gg'
+            ]
+          };
+        }
+      }
+      
+      const assets = {};
+      const formatImg = (img) => {
+        if (!img) return undefined;
+        img = String(img).trim();
+        if (!img) return undefined;
+        if (img.startsWith('http://') || img.startsWith('https://')) {
+          if (img.startsWith('mp:')) return img;
+          const cleanUrl = img.replace(/^https?:\/\//, '');
+          return `mp:external/g1_${cleanUrl}`;
+        }
+        return img;
+      };
+
+      const lg = formatImg(this.rpcLargeImage);
+      if (lg) {
+        assets.large_image = lg;
+        if (this.rpcLargeText) assets.large_text = String(this.rpcLargeText).slice(0, 128);
+      }
+      const sm = formatImg(this.rpcSmallImage);
+      if (sm) {
+        assets.small_image = sm;
+        if (this.rpcSmallText) assets.small_text = String(this.rpcSmallText).slice(0, 128);
+      }
+      if (Object.keys(assets).length > 0) a.assets = assets;
+
+      acts.push(a);
+    }
+    if (this.customStatus) {
+      acts.push({ id: 'custom', name: 'Custom Status', type: 4, state: String(this.customStatus).slice(0, 128) });
+    }
+    return acts;
+  }
+
+  _presence() {
+    return { status: this.status, since: 0, activities: this._activities(), afk: false };
+  }
+
+  _send(op, d) {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      try {
+        this.ws.send(JSON.stringify({ op, d }));
+      } catch (_) {}
+    }
+  }
+
+  start() {
+    if (this.running) return;
+    this.running = true;
+    this._set('connecting', 'Đang kết nối Discord Gateway…');
+    this._connect();
+  }
+
+  stop() {
+    this.running = false;
+    this._clearTimers();
+    try {
+      if (this.guildId) this._send(4, { guild_id: this.guildId, channel_id: null, self_mute: true, self_deaf: true });
+    } catch (_) {}
+    try { if (this.ws) this.ws.close(); } catch (_) {}
+    this.ws = null;
+    this.voiceState = 'idle';
+    this._set('stopped', 'Đã dừng');
+  }
+
+  _clearTimers() {
+    for (const t of [this.heartbeatTimer, this.rotateTimer, this.spamTimer, this.voiceKeepTimer]) {
+      if (t) clearInterval(t);
+    }
+    this.heartbeatTimer = this.rotateTimer = this.spamTimer = this.voiceKeepTimer = null;
+  }
+
+  _connect() {
+    if (!this.running) return;
+    const ws = new WebSocket(GATEWAY);
+    this.ws = ws;
+
+    ws.on('message', (raw) => {
+      let msg;
+      try { msg = JSON.parse(raw.toString()); } catch { return; }
+      const { op, t, d, s } = msg;
+      if (s != null) this.seq = s;
+
+      if (op === 10) {
+        // HELLO
+        const interval = d.heartbeat_interval || 41250;
+        this.heartbeatTimer = setInterval(() => this._send(1, this.seq), interval);
+        setTimeout(() => this._send(1, this.seq), interval * 0.3);
+        this._identify();
+      } else if (op === 0) {
+        // DISPATCH
+        if (t === 'READY') {
+          const u = d.user || {};
+          this.username = u.username || '?';
+          this.userId = String(u.id || '');
+          if (u.avatar) {
+            this.avatar = `https://cdn.discordapp.com/avatars/${this.userId}/${u.avatar}.png?size=128`;
+          } else {
+            this.avatar = `https://cdn.discordapp.com/embed/avatars/${Number(u.discriminator || 0) % 5}.png`;
+          }
+          this._set('online', `Online: ${this.username}`);
+          setTimeout(() => this._send(3, this._presence()), 800);
+          if (this.guildId && this.channelId) {
+            setTimeout(() => this.joinVoice(this.guildId, this.channelId), 1400);
+          }
+          this._startRotate();
+          if (this.spamEnabled) {
+            this._startSpam();
+          }
+        } else if (t === 'VOICE_STATE_UPDATE' && String(d.user_id) === String(this.userId)) {
+          this.voiceState = d.channel_id ? 'connected' : 'left';
+          this.lastMessage = 'Voice: ' + this.voiceState;
+          this._emit();
+        }
+      } else if (op === 9) {
+        // Invalid session
+        this._set('error', 'Phiên hết hạn hoặc không hợp lệ (Opcode 9)');
+        this.running = false;
+        try { ws.close(); } catch (_) {}
+      } else if (op === 7) {
+        // Reconnect request from Discord
+        try { ws.close(); } catch (_) {}
+      }
+    });
+
+    ws.on('close', (code) => {
+      this._clearTimers();
+      this.ws = null;
+      
+      // FATAL: 4004 is Authentication Failed (Invalid token)
+      if (code === 4004) {
+        this.running = false;
+        this._set('error', 'Token không hợp lệ hoặc đã bị đổi pass (Close 4004)');
+        return;
+      }
+
+      if (this.running) {
+        this._set('connecting', 'Đang kết nối lại sau 3s…');
+        setTimeout(() => this._connect(), 3000);
+      }
+    });
+
+    ws.on('error', (e) => {
+      this.lastMessage = String(e.message || e);
+      this._emit();
+    });
+  }
+
+  _identify() {
+    const isVr = this.device === 'vr';
+    this._send(2, {
+      token: this.token,
+      capabilities: isVr ? 8193 : 16381,
+      properties: properties(this.device),
+      presence: this._presence(),
+      compress: false,
+      client_state: {
+        guild_versions: {}, highest_last_message_id: '0', read_state_version: 0,
+        user_guild_settings_version: -1, user_settings_version: -1,
+        private_channels_version: '0', api_code_version: 0,
+      },
+    });
+  }
+
+  updatePresence(patch = {}) {
+    if (patch.status != null) this.status = patch.status;
+    if (patch.customStatus != null) this.customStatus = patch.customStatus;
+    if (patch.rpcName != null) this.rpcName = patch.rpcName;
+    if (patch.rpcDetails != null) this.rpcDetails = patch.rpcDetails;
+    if (patch.rpcState != null) this.rpcState = patch.rpcState;
+    if (patch.rpcAppId != null) this.rpcAppId = patch.rpcAppId;
+    if (patch.rpcType != null) this.rpcType = Number(patch.rpcType);
+    if (patch.rpcLargeImage != null) this.rpcLargeImage = patch.rpcLargeImage;
+    if (patch.rpcLargeText != null) this.rpcLargeText = patch.rpcLargeText;
+    if (patch.rpcSmallImage != null) this.rpcSmallImage = patch.rpcSmallImage;
+    if (patch.rpcSmallText != null) this.rpcSmallText = patch.rpcSmallText;
+    if (patch.rpcTimeMode != null) this.rpcTimeMode = patch.rpcTimeMode;
+    if (patch.rpcCustomHours != null) this.rpcCustomHours = String(patch.rpcCustomHours);
+    if (patch.rpcStartTimestamp != null) this.rpcStartTimestamp = patch.rpcStartTimestamp;
+    if (patch.rpcStreamUrl != null) this.rpcStreamUrl = patch.rpcStreamUrl;
+    if (patch.rpcPartyCurrent != null) this.rpcPartyCurrent = patch.rpcPartyCurrent;
+    if (patch.rpcPartyMax != null) this.rpcPartyMax = patch.rpcPartyMax;
+    if (patch.rpcButton1Label != null) this.rpcButton1Label = patch.rpcButton1Label;
+    if (patch.rpcButton1Url != null) this.rpcButton1Url = patch.rpcButton1Url;
+    if (patch.rpcButton2Label != null) this.rpcButton2Label = patch.rpcButton2Label;
+    if (patch.rpcButton2Url != null) this.rpcButton2Url = patch.rpcButton2Url;
+    this._send(3, this._presence());
+    this.lastMessage = 'Status & RPC đã cập nhật';
+    this._emit();
+  }
+
+  updateConfig(patch = {}) {
+    // Update presence
+    this.updatePresence(patch);
+
+    // Update label / device
+    if (patch.label != null) this.label = patch.label;
+    if (patch.device != null) this.device = patch.device;
+
+    // Update voice settings
+    if (patch.guildId != null) this.guildId = String(patch.guildId);
+    if (patch.channelId != null) this.channelId = String(patch.channelId);
+    if (patch.mute != null) this.mute = patch.mute !== false && patch.mute !== 'false';
+    if (patch.deaf != null) this.deaf = patch.deaf !== false && patch.deaf !== 'false';
+
+    // Update spam settings
+    let spamChanged = false;
+    if (patch.spamType != null) {
+      const st = patch.spamType === 'tru' ? 'tru' : 'ngon';
+      if (st !== this.spamType) {
+        this.spamType = st;
+        spamChanged = true;
+      }
+    }
+    if (patch.truText != null) {
+      this.truText = String(patch.truText);
+      spamChanged = true;
+    }
+    if (patch.ngonText != null && (this.spamType === 'tru' || patch.spamType === 'tru')) {
+      this.truText = String(patch.ngonText);
+      spamChanged = true;
+    }
+    if (patch.textChannelId != null && patch.textChannelId !== this.textChannelId) {
+      this.textChannelId = String(patch.textChannelId).trim();
+      spamChanged = true;
+    }
+    if (patch.spamInterval != null) {
+      const si = Math.max(3, Number(patch.spamInterval) || 8);
+      if (si !== this.spamInterval) {
+        this.spamInterval = si;
+        spamChanged = true;
+      }
+    }
+    if (patch.tagIds != null) {
+      this.tagIds = Array.isArray(patch.tagIds)
+        ? patch.tagIds
+        : String(patch.tagIds).replace(/,/g, ' ').split(/\s+/).filter(Boolean);
+    }
+    if (patch.ngonLines != null) {
+      this.ngonLines = Array.isArray(patch.ngonLines)
+        ? patch.ngonLines
+        : String(patch.ngonLines).split(/\n/).map((l) => l.trim()).filter(Boolean);
+      spamChanged = true;
+    }
+    if (patch.spamEnabled != null) {
+      this.spamEnabled = Boolean(patch.spamEnabled);
+      spamChanged = true;
+    }
+
+    if (spamChanged && this.running) {
+      const hasContent = this.spamType === 'tru' 
+        ? Boolean(this.truText || this.ngonLines.length)
+        : Boolean(this.ngonLines.length);
+
+      if (this.spamEnabled && hasContent && this.textChannelId) {
+        this._startSpam();
+      } else {
+        this.stopSpam();
+      }
+    }
+
+    // Update rotate statuses
+    if (patch.rotateStatuses != null) {
+      this.rotateStatuses = Array.isArray(patch.rotateStatuses)
+        ? patch.rotateStatuses
+        : String(patch.rotateStatuses).split(',').map((s) => s.trim()).filter(Boolean);
+    }
+    if (patch.rotateInterval != null) {
+      this.rotateInterval = Math.max(5, Number(patch.rotateInterval) || 30);
+    }
+    if (this.running) {
+      this._startRotate();
+    }
+
+    this._emit();
+  }
+
+  joinVoice(guildId, channelId) {
+    this.guildId = String(guildId || this.guildId).trim();
+    this.channelId = String(channelId || this.channelId).trim();
+    if (!this.guildId || !this.channelId) return;
+
+    if (!this.running) {
+      this.start();
+      return;
+    }
+
+    this.voiceState = 'joining';
+    this.lastMessage = 'Đang vào voice…';
+    this._emit();
+    this._send(4, {
+      guild_id: this.guildId, channel_id: this.channelId,
+      self_mute: !!this.mute, self_deaf: !!this.deaf, self_video: false,
+    });
+
+    if (this.voiceKeepTimer) clearInterval(this.voiceKeepTimer);
+    this.voiceKeepTimer = setInterval(() => {
+      if (!this.running || !this.channelId) return;
+      this._send(4, {
+        guild_id: this.guildId, channel_id: this.channelId,
+        self_mute: !!this.mute, self_deaf: !!this.deaf, self_video: false,
+      });
+    }, 45000);
+  }
+
+  leaveVoice() {
+    if (this.guildId) {
+      this._send(4, { guild_id: this.guildId, channel_id: null, self_mute: true, self_deaf: true });
+    }
+    this.channelId = '';
+    this.voiceState = 'idle';
+    this.lastMessage = 'Đã rời voice';
+    if (this.voiceKeepTimer) clearInterval(this.voiceKeepTimer);
+    this._emit();
+  }
+
+  _startRotate() {
+    if (this.rotateTimer) clearInterval(this.rotateTimer);
+    if (!this.rotateStatuses.length && !(this.ngonLines.length && !this.textChannelId)) return;
+    this.rotateTimer = setInterval(() => {
+      if (this.rotateStatuses.length) {
+        this.status = this.rotateStatuses[this._rotIdx % this.rotateStatuses.length];
+      }
+      if (this.ngonLines.length && !this.textChannelId) {
+        this.customStatus = String(this.ngonLines[this._rotIdx % this.ngonLines.length]).slice(0, 128);
+      }
+      this._rotIdx++;
+      this.updatePresence({});
+    }, this.rotateInterval * 1000);
+  }
+
+  _formatNgon(line) {
+    let body = String(line).trim();
+    if (!body.startsWith('#')) body = '# > ' + body;
+    const tags = (this.tagIds || []).map((id) => `<@${id}>`).join(' ');
+    if (tags) body = body + ' ' + tags;
+    return body.slice(0, 2000);
+  }
+
+  _formatTru(text) {
+    let body = String(text || '').trim();
+    if (!body) return '';
+    // Preserve newlines, format first line with # > if not starting with #
+    if (!body.startsWith('#')) {
+      body = '# > ' + body;
+    }
+    const tags = (this.tagIds || []).map((id) => `<@${id}>`).join(' ');
+    if (tags) body = body + '\n' + tags;
+    return body.slice(0, 2000);
+  }
+
+  _sendMessage(content) {
+    if (!this.textChannelId) return;
+    const data = JSON.stringify({ content });
+    const req = https.request({
+      hostname: 'discord.com',
+      path: `/api/v9/channels/${this.textChannelId}/messages`,
+      method: 'POST',
+      headers: {
+        Authorization: this.token,
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(data),
+        'User-Agent': (DEVICE_PROFILES[this.device] || DEVICE_PROFILES.desktop).browser_user_agent,
+      },
+    }, (res) => {
+      // Prevent socket leak
+      res.resume();
+
+      if (res.statusCode === 200 || res.statusCode === 201) {
+        const typeLabel = this.spamType === 'tru' ? 'Trụ' : 'Ngôn';
+        this.lastMessage = `Spam ${typeLabel} OK (${new Date().toLocaleTimeString('vi-VN')})`;
+      } else if (res.statusCode === 429) {
+        this.lastMessage = 'Spam bị Rate Limit (HTTP 429)';
+      } else if (res.statusCode === 401 || res.statusCode === 403) {
+        this.lastMessage = `Spam dừng: Lỗi quyền/token (HTTP ${res.statusCode})`;
+        this.stopSpam();
+      } else {
+        this.lastMessage = `Spam phản hồi HTTP ${res.statusCode}`;
+      }
+      this._emit();
+    });
+
+    req.on('error', (e) => {
+      this.lastMessage = 'Spam lỗi: ' + e.message;
+      this._emit();
+    });
+
+    req.write(data);
+    req.end();
+  }
+
+  _startSpam() {
+    this.stopSpam();
+    if (!this.textChannelId) return;
+
+    if (this.spamType === 'tru') {
+      // Chế độ 1: Treo trụ - spam 1 tin nhắn cố định, giữ nguyên xuống dòng, lặp đi lặp lại
+      const raw = this.truText || (this.ngonLines.length ? this.ngonLines.join('\n') : '');
+      if (!raw.trim()) return;
+      const content = this._formatTru(raw);
+      if (!content) return;
+
+      this.spamEnabled = true;
+      this.lastMessage = 'Đang treo trụ (lặp 1 tin nhắn)…';
+      this.spamTimer = setInterval(() => {
+        if (!this.running || !this.spamEnabled) return;
+        this._sendMessage(content);
+      }, this.spamInterval * 1000);
+    } else {
+      // Chế độ 2: Treo ngôn - lấy theo từng dòng, xoay vòng các câu khác nhau
+      if (!this.ngonLines.length) return;
+      this.spamEnabled = true;
+      this.lastMessage = 'Đang treo ngôn (xoay vòng câu)…';
+      this.spamTimer = setInterval(() => {
+        if (!this.running || !this.spamEnabled) return;
+        const line = this.ngonLines[this._spamIdx % this.ngonLines.length];
+        this._spamIdx++;
+        this._sendMessage(this._formatNgon(line));
+      }, this.spamInterval * 1000);
+    }
+    this._emit();
+  }
+
+  startSpam() {
+    this.spamEnabled = true;
+    if (!this.running) this.start();
+    this._startSpam();
+  }
+
+  stopSpam() {
+    this.spamEnabled = false;
+    if (this.spamTimer) clearInterval(this.spamTimer);
+    this.spamTimer = null;
+    this.lastMessage = 'Đã dừng spam';
+    this._emit();
+  }
+}
+
+module.exports = { DiscordSession, DEVICE_PROFILES };

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tổng quan | Winter Portal</title>
+<link rel="stylesheet" href="/public/css/style.css" />
+</head>
+<body>
+<canvas id="snow-canvas"></canvas>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main-area">
+    <h1 class="page-title">Tổng quan</h1>
+    <p class="page-sub">Trạng thái nhanh toàn bộ session của bạn</p>
+    <div class="stats-row" id="stats"></div>
+    <div class="feature-grid">
+      <a class="feature-card" href="/add" data-cursor-hover style="text-decoration:none">
+        <h3>➕ Thêm token</h3>
+        <p>Paste nhiều token, cấu hình device / status.</p>
+      </a>
+      <a class="feature-card" href="/sessions" data-cursor-hover style="text-decoration:none">
+        <h3>📋 Sessions</h3>
+        <p>List, start/stop, xóa session đang chạy.</p>
+      </a>
+      <a class="feature-card" href="/voice" data-cursor-hover style="text-decoration:none">
+        <h3>🔊 Voice</h3>
+        <p>Join / leave voice channel theo guild &amp; channel ID.</p>
+      </a>
+      <a class="feature-card" href="/status" data-cursor-hover style="text-decoration:none">
+        <h3>✨ Status &amp; RPC</h3>
+        <p>Custom status và Playing RPC.</p>
+      </a>
+      <a class="feature-card" href="/ngon" data-cursor-hover style="text-decoration:none">
+        <h3>💬 Spam ngôn</h3>
+        <p>File ngôn, prefix # &gt;, tag nhiều ID.</p>
+      </a>
+      <a class="feature-card" href="/credits" data-cursor-hover style="text-decoration:none">
+        <h3>💎 Credit</h3>
+        <p>Xem số dư và mua thêm gói.</p>
+      </a>
+    </div>
+  </main>
+</div>
+<script src="/public/js/snow.js"></script>
+<script src="/public/js/cursor.js"></script>
+<script src="/public/js/shell.js"></script>
+<script>
+(async () => {
+  await loadShell('home');
+  try {
+    const list = await api('/api/sessions');
+    const online = list.filter(s => s.state === 'online').length;
+    const voice = list.filter(s => s.voiceState === 'connected' || s.voiceState === 'joining').length;
+    document.getElementById('stats').innerHTML = `
+      <div class="pill-stat">Sessions <b>${list.length}</b></div>
+      <div class="pill-stat">Online <b>${online}</b></div>
+      <div class="pill-stat">Voice <b>${voice}</b></div>`;
+  } catch (_) {}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thêm token | Winter Portal</title>
+<link rel="stylesheet" href="/public/css/style.css" />
+</head>
+<body>
+<canvas id="snow-canvas"></canvas>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main-area">
+    <h1 class="page-title">Thêm token</h1>
+    <p class="page-sub">Mỗi dòng một token — tạo nhiều session cùng cấu hình</p>
+    <div class="panel-card">
+      <form id="form">
+        <div class="field"><label>Tokens</label><textarea name="tokens" required placeholder="token1&#10;token2"></textarea></div>
+        <div class="grid-2">
+          <div class="field"><label>Label</label><input name="label" value="tok" /></div>
+          <div class="field"><label>Device</label>
+            <select name="device">
+              <option value="vr">VR</option><option value="desktop">Desktop</option>
+              <option value="mobile">Mobile</option><option value="console">Console</option><option value="web">Web</option>
+            </select>
+          </div>
+          <div class="field"><label>Status</label>
+            <select name="status"><option>online</option><option>idle</option><option>dnd</option><option>invisible</option></select>
+          </div>
+          <div class="field"><label>Custom status</label><input name="customStatus" placeholder="Trạng thái tùy chỉnh..." /></div>
+        </div>
+        <div class="section-h">RPC Playing &amp; Ảnh (optional)</div>
+        <div class="grid-2">
+          <div class="field"><label>RPC Name (Tên game/app)</label><input name="rpcName" placeholder="VD: Visual Studio Code..." /></div>
+          <div class="field"><label>RPC Type</label>
+            <select name="rpcType">
+              <option value="0">Playing (Đang chơi)</option>
+              <option value="1">Streaming (Phát trực tiếp)</option>
+              <option value="2">Listening (Đang nghe)</option>
+              <option value="3">Watching (Đang xem)</option>
+              <option value="5">Competing (Thi đấu)</option>
+            </select>
+          </div>
+          <div class="field"><label>RPC Details</label><input name="rpcDetails" placeholder="Solo Queue..." /></div>
+          <div class="field"><label>RPC State</label><input name="rpcState" placeholder="In Party (3 of 5)..." /></div>
+          <div class="field" style="grid-column:1/-1"><label>Application ID (Tùy chọn - Discord App ID)</label><input name="rpcAppId" placeholder="VD: 1553247529116631181" /></div>
+          <div class="field"><label>🖼️ Ảnh lớn (Large Image URL / Asset Key)</label><input name="rpcLargeImage" placeholder="https://... hoặc asset key" /></div>
+          <div class="field"><label>Chữ ảnh lớn (Large Image Text)</label><input name="rpcLargeText" placeholder="Hover text..." /></div>
+          <div class="field"><label>🖼️ Ảnh nhỏ (Small Image URL / Asset Key)</label><input name="rpcSmallImage" placeholder="https://... hoặc asset key" /></div>
+          <div class="field"><label>Chữ ảnh nhỏ (Small Image Text)</label><input name="rpcSmallText" placeholder="Hover text..." /></div>
+        </div>
+        <div class="section-h">Voice (optional)</div>
+        <div class="grid-2">
+          <div class="field"><label>Guild ID</label><input name="guildId" /></div>
+          <div class="field"><label>Voice channel ID</label><input name="channelId" /></div>
+        </div>
+
+        <label style="font-size:13px;color:var(--text-dim);margin-right:14px"><input type="checkbox" name="mute" checked /> Mute</label>
+        <label style="font-size:13px;color:var(--text-dim)"><input type="checkbox" name="deaf" checked /> Deaf</label>
+        <div style="margin-top:16px">
+          <button class="btn btn-primary btn-sm" data-cursor-hover type="submit">Thêm + Start</button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+<script src="/public/js/snow.js"></script>
+<script src="/public/js/cursor.js"></script>
+<script src="/public/js/shell.js"></script>
+<script>
+loadShell('add');
+document.getElementById('form').onsubmit = async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const body = Object.fromEntries(fd.entries());
+  body.mute = !!e.target.mute.checked;
+  body.deaf = !!e.target.deaf.checked;
+  try {
+    const r = await api('/api/sessions', { method:'POST', body: JSON.stringify(body) });
+    for (const s of r.sessions||[]) await api('/api/sessions/'+s.id+'/start',{method:'POST'});
+    location.href = '/sessions';
+  } catch(err){ alert(err.message); }
+};
+</script>
+</body>
+</html>

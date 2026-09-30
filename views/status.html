@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Status & RPC | Winter Portal</title>
+<link rel="stylesheet" href="/public/css/style.css" />
+</head>
+<body>
+<canvas id="snow-canvas"></canvas>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main-area">
+    <h1 class="page-title">Status &amp; RPC</h1>
+    <p class="page-sub">Cập nhật custom status / Playing cho session đang chạy</p>
+    <div id="list"></div>
+  </main>
+</div>
+<script src="/public/js/snow.js"></script>
+<script src="/public/js/cursor.js"></script>
+<script src="/public/js/shell.js"></script>
+<script>
+function render(list) {
+  const box = document.getElementById('list');
+  if (!list.length) { box.innerHTML = '<div class="panel-card">Chưa có session</div>'; return; }
+  box.innerHTML = list.map(s => `
+    <div class="panel-card" data-id="${s.id}">
+      <div class="sess-title" style="margin-bottom:10px">${esc(s.label)} <span class="badge ${s.state==='online'?'on':''}">${esc(s.state)}</span></div>
+      <div class="grid-2">
+        <div class="field"><label>Status</label>
+          <select class="st">
+            <option value="online" ${s.status==='online'?'selected':''}>Online</option>
+            <option value="idle" ${s.status==='idle'?'selected':''}>Idle</option>
+            <option value="dnd" ${s.status==='dnd'?'selected':''}>DND (Không làm phiền)</option>
+            <option value="invisible" ${s.status==='invisible'?'selected':''}>Invisible (Ẩn)</option>
+          </select>
+        </div>
+        <div class="field"><label>Custom status</label><input class="cs" value="${esc(s.customStatus||'')}" placeholder="Trạng thái tùy chỉnh..." /></div>
+        <div class="field"><label>RPC Name (Tên game/ứng dụng)</label><input class="rn" value="${esc(s.rpcName||'')}" placeholder="VD: Visual Studio Code, Valorant..." /></div>
+        <div class="field"><label>RPC Type (Loại hoạt động)</label>
+          <select class="rt">
+            <option value="0" ${(s.rpcType??0)===0?'selected':''}>Playing (Đang chơi)</option>
+            <option value="1" ${(s.rpcType??0)===1?'selected':''}>Streaming (Phát trực tiếp)</option>
+            <option value="2" ${(s.rpcType??0)===2?'selected':''}>Listening (Đang nghe)</option>
+            <option value="3" ${(s.rpcType??0)===3?'selected':''}>Watching (Đang xem)</option>
+            <option value="5" ${(s.rpcType??0)===5?'selected':''}>Competing (Thi đấu)</option>
+          </select>
+        </div>
+        <div class="field"><label>RPC Details (Chi tiết)</label><input class="rd" value="${esc(s.rpcDetails||'')}" placeholder="VD: Solo Queue, Ranked..." /></div>
+        <div class="field"><label>RPC State (Trạng thái)</label><input class="rs" value="${esc(s.rpcState||'')}" placeholder="VD: Trong trận (3/5)..." /></div>
+        <div class="field" style="grid-column:1/-1"><label>Application ID (Tùy chọn - Discord App ID)</label><input class="rai" value="${esc(s.rpcAppId||'')}" placeholder="VD: 1553247529116631181" /></div>
+        <div class="field"><label>🖼️ Ảnh lớn (Large Image URL / Asset Key)</label><input class="rli" value="${esc(s.rpcLargeImage||'')}" placeholder="URL https://... hoặc asset key" /></div>
+        <div class="field"><label>Chữ ảnh lớn (Large Image Text)</label><input class="rlt" value="${esc(s.rpcLargeText||'')}" placeholder="Hover text..." /></div>
+        <div class="field"><label>🖼️ Ảnh nhỏ góc (Small Image URL / Asset Key)</label><input class="rsi" value="${esc(s.rpcSmallImage||'')}" placeholder="URL https://... hoặc asset key" /></div>
+        <div class="field"><label>Chữ ảnh nhỏ (Small Image Text)</label><input class="rst" value="${esc(s.rpcSmallText||'')}" placeholder="Hover text..." /></div>
+      </div>
+      <button class="btn btn-primary btn-sm apply" data-cursor-hover style="margin-top:12px">Cập nhật RPC & Status</button>
+    </div>`).join('');
+  box.querySelectorAll('.apply').forEach(btn => {
+    btn.onclick = async () => {
+      const card = btn.closest('[data-id]');
+      const id = card.dataset.id;
+      try {
+        await api('/api/sessions/'+id+'/update', {
+          method:'POST',
+          body: JSON.stringify({
+            status: card.querySelector('.st').value,
+            customStatus: card.querySelector('.cs').value,
+            rpcName: card.querySelector('.rn').value,
+            rpcType: Number(card.querySelector('.rt').value),
+            rpcDetails: card.querySelector('.rd').value,
+            rpcState: card.querySelector('.rs').value,
+            rpcAppId: card.querySelector('.rai').value,
+            rpcLargeImage: card.querySelector('.rli').value,
+            rpcLargeText: card.querySelector('.rlt').value,
+            rpcSmallImage: card.querySelector('.rsi').value,
+            rpcSmallText: card.querySelector('.rst').value,
+          })
+        });
+        alert('Đã cập nhật Status & RPC thành công!');
+      } catch(e){ alert(e.message); }
+    };
+  });
+}
+
+async function refresh(){ try{ render(await api('/api/sessions')); }catch(e){} }
+loadShell('status'); refresh();
+</script>
+</body>
+</html>

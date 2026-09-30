@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VR / Voice Panel</title>
+<link rel="stylesheet" href="/public/css/style.css" />
+<style>
+  body { min-height: 100%; background: transparent; }
+  .panel-wrap { padding: 8px 4px 24px; max-width: 1100px; margin: 0 auto; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(0,0,0,.25); color: var(--text);
+    font-family: inherit; font-size: 14px;
+  }
+  .field textarea { min-height: 90px; font-family: ui-monospace, monospace; font-size: 12px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .checks { display: flex; gap: 16px; margin: 8px 0 12px; font-size: 13px; color: var(--text-dim); }
+  .section-h {
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent, #7ec8ff); margin: 18px 0 10px; opacity: .9;
+  }
+  .sess {
+    border: 1px solid rgba(255,255,255,.1); border-radius: 14px;
+    padding: 14px 16px; margin-bottom: 10px; background: rgba(255,255,255,.03);
+  }
+  .sess-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .sess-title { font-weight: 700; }
+  .sess-meta { font-size: 11px; color: var(--text-dim); font-family: ui-monospace, monospace; }
+  .badge {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px; letter-spacing: .06em;
+    border: 1px solid rgba(126,200,255,.25); color: #7ec8ff; background: rgba(126,200,255,.08);
+  }
+  .badge.on { color: #5dffb0; border-color: rgba(93,255,176,.3); background: rgba(93,255,176,.08); }
+  .badge.err { color: #ff6b8a; border-color: rgba(255,107,138,.3); }
+  .sess-msg { font-size: 13px; color: var(--text-dim); margin: 4px 0; }
+  .sess-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .btn-sm { padding: 8px 12px !important; font-size: 12px !important; width: auto !important; }
+  .stats-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pill {
+    font-size: 12px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.12); color: var(--text-dim);
+  }
+  .pill b { color: var(--text); margin-left: 4px; }
+</style>
+</head>
+<body>
+<div class="panel-wrap">
+  <div class="stats-row">
+    <div class="pill">Sessions <b id="nTotal">0</b></div>
+    <div class="pill">Online <b id="nOnline">0</b></div>
+    <div class="pill">Voice <b id="nVoice">0</b></div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3 class="section-title" style="margin-top:0;">Thêm token</h3>
+      <form id="form">
+        <div class="field">
+          <label>Tokens (mỗi dòng 1 token)</label>
+          <textarea name="tokens" required placeholder="token1&#10;token2"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Label</label><input name="label" value="tok" /></div>
+          <div class="field">
+            <label>Device</label>
+            <select name="device">
+              <option value="vr">VR / Quest</option>
+              <option value="desktop">Desktop</option>
+              <option value="mobile">Mobile</option>
+              <option value="console">Console</option>
+              <option value="web">Web</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select name="status">
+              <option value="online">Online</option>
+              <option value="idle">Idle</option>
+              <option value="dnd">DND</option>
+              <option value="invisible">Invisible</option>
+            </select>
+          </div>
+          <div class="field"><label>Custom status</label><input name="customStatus" placeholder="status text" /></div>
+        </div>
+
+        <div class="section-h">RPC (Playing &amp; Ảnh)</div>
+        <div class="grid-2">
+          <div class="field"><label>Name</label><input name="rpcName" placeholder="Game name / Visual Studio Code" /></div>
+          <div class="field"><label>Type</label>
+            <select name="rpcType">
+              <option value="0">Playing</option>
+              <option value="1">Streaming</option>
+              <option value="2">Listening</option>
+              <option value="3">Watching</option>
+              <option value="5">Competing</option>
+            </select>
+          </div>
+          <div class="field"><label>Details</label><input name="rpcDetails" placeholder="Details" /></div>
+          <div class="field"><label>State</label><input name="rpcState" placeholder="State" /></div>
+          <div class="field" style="grid-column:1/-1"><label>Application ID (Optional)</label><input name="rpcAppId" placeholder="Discord App ID..." /></div>
+          <div class="field"><label>🖼️ Large Image (URL / Key)</label><input name="rpcLargeImage" placeholder="https://... hoặc asset key" /></div>
+          <div class="field"><label>Large Text</label><input name="rpcLargeText" placeholder="Tooltip text" /></div>
+          <div class="field"><label>🖼️ Small Image (URL / Key)</label><input name="rpcSmallImage" placeholder="https://... hoặc asset key" /></div>
+          <div class="field"><label>Small Text</label><input name="rpcSmallText" placeholder="Tooltip text" /></div>
+        </div>
+
+
+        <div class="section-h">Voice hang</div>
+        <div class="grid-2">
+          <div class="field"><label>Guild ID</label><input name="guildId" /></div>
+          <div class="field"><label>Voice channel ID</label><input name="channelId" /></div>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" name="mute" checked /> Mute</label>
+          <label><input type="checkbox" name="deaf" checked /> Deaf</label>
+        </div>
+
+        <div class="section-h">Spam ngôn</div>
+        <div class="grid-2">
+          <div class="field"><label>Text channel ID</label><input name="textChannelId" /></div>
+          <div class="field"><label>Interval (s)</label><input name="spamInterval" type="number" value="8" min="3" /></div>
+        </div>
+        <div class="field"><label>Tag IDs (nhiều id)</label><input name="tagIds" placeholder="id1 id2" /></div>
+        <div class="field"><label>Ngôn (mỗi dòng 1 câu → tự # &gt; + tag)</label>
+          <textarea name="ngonText" placeholder="câu 1&#10;câu 2"></textarea>
+        </div>
+        <div class="field"><label>Tải file ngôn</label><input type="file" id="ngonFile" accept=".txt,text/plain" /></div>
+
+        <div class="section-h">Xoay status</div>
+        <div class="grid-2">
+          <div class="field"><label>Statuses</label><input name="rotateStatuses" placeholder="online,idle,dnd" /></div>
+          <div class="field"><label>Interval</label><input name="rotateInterval" type="number" value="30" min="5" /></div>
+        </div>
+
+        <div class="row" style="margin-top:14px;">
+          <button type="submit" class="btn btn-primary btn-sm" data-cursor-hover>Thêm + Start</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnStopAll" data-cursor-hover>Stop all</button>
+        </div>
+      </form>
+    </div>
+
+    <div>
+      <h3 class="section-title" style="margin-top:0;">List sessions</h3>
+      <div id="list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (s, r=document) => r.querySelector(s);
+
+async function api(path, opts={}) {
+  const res = await fetch(path, {
+    headers: { 'Content-Type': 'application/json', ...(opts.headers||{}) },
+    credentials: 'same-origin',
+    ...opts,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+$('#ngonFile')?.addEventListener('change', async (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  document.querySelector('[name=ngonText]').value = await f.text();
+});
+
+function render(list) {
+  $('#nTotal').textContent = list.length;
+  $('#nOnline').textContent = list.filter(s => s.state === 'online').length;
+  $('#nVoice').textContent = list.filter(s => s.voiceState === 'connected' || s.voiceState === 'joining').length;
+  const box = $('#list');
+  if (!list.length) {
+    box.innerHTML = '<p style="color:var(--text-dim);font-size:14px;">Chưa có session</p>';
+    return;
+  }
+  box.innerHTML = list.map(s => `
+    <div class="sess" data-id="${s.id}">
+      <div class="sess-top">
+        <div>
+          <div class="sess-title">${esc(s.label)}</div>
+          <div class="sess-meta">${esc(s.device)} · ${esc(s.tokenPreview)}${s.rpcName ? ' · Playing '+esc(s.rpcName) : ''}</div>
+        </div>
+        <div class="badge ${s.state==='online'?'on':s.state==='error'?'err':''}">${esc(s.state)}</div>
+      </div>
+      <div class="sess-msg">${esc(s.username || '—')} · ${esc(s.lastMessage || '')}</div>
+      <div class="sess-msg">Voice: ${esc(s.voiceState)}${s.channelId ? ' · '+esc(s.channelId) : ''}</div>
+      <div class="sess-actions">
+        <button class="btn btn-ghost btn-sm" data-act="toggle">${s.state==='online'||s.state==='connecting'?'Stop':'Start'}</button>
+        <button class="btn btn-ghost btn-sm" data-act="voice">${s.voiceState==='connected'||s.voiceState==='joining'?'Leave VC':'Join VC'}</button>
+        <button class="btn btn-ghost btn-sm" data-act="del" style="color:#ff6b8a;">Xóa</button>
+      </div>
+    </div>
+  `).join('');
+
+  box.querySelectorAll('[data-act]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.closest('.sess').dataset.id;
+      const act = btn.dataset.act;
+      try {
+        if (act === 'del') {
+          await api('/api/sessions/' + id, { method: 'DELETE' });
+        } else if (act === 'toggle') {
+          const path = btn.textContent.trim() === 'Start' ? 'start' : 'stop';
+          await api('/api/sessions/' + id + '/' + path, { method: 'POST' });
+        } else if (act === 'voice') {
+          if (btn.textContent.includes('Leave')) {
+            await api('/api/sessions/' + id + '/voice', { method: 'POST', body: JSON.stringify({ action: 'leave' }) });
+          } else {
+            const guildId = prompt('Guild ID');
+            const channelId = prompt('Voice channel ID');
+            if (!guildId || !channelId) return;
+            await api('/api/sessions/' + id + '/voice', {
+              method: 'POST',
+              body: JSON.stringify({ action: 'join', guildId, channelId }),
+            });
+          }
+        }
+        refresh();
+      } catch (e) { alert(e.message); }
+    });
+  });
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function refresh() {
+  try { render(await api('/api/sessions')); }
+  catch (e) { console.error(e); }
+}
+
+$('#form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const body = Object.fromEntries(fd.entries());
+  body.mute = !!e.target.mute?.checked;
+  body.deaf = !!e.target.deaf?.checked;
+  try {
+    const r = await api('/api/sessions', { method: 'POST', body: JSON.stringify(body) });
+    for (const s of (r.sessions || [])) {
+      await api('/api/sessions/' + s.id + '/start', { method: 'POST' });
+    }
+    refresh();
+  } catch (err) { alert(err.message); }
+});
+
+$('#btnStopAll').addEventListener('click', async () => {
+  await api('/api/sessions/stop-all', { method: 'POST' });
+  refresh();
+});
+
+refresh();
+setInterval(refresh, 2500);
+</script>
+</body>
+</html>
