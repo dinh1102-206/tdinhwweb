@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layers, Volume2, Sparkles, MessageSquare, Glasses, Coins, Repeat, ShieldCheck } from 'lucide-react';
+import { Layers, Volume2, Sparkles, MessageSquare, Glasses, Coins, Repeat, ShieldCheck, Bot, Terminal, Bell } from 'lucide-react';
 
 export default function Features({ onNavigate }) {
   const steps = [
@@ -24,9 +24,11 @@ export default function Features({ onNavigate }) {
     { id: 'tokens', icon: <Layers size={18} color="#00f2fe" />, title: 'Đa Session Tokens', desc: 'Nhập hàng loạt token Discord, quản trị độc lập hoặc điều khiển tập trung chỉ với 1 click.' },
     { id: 'voice', icon: <Volume2 size={18} color="#00f2fe" />, title: 'Voice Hang 24/7', desc: 'Tự động treo phòng voice, tự rejoin khi disconnect, chống kick và giữ đèn mic phát sáng.' },
     { id: 'status', icon: <Sparkles size={18} color="#00f2fe" />, title: 'RPC & Custom Status', desc: 'Tùy biến game Playing, Streaming, Spotify, Meta Quest VR cùng ảnh lớn ảnh nhỏ sắc nét.' },
-    { id: 'ngon', icon: <Repeat size={18} color="#00f2fe" />, title: 'Treo Trụ & Treo Ngôn', desc: 'Hỗ trợ 2 chế độ độc quyền: Treo Trụ (1 tin nhắn giữ nguyên xuống dòng) & Treo Ngôn (xoay vòng câu).' },
-    { id: 'profile', icon: <ShieldCheck size={18} color="#00f2fe" />, title: 'Lưu Hồ Sơ Khách Hàng', desc: 'Bảo lưu vĩnh viễn cấu hình, ghi chú riêng, export file backup JSON token an toàn tuyệt đối.' },
-    { id: 'credits', icon: <Coins size={18} color="#00f2fe" />, title: 'Đồng bộ Credit Cloud', desc: 'Hạ tầng Firestore cập nhật số dư credit tức thời, hỗ trợ gói duy trì không giới hạn.' }
+    { id: 'autobot', icon: <Bot size={18} color="#00f2fe" />, title: 'AutoBot & Tương Tác', desc: 'Tự động rep tin nhắn AFK, giữ typing liên tục, auto thả react cảm xúc và cày Quest Discord.' },
+    { id: 'checker', icon: <ShieldCheck size={18} color="#00f2fe" />, title: 'Token Checker Pro', desc: 'Quét hàng loạt token: kiểm tra Live/Dead, gói Nitro, số điện thoại, 2FA và xuất file .txt.' },
+    { id: 'console', icon: <Terminal size={18} color="#00f2fe" />, title: 'Live Console Logs', desc: 'Bảng terminal hacker hiển thị sự kiện thời gian thực: kết nối, phản hồi, rate limit.' },
+    { id: 'webhook', icon: <Bell size={18} color="#00f2fe" />, title: 'Discord Webhook Alert', desc: 'Bắn tin nhắn thông báo tức thời về server riêng khi token bị văng voice hoặc lỗi.' },
+    { id: 'ngon', icon: <Repeat size={18} color="#00f2fe" />, title: 'Treo Trụ & Treo Ngôn', desc: 'Hỗ trợ 2 chế độ độc quyền: Treo Trụ (1 tin nhắn giữ nguyên xuống dòng) & Treo Ngôn (xoay vòng câu).' }
   ];
 
   return (

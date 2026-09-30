@@ -1,5 +1,6 @@
 const WebSocket = require('ws');
 const https = require('https');
+const logger = require('./loggerService');
 
 const GATEWAY = 'wss://gateway.discord.gg/?v=9&encoding=json';
 
@@ -71,6 +72,28 @@ class DiscordSession {
     this.truText = opts.truText != null ? String(opts.truText) : (opts.spamType === 'tru' && opts.ngonText ? String(opts.ngonText) : '');
     this.onChange = onChange || (() => {});
     
+    // Auto Reply / AFK Responder
+    this.autoReplyEnabled = Boolean(opts.autoReplyEnabled);
+    this.autoReplyText = opts.autoReplyText || '';
+    this.autoReplyDmOnly = opts.autoReplyDmOnly !== false;
+    this.autoReplyMentionsOnly = Boolean(opts.autoReplyMentionsOnly);
+    this.autoReplyCooldown = Math.max(3, Number(opts.autoReplyCooldown) || 15);
+    this._replyCooldownMap = new Map();
+
+    // Auto Typing
+    this.autoTypingEnabled = Boolean(opts.autoTypingEnabled);
+    this.autoTypingChannelId = opts.autoTypingChannelId || '';
+    this.autoTypingTimer = null;
+
+    // Auto Reactions
+    this.autoReactEnabled = Boolean(opts.autoReactEnabled);
+    this.autoReactEmoji = opts.autoReactEmoji || '❤️';
+    this.autoReactChannelId = opts.autoReactChannelId || '';
+    this.autoReactTargetUserId = opts.autoReactTargetUserId || '';
+
+    // Webhook Alerts
+    this.webhookUrl = opts.webhookUrl || '';
+
     this.state = 'stopped';
     this.voiceState = 'idle';
     this.username = null;
@@ -133,6 +156,18 @@ class DiscordSession {
       spamInterval: this.spamInterval,
       spamming: Boolean(this.spamTimer),
       spamEnabled: this.spamEnabled,
+      autoReplyEnabled: this.autoReplyEnabled,
+      autoReplyText: this.autoReplyText,
+      autoReplyDmOnly: this.autoReplyDmOnly,
+      autoReplyMentionsOnly: this.autoReplyMentionsOnly,
+      autoReplyCooldown: this.autoReplyCooldown,
+      autoTypingEnabled: this.autoTypingEnabled,
+      autoTypingChannelId: this.autoTypingChannelId,
+      autoReactEnabled: this.autoReactEnabled,
+      autoReactEmoji: this.autoReactEmoji,
+      autoReactChannelId: this.autoReactChannelId,
+      autoReactTargetUserId: this.autoReactTargetUserId,
+      webhookUrl: this.webhookUrl,
       state: this.state,
       voiceState: this.voiceState,
       username: this.username,
@@ -183,6 +218,18 @@ class DiscordSession {
       tagIds: this.tagIds,
       spamInterval: this.spamInterval,
       spamEnabled: this.spamEnabled,
+      autoReplyEnabled: this.autoReplyEnabled,
+      autoReplyText: this.autoReplyText,
+      autoReplyDmOnly: this.autoReplyDmOnly,
+      autoReplyMentionsOnly: this.autoReplyMentionsOnly,
+      autoReplyCooldown: this.autoReplyCooldown,
+      autoTypingEnabled: this.autoTypingEnabled,
+      autoTypingChannelId: this.autoTypingChannelId,
+      autoReactEnabled: this.autoReactEnabled,
+      autoReactEmoji: this.autoReactEmoji,
+      autoReactChannelId: this.autoReactChannelId,
+      autoReactTargetUserId: this.autoReactTargetUserId,
+      webhookUrl: this.webhookUrl,
       wasRunning: this.running
     };
   }
@@ -317,10 +364,10 @@ class DiscordSession {
   }
 
   _clearTimers() {
-    for (const t of [this.heartbeatTimer, this.rotateTimer, this.spamTimer, this.voiceKeepTimer]) {
+    for (const t of [this.heartbeatTimer, this.rotateTimer, this.spamTimer, this.voiceKeepTimer, this.autoTypingTimer]) {
       if (t) clearInterval(t);
     }
-    this.heartbeatTimer = this.rotateTimer = this.spamTimer = this.voiceKeepTimer = null;
+    this.heartbeatTimer = this.rotateTimer = this.spamTimer = this.voiceKeepTimer = this.autoTypingTimer = null;
   }
 
   _connect() {
@@ -352,6 +399,13 @@ class DiscordSession {
             this.avatar = `https://cdn.discordapp.com/embed/avatars/${Number(u.discriminator || 0) % 5}.png`;
           }
           this._set('online', `Online: ${this.username}`);
+          logger.add({
+            sessionId: this.id,
+            sessionLabel: this.label || this.username,
+            type: 'auth',
+            text: `Đã kết nối Discord Gateway thành công (@${this.username})`,
+            level: 'success'
+          });
           setTimeout(() => this._send(3, this._presence()), 800);
           if (this.guildId && this.channelId) {
             setTimeout(() => this.joinVoice(this.guildId, this.channelId), 1400);
@@ -360,10 +414,22 @@ class DiscordSession {
           if (this.spamEnabled) {
             this._startSpam();
           }
+          if (this.autoTypingEnabled) {
+            this._startAutoTyping();
+          }
         } else if (t === 'VOICE_STATE_UPDATE' && String(d.user_id) === String(this.userId)) {
           this.voiceState = d.channel_id ? 'connected' : 'left';
           this.lastMessage = 'Voice: ' + this.voiceState;
+          logger.add({
+            sessionId: this.id,
+            sessionLabel: this.label || this.username,
+            type: 'voice',
+            text: d.channel_id ? `Đã kết nối phòng Voice (${d.channel_id})` : `Đã rời phòng Voice`,
+            level: d.channel_id ? 'success' : 'warning'
+          });
           this._emit();
+        } else if (t === 'MESSAGE_CREATE') {
+          this._handleIncomingMessage(d);
         }
       } else if (op === 9) {
         // Invalid session
@@ -384,6 +450,14 @@ class DiscordSession {
       if (code === 4004) {
         this.running = false;
         this._set('error', 'Token không hợp lệ hoặc đã bị đổi pass (Close 4004)');
+        this._sendWebhookAlert('Cảnh báo: Token bị vô hiệu hóa', `Token của phiên **${this.label}** (@${this.username || 'N/A'}) không hợp lệ hoặc đã bị đổi mật khẩu (Close 4004).`, 0xff4b2b);
+        logger.add({
+          sessionId: this.id,
+          sessionLabel: this.label || this.username,
+          type: 'error',
+          text: `Token lỗi hoặc đã bị đổi mật khẩu (Close 4004)`,
+          level: 'error'
+        });
         return;
       }
 
@@ -531,9 +605,29 @@ class DiscordSession {
     if (patch.rotateInterval != null) {
       this.rotateInterval = Math.max(5, Number(patch.rotateInterval) || 30);
     }
-    if (this.running) {
-      this._startRotate();
+    // Update AutoBot settings
+    if (patch.autoReplyEnabled != null) this.autoReplyEnabled = Boolean(patch.autoReplyEnabled);
+    if (patch.autoReplyText != null) this.autoReplyText = String(patch.autoReplyText);
+    if (patch.autoReplyDmOnly != null) this.autoReplyDmOnly = Boolean(patch.autoReplyDmOnly);
+    if (patch.autoReplyMentionsOnly != null) this.autoReplyMentionsOnly = Boolean(patch.autoReplyMentionsOnly);
+    if (patch.autoReplyCooldown != null) this.autoReplyCooldown = Math.max(3, Number(patch.autoReplyCooldown) || 15);
+
+    if (patch.autoTypingEnabled != null) {
+      this.autoTypingEnabled = Boolean(patch.autoTypingEnabled);
+      if (this.autoTypingEnabled && this.running) this._startAutoTyping();
+      else this._stopAutoTyping();
     }
+    if (patch.autoTypingChannelId != null) {
+      this.autoTypingChannelId = String(patch.autoTypingChannelId).trim();
+      if (this.autoTypingEnabled && this.running) this._startAutoTyping();
+    }
+
+    if (patch.autoReactEnabled != null) this.autoReactEnabled = Boolean(patch.autoReactEnabled);
+    if (patch.autoReactEmoji != null) this.autoReactEmoji = String(patch.autoReactEmoji).trim();
+    if (patch.autoReactChannelId != null) this.autoReactChannelId = String(patch.autoReactChannelId).trim();
+    if (patch.autoReactTargetUserId != null) this.autoReactTargetUserId = String(patch.autoReactTargetUserId).trim();
+
+    if (patch.webhookUrl != null) this.webhookUrl = String(patch.webhookUrl).trim();
 
     this._emit();
   }
@@ -696,6 +790,163 @@ class DiscordSession {
     this.spamTimer = null;
     this.lastMessage = 'Đã dừng spam';
     this._emit();
+  }
+
+  _handleIncomingMessage(msg) {
+    if (!msg || !msg.author || msg.author.id === this.userId || msg.author.bot) return;
+
+    // 1. Auto Reactions
+    if (this.autoReactEnabled && this.autoReactEmoji) {
+      let shouldReact = true;
+      if (this.autoReactChannelId && msg.channel_id !== this.autoReactChannelId) shouldReact = false;
+      if (this.autoReactTargetUserId && msg.author.id !== this.autoReactTargetUserId) shouldReact = false;
+      if (shouldReact && msg.id) {
+        this._addReaction(msg.channel_id, msg.id, this.autoReactEmoji);
+      }
+    }
+
+    // 2. Auto Reply / AFK
+    if (this.autoReplyEnabled && this.autoReplyText) {
+      const isDm = !msg.guild_id;
+      const isMention = Array.isArray(msg.mentions) && msg.mentions.some(m => String(m.id) === String(this.userId));
+      
+      let eligible = false;
+      if (this.autoReplyDmOnly && this.autoReplyMentionsOnly) {
+        eligible = isDm || isMention;
+      } else if (this.autoReplyDmOnly) {
+        eligible = isDm;
+      } else if (this.autoReplyMentionsOnly) {
+        eligible = isMention;
+      } else {
+        eligible = isDm || isMention;
+      }
+
+      if (eligible) {
+        const now = Date.now();
+        const cooldown = (this.autoReplyCooldown || 15) * 1000;
+        const lastSent = this._replyCooldownMap.get(msg.author.id) || 0;
+        if (now - lastSent >= cooldown) {
+          this._replyCooldownMap.set(msg.author.id, now);
+          this._sendAutoReply(msg.channel_id, msg.id, this.autoReplyText, msg.author.username);
+        }
+      }
+    }
+  }
+
+  _sendAutoReply(channelId, messageId, content, targetUser) {
+    const data = JSON.stringify({
+      content: String(content || '').slice(0, 2000),
+      message_reference: { message_id: messageId }
+    });
+
+    const req = https.request({
+      hostname: 'discord.com',
+      path: `/api/v9/channels/${channelId}/messages`,
+      method: 'POST',
+      headers: {
+        Authorization: this.token,
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(data),
+        'User-Agent': (DEVICE_PROFILES[this.device] || DEVICE_PROFILES.desktop).browser_user_agent,
+      },
+    }, (res) => {
+      res.resume();
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        logger.add({
+          sessionId: this.id,
+          sessionLabel: this.label || this.username,
+          type: 'reply',
+          text: `Đã tự rep tin nhắn của @${targetUser || 'user'}: "${content.slice(0, 40)}"`,
+          level: 'success'
+        });
+      }
+    });
+
+    req.on('error', (e) => {
+      logger.add({
+        sessionId: this.id,
+        sessionLabel: this.label || this.username,
+        type: 'reply',
+        text: `Lỗi auto reply: ${e.message}`,
+        level: 'warning'
+      });
+    });
+
+    req.write(data);
+    req.end();
+  }
+
+  _addReaction(channelId, messageId, emoji) {
+    const encodedEmoji = encodeURIComponent(emoji);
+    const req = https.request({
+      hostname: 'discord.com',
+      path: `/api/v9/channels/${channelId}/messages/${messageId}/reactions/${encodedEmoji}/%40me`,
+      method: 'PUT',
+      headers: {
+        Authorization: this.token,
+        'Content-Length': 0,
+        'User-Agent': (DEVICE_PROFILES[this.device] || DEVICE_PROFILES.desktop).browser_user_agent,
+      },
+    }, (res) => {
+      res.resume();
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        logger.add({
+          sessionId: this.id,
+          sessionLabel: this.label || this.username,
+          type: 'react',
+          text: `Đã thả react ${emoji} vào tin nhắn`,
+          level: 'success'
+        });
+      }
+    });
+
+    req.on('error', () => {});
+    req.end();
+  }
+
+  _startAutoTyping() {
+    this._stopAutoTyping();
+    if (!this.autoTypingEnabled || !this.autoTypingChannelId) return;
+
+    const sendTyping = () => {
+      if (!this.running || !this.autoTypingEnabled || !this.autoTypingChannelId) return;
+      const req = https.request({
+        hostname: 'discord.com',
+        path: `/api/v9/channels/${this.autoTypingChannelId}/typing`,
+        method: 'POST',
+        headers: {
+          Authorization: this.token,
+          'Content-Length': 0,
+          'User-Agent': (DEVICE_PROFILES[this.device] || DEVICE_PROFILES.desktop).browser_user_agent,
+        },
+      }, (res) => {
+        res.resume();
+      });
+      req.on('error', () => {});
+      req.end();
+    };
+
+    sendTyping();
+    this.autoTypingTimer = setInterval(sendTyping, 9000);
+  }
+
+  _stopAutoTyping() {
+    if (this.autoTypingTimer) clearInterval(this.autoTypingTimer);
+    this.autoTypingTimer = null;
+  }
+
+  _sendWebhookAlert(title, desc, color = 0xff4b2b) {
+    if (!this.webhookUrl) return;
+    logger.sendDiscordWebhook(this.webhookUrl, {
+      title: `⚠️ [tdintasked] ${title}`,
+      description: desc,
+      color,
+      fields: [
+        { name: 'Session', value: `${this.label || 'Token'} (@${this.username || 'N/A'})`, inline: true },
+        { name: 'Thời gian', value: new Date().toLocaleString('vi-VN'), inline: true }
+      ],
+      footer: { text: 'tdintasked Alert System' }
+    });
   }
 }
 

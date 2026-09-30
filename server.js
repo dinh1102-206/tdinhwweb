@@ -7,6 +7,7 @@ const session = require('express-session');
 const db = require('./db');
 const sessionManager = require('./services/sessionManager');
 const { TokenRegenerator, regenerateTokens } = require('./services/tokenChanger');
+const logger = require('./services/loggerService');
 
 const {
   DISCORD_CLIENT_ID,
@@ -515,6 +516,117 @@ app.post('/api/sessions/:id/regenerate-token', requireAuth, async (req, res) => 
     res.status(400).json({ error: err.message });
   }
 });
+// ---------------------------------------------------------------------------
+// REAL-TIME CONSOLE LOGS & WEBHOOK NOTIFICATION APIS
+// ---------------------------------------------------------------------------
+app.get('/api/logs', requireAuth, (req, res) => {
+  const { since = 0, sessionId } = req.query;
+  const logs = logger.getLogs(since, sessionId);
+  res.json({ ok: true, logs });
+});
+
+app.post('/api/logs/clear', requireAuth, (req, res) => {
+  logger.clear();
+  res.json({ ok: true });
+});
+
+app.post('/api/webhook/test', requireAuth, async (req, res) => {
+  const { url, title, description } = req.body || {};
+  if (!url || !url.startsWith('https://discord.com/api/webhooks/')) {
+    return res.status(400).json({ error: 'Webhook URL Discord không hợp lệ. Phải bắt đầu bằng https://discord.com/api/webhooks/' });
+  }
+
+  try {
+    logger.sendDiscordWebhook(url, {
+      title: title || '⚡ Kiểm tra kết nối Webhook tdintasked',
+      description: description || 'Webhook của bạn đã được kết nối thành công với hệ thống tdintasked!',
+      color: 0x00f2fe,
+      fields: [
+        { name: 'Người gửi', value: `<@${req.session.discordId}>`, inline: true },
+        { name: 'Thời gian', value: new Date().toLocaleString('vi-VN'), inline: true },
+        { name: 'Trạng thái', value: '🟢 Hoạt động tốt 100%', inline: false }
+      ],
+      footer: { text: 'tdintasked Webhook Manager' }
+    });
+    res.json({ ok: true, message: 'Đã gửi thông báo webhook thành công!' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// BATCH TOKEN CHECKER & ACCOUNT INSPECTOR API
+app.post('/api/tokens/check-batch', requireAuth, async (req, res) => {
+  const { tokens = [] } = req.body || {};
+  if (!Array.isArray(tokens) || tokens.length === 0) {
+    return res.status(400).json({ error: 'Vui lòng cung cấp danh sách token cần kiểm tra' });
+  }
+
+  const results = [];
+  const nitroTypes = {
+    0: 'Không có',
+    1: 'Nitro Classic',
+    2: 'Nitro Boost',
+    3: 'Nitro Basic'
+  };
+
+  for (const raw of tokens.slice(0, 50)) {
+    const cleanToken = String(raw).replace(/^Bot\s+/i, '').replace(/^"|"$/g, '').trim();
+    if (!cleanToken) continue;
+
+    try {
+      const resp = await fetch('https://discord.com/api/v9/users/@me', {
+        headers: { Authorization: cleanToken }
+      });
+
+      if (resp.ok) {
+        const u = await resp.json();
+        let createdAt = null;
+        try {
+          const snowflakeBig = BigInt(u.id);
+          const timestamp = Number((snowflakeBig >> 22n) + 1420070400000n);
+          createdAt = new Date(timestamp).toLocaleDateString('vi-VN');
+        } catch (_) {}
+
+        results.push({
+          token: cleanToken,
+          valid: true,
+          status: 'live',
+          id: u.id,
+          username: u.username,
+          globalName: u.global_name || u.username,
+          discriminator: u.discriminator,
+          avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png` : null,
+          phone: u.phone ? (u.phone.slice(0, 4) + '****' + u.phone.slice(-3)) : 'Chưa liên kết',
+          email: u.email ? (u.email.slice(0, 3) + '***@' + (u.email.split('@')[1] || 'mail.com')) : 'Không rõ',
+          mfaEnabled: Boolean(u.mfa_enabled),
+          nitro: nitroTypes[u.premium_type] || 'Không có',
+          hasNitro: u.premium_type > 0,
+          verified: Boolean(u.verified),
+          createdAt
+        });
+      } else {
+        const errText = await resp.text();
+        const isLocked = resp.status === 400 || errText.includes('phone') || errText.includes('verify');
+        results.push({
+          token: cleanToken,
+          valid: false,
+          status: isLocked ? 'locked' : 'dead',
+          httpStatus: resp.status,
+          error: isLocked ? 'Yêu cầu xác minh SĐT/Email' : 'Token chết / Đổi mật khẩu'
+        });
+      }
+    } catch (err) {
+      results.push({
+        token: cleanToken,
+        valid: false,
+        status: 'error',
+        error: err.message
+      });
+    }
+  }
+
+  res.json({ ok: true, results });
+});
 
 // ---------------------------------------------------------------------------
 // PYTHON OBFUSCATOR API (Tsunami / PyMeomeo Engine)
@@ -609,6 +721,84 @@ app.post('/api/obfuscate', requireAuth, (req, res) => {
   } catch (err) {
     console.error('Lỗi obfuscate:', err);
     res.status(500).json({ error: 'Lỗi server khi obf: ' + err.message });
+  }
+});
+
+// PYTHON CODE BEAUTIFIER / DE-OBF FORMATTER API
+app.post('/api/obfuscate/beautify', requireAuth, (req, res) => {
+  try {
+    const { code } = req.body || {};
+    if (!code || typeof code !== 'string' || !code.trim()) {
+      return res.status(400).json({ error: 'Vui lòng cung cấp mã nguồn Python' });
+    }
+
+    const pythonCandidates = process.platform === 'win32' 
+      ? ['python', 'py', 'python3'] 
+      : ['python3', 'python'];
+
+    const pyScript = `import sys, json, ast
+try:
+    data = json.loads(sys.stdin.read())
+    raw = data.get('code', '')
+    res = raw
+    try:
+        tree = ast.parse(raw)
+        if hasattr(ast, 'unparse'):
+            res = ast.unparse(tree)
+    except Exception:
+        pass
+    print(json.dumps({"ok": True, "result": res}))
+except Exception as e:
+    print(json.dumps({"ok": False, "error": str(e)}))
+`;
+
+    function runWithPython(cmdIndex = 0) {
+      if (cmdIndex >= pythonCandidates.length) {
+        return res.json({ ok: true, result: code });
+      }
+
+      const currentCmd = pythonCandidates[cmdIndex];
+      let handled = false;
+      let child;
+      try {
+        child = spawn(currentCmd, ['-c', pyScript], {
+          env: { ...process.env, PYTHONIOENCODING: 'utf-8' }
+        });
+      } catch (err) {
+        return runWithPython(cmdIndex + 1);
+      }
+
+      let stdout = '';
+      let stderr = '';
+      child.stdout.on('data', (d) => { stdout += d.toString(); });
+      child.stderr.on('data', (d) => { stderr += d.toString(); });
+
+      child.on('error', () => {
+        if (handled) return;
+        handled = true;
+        runWithPython(cmdIndex + 1);
+      });
+
+      child.on('close', () => {
+        if (handled) return;
+        handled = true;
+        try {
+          const jsonMatch = stdout.match(/\{[\s\S]*"ok"[\s\S]*\}/);
+          const parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(stdout);
+          if (!parsed.ok) return res.status(400).json({ error: parsed.error });
+          res.json({ ok: true, result: parsed.result });
+        } catch (_) {
+          res.json({ ok: true, result: code });
+        }
+      });
+
+      child.stdin.write(JSON.stringify({ code }));
+      child.stdin.end();
+    }
+
+    runWithPython(0);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 });
 

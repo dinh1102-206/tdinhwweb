@@ -8,6 +8,10 @@ import TokenChangerView from './TokenChangerView';
 import CustomerProfileView from './CustomerProfileView';
 import ObfuscatorView from './ObfuscatorView';
 import AdminView from './AdminView';
+import AutoBotView from './AutoBotView';
+import TokenCheckerView from './TokenCheckerView';
+import ConsoleView from './ConsoleView';
+import WebhookView from './WebhookView';
 import { 
   Key, 
   RefreshCw, 
@@ -20,7 +24,11 @@ import {
   X,
   Radio,
   Shield,
-  Cpu
+  Cpu,
+  Bot,
+  ShieldCheck,
+  Terminal,
+  Bell
 } from 'lucide-react';
 
 const VIEW_WALLPAPERS = {
@@ -28,6 +36,10 @@ const VIEW_WALLPAPERS = {
   voice: 'view-voice',
   status: 'view-status',
   ngon: 'view-ngon',
+  autobot: 'view-autobot',
+  checker: 'view-checker',
+  console: 'view-console',
+  webhook: 'view-webhook',
   changer: 'view-changer',
   obfuscator: 'view-obfuscator',
   admin: 'view-admin',
@@ -92,6 +104,10 @@ export default function Dashboard({
     { id: 'voice', icon: <Volume2 size={16} />, label: 'Treo Voice 24/7' },
     { id: 'status', icon: <Sparkles size={16} />, label: 'Status & RPC' },
     { id: 'ngon', icon: <Repeat size={16} />, label: 'Treo Trụ & Treo Ngôn' },
+    { id: 'autobot', icon: <Bot size={16} color="#00f2fe" />, label: 'AutoBot & Tương Tác', badge: 'PRO' },
+    { id: 'checker', icon: <ShieldCheck size={16} color="#38ef7d" />, label: 'Token Checker Pro' },
+    { id: 'console', icon: <Terminal size={16} color="#00f2fe" />, label: 'Live Console Logs', badge: 'LIVE' },
+    { id: 'webhook', icon: <Bell size={16} color="#ffb703" />, label: 'Discord Webhook' },
     { id: 'changer', icon: <RefreshCw size={16} />, label: 'Token Changer' },
     { id: 'obfuscator', icon: <Shield size={16} />, label: 'Python Obfuscator' },
     { id: 'credits', icon: <Coins size={16} />, label: 'Nạp Credit' },
@@ -219,6 +235,10 @@ export default function Dashboard({
         {activeTab === 'voice' && <VoiceView sessions={sessions} onRefresh={fetchSessions} />}
         {activeTab === 'status' && <StatusRpcView sessions={sessions} onRefresh={fetchSessions} />}
         {activeTab === 'ngon' && <NgonView sessions={sessions} onRefresh={fetchSessions} />}
+        {activeTab === 'autobot' && <AutoBotView sessions={sessions} onRefreshSessions={fetchSessions} />}
+        {activeTab === 'checker' && <TokenCheckerView sessions={sessions} />}
+        {activeTab === 'console' && <ConsoleView sessions={sessions} />}
+        {activeTab === 'webhook' && <WebhookView sessions={sessions} onRefreshSessions={fetchSessions} />}
         {activeTab === 'changer' && <TokenChangerView sessions={sessions} onRefresh={fetchSessions} />}
         {activeTab === 'obfuscator' && <ObfuscatorView />}
         {activeTab === 'credits' && <CreditsView user={user} onRefreshUser={onRefreshUser} />}

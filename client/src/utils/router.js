@@ -4,6 +4,10 @@ export const VALID_TABS = [
   'voice',
   'status',
   'ngon',
+  'autobot',
+  'checker',
+  'console',
+  'webhook',
   'changer',
   'obfuscator',
   'credits',
@@ -36,7 +40,19 @@ export function parseCurrentRoute() {
       'spam': 'ngon',
       'token': 'tokens',
       'obf': 'obfuscator',
-      'credit': 'credits'
+      'credit': 'credits',
+      'reply': 'autobot',
+      'typing': 'autobot',
+      'react': 'autobot',
+      'quest': 'autobot',
+      'quests': 'autobot',
+      'check': 'checker',
+      'check-tokens': 'checker',
+      'logs': 'console',
+      'log': 'console',
+      'terminal': 'console',
+      'alert': 'webhook',
+      'alerts': 'webhook'
     };
     const resolvedTab = tabMap[rawTab] || rawTab;
     const tab = VALID_TABS.includes(resolvedTab) ? resolvedTab : 'tokens';
