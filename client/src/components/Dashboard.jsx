@@ -32,25 +32,8 @@ import {
   Bell,
   Lock,
   Unlock,
-  Zap,
-  Crown
+  Zap
 } from 'lucide-react';
-
-const VIEW_WALLPAPERS = {
-  tokens: 'view-tokens',
-  voice: 'view-voice',
-  status: 'view-status',
-  ngon: 'view-ngon',
-  autobot: 'view-autobot',
-  checker: 'view-checker',
-  console: 'view-console',
-  webhook: 'view-webhook',
-  changer: 'view-changer',
-  obfuscator: 'view-obfuscator',
-  admin: 'view-admin',
-  credits: 'view-credits',
-  profile: 'view-profile'
-};
 
 export default function Dashboard({ 
   user, 
@@ -108,19 +91,6 @@ export default function Dashboard({
     };
   }, []);
 
-  // Đổi hình nền sắc nét tự động theo từng phần riêng biệt
-  useEffect(() => {
-    Object.values(VIEW_WALLPAPERS).forEach(cls => document.body.classList.remove(cls));
-    document.body.classList.remove('view-landing');
-
-    const targetCls = VIEW_WALLPAPERS[activeTab] || 'view-tokens';
-    document.body.classList.add(targetCls);
-
-    return () => {
-      document.body.classList.remove(targetCls);
-    };
-  }, [activeTab]);
-
   // Kiểm tra trạng thái mở khóa của tính năng
   const isFeatureActive = (id) => {
     if (['tokens', 'voice', 'credits', 'profile', 'admin'].includes(id)) return true;
@@ -145,30 +115,45 @@ export default function Dashboard({
     }
   };
 
-  const navItems = [
-    { id: 'tokens', icon: <Key size={16} />, label: 'Kho Token (Quản lý)', badge: sessions?.length ? `${sessions.length}` : null },
-    { id: 'voice', icon: <Volume2 size={16} color="#38ef7d" />, label: 'Treo Voice 24/7', badge: 'FREE', badgeColor: '#38ef7d', badgeBg: 'rgba(56, 239, 125, 0.15)' },
-    { id: 'status', icon: <Sparkles size={16} />, label: 'Status & RPC' },
-    { id: 'ngon', icon: <Repeat size={16} />, label: 'Treo Trụ & Treo Ngôn' },
-    { id: 'autobot', icon: <Bot size={16} color="#00f2fe" />, label: 'AutoBot & Tương Tác' },
-    { id: 'checker', icon: <ShieldCheck size={16} color="#38ef7d" />, label: 'Token Checker Pro' },
-    { id: 'console', icon: <Terminal size={16} color="#00f2fe" />, label: 'Live Console Logs' },
-    { id: 'webhook', icon: <Bell size={16} color="#ffb703" />, label: 'Discord Webhook' },
-    { id: 'changer', icon: <RefreshCw size={16} />, label: 'Token Changer' },
-    { id: 'obfuscator', icon: <Shield size={16} />, label: 'Python Obfuscator' },
-    { id: 'credits', icon: <Coins size={16} />, label: 'Nạp Credit & Points' },
-    { id: 'profile', icon: <User size={16} />, label: 'Hồ Sơ Khách Hàng' },
-    ...(isUserAdmin ? [
-      { id: 'admin', icon: <Cpu size={16} color="#00f2fe" />, label: 'Admin Root Panel', badge: 'ROOT', badgeColor: '#00f2fe', badgeBg: 'rgba(0, 242, 254, 0.2)' }
-    ] : [])
+  const navSections = [
+    {
+      title: 'CORE SERVICES',
+      items: [
+        { id: 'tokens', icon: <Key size={14} />, label: 'Kho Token (Quản lý)', badge: sessions?.length ? `${sessions.length}` : null },
+        { id: 'voice', icon: <Volume2 size={14} color="#10b981" />, label: 'Treo Voice 24/7', badge: 'FREE', badgeColor: '#10b981', badgeBg: 'rgba(16, 185, 129, 0.12)' },
+        { id: 'status', icon: <Sparkles size={14} />, label: 'Status & RPC' },
+        { id: 'ngon', icon: <Repeat size={14} />, label: 'Treo Trụ & Treo Ngôn' },
+      ]
+    },
+    {
+      title: 'AUTOMATION & SECURITY',
+      items: [
+        { id: 'autobot', icon: <Bot size={14} />, label: 'AutoBot & Tương Tác' },
+        { id: 'checker', icon: <ShieldCheck size={14} color="#10b981" />, label: 'Token Checker Pro' },
+        { id: 'obfuscator', icon: <Shield size={14} color="#38bdf8" />, label: 'Python Obfuscator' },
+        { id: 'webhook', icon: <Bell size={14} />, label: 'Discord Webhook' },
+        { id: 'changer', icon: <RefreshCw size={14} />, label: 'Token Changer' },
+      ]
+    },
+    {
+      title: 'SYSTEM & LOGS',
+      items: [
+        { id: 'console', icon: <Terminal size={14} />, label: 'Live Console Logs' },
+        { id: 'credits', icon: <Coins size={14} color="#fbbf24" />, label: 'Nạp Credit & Points' },
+        { id: 'profile', icon: <User size={14} />, label: 'Hồ Sơ Khách Hàng' },
+        ...(isUserAdmin ? [
+          { id: 'admin', icon: <Cpu size={14} color="#38bdf8" />, label: 'Admin Root Panel', badge: 'ROOT', badgeColor: '#38bdf8', badgeBg: 'rgba(56, 189, 248, 0.15)' }
+        ] : [])
+      ]
+    }
   ];
 
   const getNavBadge = (item) => {
     if (item.badge) {
       return { 
         text: item.badge, 
-        color: item.badgeColor || '#9ba4b5', 
-        bg: item.badgeBg || 'rgba(255, 255, 255, 0.08)' 
+        color: item.badgeColor || '#94a3b8', 
+        bg: item.badgeBg || 'rgba(255, 255, 255, 0.06)' 
       };
     }
 
@@ -182,13 +167,12 @@ export default function Dashboard({
       const rem = featuresStatus?.features?.[item.id]?.remainingHours;
       return { 
         text: rem ? `${rem}h` : 'ACTIVE', 
-        color: '#38ef7d', 
-        bg: 'rgba(56, 239, 125, 0.15)' 
+        color: '#10b981', 
+        bg: 'rgba(16, 185, 129, 0.12)' 
       };
     }
 
-
-    return { text: '🔒 Khóa', color: '#ffb703', bg: 'rgba(255, 183, 3, 0.12)' };
+    return { text: '🔒 Khóa', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.1)' };
   };
 
   const handleSelectTab = (id) => {
@@ -220,7 +204,7 @@ export default function Dashboard({
   };
 
   return (
-    <div className="dashboard-container">
+    <div style={{ minHeight: '100vh', background: 'var(--bg-app)', paddingTop: 'var(--header-height)' }}>
       {/* Mobile Backdrop */}
       {mobileSidebarOpen && (
         <div 
@@ -228,103 +212,111 @@ export default function Dashboard({
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0,0,0,0.75)',
-            backdropFilter: 'blur(6px)',
+            background: 'rgba(0,0,0,0.8)',
+            backdropFilter: 'blur(4px)',
             zIndex: 49
           }}
         />
       )}
 
-      {/* Sleek Sidebar */}
+      {/* Flush Developer Sidebar */}
       <aside 
         className={`dashboard-sidebar ${mobileSidebarOpen ? 'open' : ''}`}
         onWheel={(e) => e.stopPropagation()}
       >
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 8px 12px' }}>
-            <div style={{ fontSize: '10px', fontWeight: 800, color: '#616a7d', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-              tdintasked console
-            </div>
-            {mobileSidebarOpen && (
+        <div style={{ flex: 1 }}>
+          {mobileSidebarOpen && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 6px 8px' }}>
               <button 
                 type="button"
                 onClick={onCloseMobileSidebar} 
-                style={{ background: 'none', border: 'none', color: '#9ba4b5', display: 'flex', alignItems: 'center', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: '#94a3b8', display: 'flex', alignItems: 'center', cursor: 'pointer' }}
               >
-                <X size={16} />
+                <X size={15} />
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-            {navItems.map(item => {
-              const badge = getNavBadge(item);
-              const isLocked = !isFeatureActive(item.id);
+          {navSections.map((section, sIdx) => (
+            <div key={sIdx} style={{ marginBottom: '12px' }}>
+              <div className="sidebar-section-title">{section.title}</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
+                {section.items.map(item => {
+                  const badge = getNavBadge(item);
+                  const isLocked = !isFeatureActive(item.id);
 
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectTab(item.id)}
-                  className={`sidebar-nav-item ${activeTab === item.id ? 'active' : ''}`}
-                  style={{
-                    opacity: isLocked && activeTab !== item.id ? 0.75 : 1
-                  }}
-                >
-                  <span style={{ display: 'flex', alignItems: 'center', color: activeTab === item.id ? '#38bdf8' : '#94a3b8' }}>
-                    {item.icon}
-                  </span>
-                  <span style={{ flex: 1, textAlign: 'left' }}>{item.label}</span>
-                  {badge && (
-                    <span style={{ 
-                      fontSize: '10px', 
-                      padding: '2px 7px', 
-                      borderRadius: '5px', 
-                      background: badge.bg,
-                      color: badge.color,
-                      fontWeight: 700,
-                      letterSpacing: '0.02em',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '3px'
-                    }}>
-                      {badge.text}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* User Profile Mini Footer with Points & Link4M Button */}
-        <div className="glass-panel" style={{ padding: '12px', borderRadius: '10px' }}>
-          <div 
-            onClick={() => handleSelectTab('profile')}
-            style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', cursor: 'pointer' }}
-            title="Xem hồ sơ khách hàng"
-          >
-            <img 
-              src={user?.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} 
-              alt="Avatar" 
-              style={{ width: '32px', height: '32px', borderRadius: '50%', border: '1.5px solid rgba(255, 255, 255, 0.15)' }}
-            />
-            <div style={{ overflow: 'hidden', flex: 1 }}>
-              <div style={{ fontSize: '12px', fontWeight: 700, color: '#f8fafc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {user?.customNick || user?.username}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
-                <div style={{ fontSize: '11px', color: '#fbbf24', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px' }}>
-                  <Coins size={11} color="#fbbf24" /> {user?.credits ?? 0} cr
-                </div>
-                <div style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '3px' }}>
-                  💎 {user?.points ?? 0} pts
-                </div>
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelectTab(item.id)}
+                      className={`sidebar-nav-item ${activeTab === item.id ? 'active' : ''}`}
+                      style={{
+                        opacity: isLocked && activeTab !== item.id ? 0.7 : 1
+                      }}
+                    >
+                      <span style={{ display: 'flex', alignItems: 'center', color: activeTab === item.id ? '#38bdf8' : '#8b949e' }}>
+                        {item.icon}
+                      </span>
+                      <span style={{ flex: 1, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {item.label}
+                      </span>
+                      {badge && (
+                        <span style={{ 
+                          fontSize: '10px', 
+                          padding: '1px 5px', 
+                          borderRadius: '3px', 
+                          background: badge.bg,
+                          color: badge.color,
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '2px'
+                        }}>
+                          {badge.text}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
+          ))}
+        </div>
+
+        {/* Sidebar Footer Strip */}
+        <div style={{
+          padding: '10px',
+          background: 'rgba(255, 255, 255, 0.02)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: '6px'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+            <div 
+              onClick={() => handleSelectTab('profile')}
+              style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', overflow: 'hidden' }}
+              title="Xem hồ sơ"
+            >
+              <img 
+                src={user?.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} 
+                alt="Avatar" 
+                style={{ width: '24px', height: '24px', borderRadius: '4px' }}
+              />
+              <span style={{ fontSize: '12px', fontWeight: 600, color: '#f8fafc', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {user?.customNick || user?.username}
+              </span>
+            </div>
+            <button 
+              type="button"
+              onClick={handleLogout}
+              className="btn-neya btn-neya-ghost" 
+              style={{ padding: '3px 6px', fontSize: '11px', color: '#94a3b8' }}
+              title="Đăng xuất"
+            >
+              <LogOut size={11} />
+            </button>
           </div>
 
-          {/* Quick Link4M Earn Points button */}
           <button
             type="button"
             onClick={handleQuickLink4M}
@@ -332,27 +324,15 @@ export default function Dashboard({
             className="btn-neya btn-neya-ghost"
             style={{ 
               width: '100%', 
-              padding: '7px 10px', 
+              padding: '5px 8px', 
               fontSize: '11px', 
-              borderRadius: '7px', 
-              marginBottom: '6px',
-              fontWeight: 600,
-              background: 'rgba(56, 189, 248, 0.08)',
-              border: '1px solid rgba(56, 189, 248, 0.25)',
-              color: '#38bdf8'
+              color: '#38bdf8',
+              borderColor: 'rgba(56, 189, 248, 0.25)',
+              background: 'rgba(56, 189, 248, 0.05)'
             }}
           >
             {generatingLink ? <RefreshCw size={11} className="spinning" /> : <Zap size={11} />}
-            ⚡ Vượt Link4M (+10 Points)
-          </button>
-
-          <button 
-            type="button"
-            onClick={handleLogout}
-            className="btn-neya btn-neya-ghost" 
-            style={{ width: '100%', padding: '6px 10px', fontSize: '11px', borderRadius: '7px', color: '#94a3b8' }}
-          >
-            <LogOut size={11} /> Đăng xuất
+            Vượt Link4M (+10 Points)
           </button>
         </div>
       </aside>

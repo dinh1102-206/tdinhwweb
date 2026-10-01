@@ -168,54 +168,63 @@ export default function TokenManagerView({ sessions, onRefresh }) {
   const spamCount = sessions?.filter(s => s.spamming).length || 0;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* Header Info Banner */}
-      <div className="glass-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+      <div className="glass-panel" style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <div className="pill-badge active" style={{ marginBottom: '6px' }}>
-            <Key size={12} color="#00f2fe" /> KHO TOKEN TẬP TRUNG (TOKEN POOL)
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+            <Key size={13} color="#38bdf8" />
+            <span style={{ fontSize: '11px', fontWeight: 600, color: '#38bdf8', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+              Token Pool
+            </span>
           </div>
-          <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#f5f7fc' }}>
+          <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#f8fafc' }}>
             Quản Lý &amp; Nạp Danh Sách Token
           </h3>
-          <p style={{ fontSize: '13px', color: '#9ba4b5', marginTop: '2px' }}>
-            Nạp danh sách token một lần duy nhất. Tất cả các cài đặt (Voice 24/7, Status RPC, Treo Trụ &amp; Ngôn) sẽ áp dụng đồng loạt cho toàn bộ token ở đây.
+          <p style={{ fontSize: '12.5px', color: '#8b949e', marginTop: '2px' }}>
+            Nạp danh sách token một lần duy nhất. Tất cả các cài đặt (Voice 24/7, Status RPC, Treo Trụ &amp; Ngôn) sẽ tự động áp dụng.
           </p>
         </div>
 
-        {/* Counters Badges */}
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <div className="pill-badge active">
-            Tổng token: <strong style={{ color: '#00f2fe' }}>{totalTokens}</strong>
+        {/* Flat Counters Bar */}
+        <div className="stats-bar">
+          <div className="stats-bar-item">
+            <span>Tokens:</span> <strong>{totalTokens}</strong>
           </div>
-          <div className="pill-badge" style={{ color: '#38ef7d', borderColor: 'rgba(56, 239, 125, 0.3)' }}>
-            <Radio size={11} color="#38ef7d" /> Online: {onlineCount}
+          <span style={{ color: '#334155' }}>|</span>
+          <div className="stats-bar-item">
+            <Radio size={11} color="#10b981" />
+            <span>Online:</span> <strong style={{ color: '#10b981' }}>{onlineCount}</strong>
           </div>
-          <div className="pill-badge" style={{ color: '#00f2fe', borderColor: 'rgba(0, 242, 254, 0.3)' }}>
-            <Volume2 size={11} color="#00f2fe" /> Voice: {voiceCount}
+          <span style={{ color: '#334155' }}>|</span>
+          <div className="stats-bar-item">
+            <Volume2 size={11} color="#38bdf8" />
+            <span>Voice:</span> <strong style={{ color: '#38bdf8' }}>{voiceCount}</strong>
           </div>
-          <div className="pill-badge" style={{ color: '#ff4b4b', borderColor: 'rgba(255, 75, 75, 0.3)' }}>
-            <MessageSquare size={11} color="#ff4b4b" /> Spam: {spamCount}
+          <span style={{ color: '#334155' }}>|</span>
+          <div className="stats-bar-item">
+            <MessageSquare size={11} color="#f43f5e" />
+            <span>Spam:</span> <strong style={{ color: '#f43f5e' }}>{spamCount}</strong>
           </div>
         </div>
       </div>
 
       {statusMsg && (
-        <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(56, 239, 125, 0.12)', border: '1px solid rgba(56, 239, 125, 0.35)', color: '#38ef7d', fontSize: '12px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <CheckCircle2 size={14} color="#38ef7d" /> {statusMsg}
+        <div style={{ padding: '8px 12px', borderRadius: '6px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)', color: '#10b981', fontSize: '12px', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <CheckCircle2 size={13} color="#10b981" /> {statusMsg}
         </div>
       )}
 
       {/* Input Box: Paste Token or Upload File */}
-      <div className="glass-panel" style={{ padding: '22px' }}>
+      <div className="glass-panel" style={{ padding: '18px 20px' }}>
         <form onSubmit={handleSaveTokens}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-            <label className="neya-label" style={{ margin: 0, color: '#f5f7fc', fontSize: '12px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <label className="neya-label" style={{ margin: 0 }}>
               Nhập danh sách Token (Mỗi dòng 1 token hoặc định dạng email:pass:token)
             </label>
 
-            <label className="btn-neya btn-neya-ghost" style={{ padding: '5px 12px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}>
-              <UploadCloud size={13} color="#00f2fe" /> Tải file token (.txt)
+            <label className="btn-neya btn-neya-ghost" style={{ padding: '4px 10px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}>
+              <UploadCloud size={12} color="#38bdf8" /> Tải file .txt
               <input 
                 type="file" 
                 accept=".txt,text/plain" 
@@ -231,18 +240,18 @@ export default function TokenManagerView({ sessions, onRefresh }) {
             value={tokenText}
             onChange={e => setTokenText(e.target.value)}
             placeholder={"Paste danh sách token tại đây, ví dụ:\nOTk1Mzk2MTIwNTI4NDQ5NTM2.G...\nmcu4MTYxMzg5ODg3MzY2NDM5.X...\nuser@gmail.com:password123:MTAyMDY3Nz..."}
-            style={{ fontSize: '12px', marginBottom: '14px', lineHeight: 1.5 }}
+            style={{ fontSize: '12px', marginBottom: '12px', lineHeight: 1.5 }}
           />
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '12px', color: '#9ba4b5', fontWeight: 600 }}>Thiết bị:</span>
+                <span style={{ fontSize: '12px', color: '#8b949e' }}>Thiết bị:</span>
                 <select 
                   className="neya-select" 
                   value={device} 
                   onChange={e => setDevice(e.target.value)}
-                  style={{ width: '130px', padding: '6px 10px', fontSize: '12px' }}
+                  style={{ width: '130px', padding: '5px 8px', fontSize: '12px' }}
                 >
                   <option value="desktop">Desktop PC</option>
                   <option value="mobile">Mobile (iOS/Android)</option>
@@ -251,17 +260,17 @@ export default function TokenManagerView({ sessions, onRefresh }) {
                 </select>
               </div>
 
-              <span style={{ fontSize: '12px', color: '#616a7d' }}>
+              <span style={{ fontSize: '11.5px', color: '#64748b' }}>
                 Đã nhận diện: {tokenText.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')).length} token
               </span>
             </div>
 
-            <div style={{ display: 'flex', gap: '10px' }}>
+            <div style={{ display: 'flex', gap: '8px' }}>
               <button 
                 type="submit" 
                 disabled={loading}
-                className="btn-neya btn-neya-cyan"
-                style={{ padding: '8px 20px', fontSize: '12px' }}
+                className="btn-neya btn-neya-primary"
+                style={{ padding: '7px 16px', fontSize: '12.5px' }}
               >
                 <Key size={13} /> {loading ? 'Đang nạp...' : 'Lưu & Kích hoạt Kho Token'}
               </button>
@@ -271,26 +280,26 @@ export default function TokenManagerView({ sessions, onRefresh }) {
       </div>
 
       {/* Token List & Global Quick Actions */}
-      <div className="glass-panel" style={{ padding: '22px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+      <div className="glass-panel" style={{ padding: '18px 20px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
           <div>
-            <h4 style={{ fontSize: '15px', fontWeight: 800, color: '#f5f7fc' }}>
-              DANH SÁCH TOKEN ĐANG QUẢN LÝ ({totalTokens})
+            <h4 style={{ fontSize: '14px', fontWeight: 600, color: '#f8fafc' }}>
+              Danh Sách Token Đang Quản Lý ({totalTokens})
             </h4>
-            <p style={{ fontSize: '12px', color: '#9ba4b5', marginTop: '2px' }}>
-              Mọi thay đổi cấu hình tại các tab Voice, Status, Treo Trụ/Ngôn sẽ tự động đồng bộ cho toàn bộ danh sách này.
+            <p style={{ fontSize: '12px', color: '#8b949e', marginTop: '2px' }}>
+              Cấu hình tại các tab Voice, Status, Treo Trụ/Ngôn sẽ tự động đồng bộ cho các token này.
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
             <button 
               type="button"
               onClick={handleStartAll}
               disabled={loading || totalTokens === 0}
-              className="btn-neya btn-neya-primary"
-              style={{ padding: '7px 14px', fontSize: '11px' }}
+              className="btn-neya btn-neya-ghost"
+              style={{ padding: '5px 10px', fontSize: '11.5px' }}
             >
-              <Play size={12} fill="currentColor" /> Bật tất cả
+              <Play size={11} fill="currentColor" /> Bật tất cả
             </button>
 
             <button 
@@ -298,9 +307,9 @@ export default function TokenManagerView({ sessions, onRefresh }) {
               onClick={handleStopAll}
               disabled={loading || totalTokens === 0}
               className="btn-neya btn-neya-ghost"
-              style={{ padding: '7px 14px', fontSize: '11px' }}
+              style={{ padding: '5px 10px', fontSize: '11.5px' }}
             >
-              <Square size={12} fill="currentColor" /> Dừng tất cả
+              <Square size={11} fill="currentColor" /> Dừng tất cả
             </button>
 
             <button 
@@ -309,14 +318,14 @@ export default function TokenManagerView({ sessions, onRefresh }) {
                 if (!sessions || sessions.length === 0) return;
                 const all = sessions.map(s => s.token || s.tokenPreview).filter(Boolean).join('\n');
                 navigator.clipboard.writeText(all);
-                setStatusMsg(`Đã sao chép toàn bộ ${sessions.length} token đầy đủ vào clipboard!`);
+                setStatusMsg(`Đã sao chép toàn bộ ${sessions.length} token vào clipboard!`);
                 setTimeout(() => setStatusMsg(''), 3000);
               }}
               disabled={totalTokens === 0}
               className="btn-neya btn-neya-ghost"
-              style={{ padding: '7px 14px', fontSize: '11px' }}
+              style={{ padding: '5px 10px', fontSize: '11.5px' }}
             >
-              <Copy size={12} /> Sao chép tất cả
+              <Copy size={11} /> Sao chép
             </button>
 
             <button 
@@ -324,9 +333,9 @@ export default function TokenManagerView({ sessions, onRefresh }) {
               onClick={handleExportTokens}
               disabled={totalTokens === 0}
               className="btn-neya btn-neya-ghost"
-              style={{ padding: '7px 14px', fontSize: '11px' }}
+              style={{ padding: '5px 10px', fontSize: '11.5px' }}
             >
-              <Download size={12} /> Tải .txt
+              <Download size={11} /> Tải .txt
             </button>
 
             <button 
@@ -334,23 +343,23 @@ export default function TokenManagerView({ sessions, onRefresh }) {
               onClick={handleClearAll}
               disabled={loading || totalTokens === 0}
               className="btn-neya btn-neya-danger"
-              style={{ padding: '7px 14px', fontSize: '11px' }}
+              style={{ padding: '5px 10px', fontSize: '11.5px' }}
             >
-              <Trash2 size={12} /> Xóa toàn bộ
+              <Trash2 size={11} /> Xóa toàn bộ
             </button>
           </div>
         </div>
 
         {totalTokens === 0 ? (
-          <div style={{ padding: '36px', textAlign: 'center', color: '#9ba4b5' }}>
-            <Key size={32} color="#00f2fe" style={{ opacity: 0.6, marginBottom: '8px' }} />
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#f5f7fc' }}>Chưa có token nào trong kho</div>
-            <p style={{ fontSize: '12px', color: '#616a7d', marginTop: '4px' }}>
-              Hãy paste danh sách token hoặc bấm "Tải file token (.txt)" ở trên để bắt đầu.
+          <div style={{ padding: '32px', textAlign: 'center', color: '#8b949e' }}>
+            <Key size={26} color="#38bdf8" style={{ opacity: 0.5, marginBottom: '6px' }} />
+            <div style={{ fontSize: '13px', fontWeight: 600, color: '#f8fafc' }}>Chưa có token nào trong kho</div>
+            <p style={{ fontSize: '12px', color: '#64748b', marginTop: '3px' }}>
+              Hãy paste danh sách token hoặc bấm "Tải file .txt" ở trên để bắt đầu.
             </p>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {sessions.map((s, idx) => (
               <div 
                 key={s.id}
@@ -358,47 +367,47 @@ export default function TokenManagerView({ sessions, onRefresh }) {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  padding: '10px 14px',
+                  padding: '8px 12px',
                   background: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
-                  borderRadius: '8px',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: '6px',
                   gap: '12px',
                   flexWrap: 'wrap'
                 }}
               >
                 {/* User & Index */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: '180px' }}>
-                  <span className="mono" style={{ fontSize: '11px', color: '#616a7d', fontWeight: 700, width: '20px' }}>
+                  <span className="mono" style={{ fontSize: '11px', color: '#64748b', width: '20px' }}>
                     #{idx + 1}
                   </span>
                   <img 
                     src={s.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} 
                     alt="Avatar" 
-                    style={{ width: '28px', height: '28px', borderRadius: '50%', border: '1px solid rgba(0, 242, 254, 0.3)' }}
+                    style={{ width: '24px', height: '24px', borderRadius: '4px' }}
                   />
                   <div>
-                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#f5f7fc', lineHeight: 1.2 }}>
+                    <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#f8fafc', lineHeight: 1.2 }}>
                       {s.username || s.label}
                     </div>
-                    <div className="mono" style={{ fontSize: '10px', color: '#616a7d' }}>
+                    <div className="mono" style={{ fontSize: '10px', color: '#64748b' }}>
                       {s.device} · {s.lastMessage || 'Sẵn sàng'}
                     </div>
                   </div>
                 </div>
 
                 {/* Token Preview */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <code className="mono" style={{ fontSize: '11px', color: '#00f2fe', background: 'rgba(0, 242, 254, 0.06)', padding: '2px 8px', borderRadius: '4px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <code className="mono" style={{ fontSize: '11px', color: '#94a3b8', background: '#07090e', padding: '3px 8px', borderRadius: '4px', border: '1px solid var(--border-subtle)' }}>
                     {showFullTokens ? (s.token || s.tokenPreview) : s.tokenPreview}
                   </code>
                   <button 
                     type="button"
                     onClick={() => handleCopy(s.id, s.token || s.tokenPreview)}
                     className="btn-neya btn-neya-ghost"
-                    style={{ padding: '4px 6px', fontSize: '10px' }}
+                    style={{ padding: '3px 6px', fontSize: '10px' }}
                     title="Copy token"
                   >
-                    {copiedId === s.id ? <Check size={11} color="#38ef7d" /> : <Copy size={11} />}
+                    {copiedId === s.id ? <Check size={11} color="#10b981" /> : <Copy size={11} />}
                   </button>
                 </div>
 
@@ -408,23 +417,22 @@ export default function TokenManagerView({ sessions, onRefresh }) {
                     className="pill-badge" 
                     style={{ 
                       fontSize: '10px', 
-                      padding: '2px 7px',
-                      color: s.state === 'online' ? '#38ef7d' : '#9ba4b5',
-                      borderColor: s.state === 'online' ? 'rgba(56, 239, 125, 0.3)' : 'rgba(255,255,255,0.08)'
+                      color: s.state === 'online' ? '#10b981' : '#8b949e',
+                      borderColor: s.state === 'online' ? 'rgba(16, 185, 129, 0.25)' : 'var(--border-subtle)'
                     }}
                   >
                     ● {s.state}
                   </span>
 
                   {s.voiceState === 'connected' && (
-                    <span className="pill-badge" style={{ fontSize: '10px', padding: '2px 7px', color: '#00f2fe', borderColor: 'rgba(0, 242, 254, 0.3)' }}>
-                      <Volume2 size={10} color="#00f2fe" /> Voice
+                    <span className="pill-badge" style={{ fontSize: '10px', color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.25)' }}>
+                      <Volume2 size={10} color="#38bdf8" /> Voice
                     </span>
                   )}
 
                   {s.spamming && (
-                    <span className="pill-badge" style={{ fontSize: '10px', padding: '2px 7px', color: '#ff4b4b', borderColor: 'rgba(255, 75, 75, 0.3)' }}>
-                      <MessageSquare size={10} color="#ff4b4b" /> {s.spamType === 'tru' ? 'Trụ' : 'Ngôn'}
+                    <span className="pill-badge" style={{ fontSize: '10px', color: '#f43f5e', borderColor: 'rgba(244, 63, 94, 0.25)' }}>
+                      <MessageSquare size={10} color="#f43f5e" /> {s.spamType === 'tru' ? 'Trụ' : 'Ngôn'}
                     </span>
                   )}
                 </div>
@@ -434,10 +442,10 @@ export default function TokenManagerView({ sessions, onRefresh }) {
                   type="button"
                   onClick={() => handleDeleteSingle(s.id)}
                   className="btn-neya btn-neya-ghost"
-                  style={{ padding: '4px 8px', fontSize: '11px', color: '#ff6b6b' }}
+                  style={{ padding: '3px 6px', fontSize: '11px', color: '#f43f5e' }}
                   title="Xóa token này"
                 >
-                  <Trash2 size={12} />
+                  <Trash2 size={11} />
                 </button>
               </div>
             ))}
