@@ -570,7 +570,7 @@ class DiscordSession {
     this.rpcPartyMax = null;
     this.rpcTimeMode = 'none';
 
-    // Opcode 3: Gửi mảng activities rỗng NGAY LẬP TỨC để Discord Gateway gỡ bỏ triệt để Game / Activity
+    // 1. Gửi Opcode 3 với mảng activities rỗng lập tức
     this._send(3, {
       status: this.status === 'vr' ? 'online' : (this.status || 'online'),
       since: 0,
@@ -578,21 +578,14 @@ class DiscordSession {
       afk: false
     });
 
-    // Nếu người dùng có customStatus, gửi lại sau 250ms để Discord không bị dính Game cũ
-    if (this.customStatus) {
-      setTimeout(() => {
-        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-          this._send(3, {
-            status: this.status === 'vr' ? 'online' : (this.status || 'online'),
-            since: 0,
-            activities: [{ id: 'custom', name: 'Custom Status', type: 4, state: String(this.customStatus).slice(0, 128) }],
-            afk: false
-          });
-        }
-      }, 250);
+    // 2. Tái kết nối Gateway: IDENTIFY với presence rỗng ép Discord Gateway xóa triệt để Game Presence bị lưu cache
+    if (this.running && this.ws) {
+      try {
+        this.ws.close(1000, 'RPC Cleared');
+      } catch (_) {}
     }
 
-    this.lastMessage = 'Đã xóa sạch Activity & Rich Presence cũ';
+    this.lastMessage = 'Đã xóa sạch Activity & Rich Presence cũ (Gateway Reconnected)';
     this._emit();
   }
 
@@ -704,7 +697,7 @@ class DiscordSession {
     };
 
     if (clearFirst) {
-      setTimeout(sendNew, 300);
+      setTimeout(sendNew, 1000);
     } else {
       sendNew();
     }

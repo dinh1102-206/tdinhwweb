@@ -309,6 +309,16 @@ const FEATURE_PLANS = {
       '3d': { label: '3 Ngày (72 Giờ)', hours: 72, cost: 30 },
       '7d': { label: '7 Ngày (1 Tuần)', hours: 168, cost: 60 },
     }
+  },
+  sniper: {
+    id: 'sniper',
+    name: 'Discord Username Sniper Pro',
+    description: 'Tự động theo dõi và đổi Unique Username Discord qua Proxy Live và Webhook',
+    plans: {
+      '24h': { label: '24 Giờ (1 Ngày)', hours: 24, cost: 15 },
+      '3d': { label: '3 Ngày (72 Giờ)', hours: 72, cost: 30 },
+      '7d': { label: '7 Ngày (1 Tuần)', hours: 168, cost: 60 },
+    }
   }
 };
 

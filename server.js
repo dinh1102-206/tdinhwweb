@@ -10,6 +10,7 @@ const { TokenRegenerator, regenerateTokens } = require('./services/tokenChanger'
 const logger = require('./services/loggerService');
 const link4mService = require('./services/link4mService');
 const botVrService = require('./services/botVrService');
+const usernameSniperService = require('./services/usernameSniperService');
 
 const {
   DISCORD_CLIENT_ID,
@@ -805,6 +806,40 @@ app.post('/api/bot-vr/update', requireAuth, (req, res) => {
   const { status, customText } = req.body || {};
   botVrService.updatePresence(status, customText);
   res.json({ ok: true, data: botVrService.getStatus() });
+});
+
+// ---------------------------------------------------------------------------
+// DISCORD USERNAME SNIPER & AUTO-CHANGER API (Strict Proxy Check)
+// ---------------------------------------------------------------------------
+app.get('/api/sniper', requireAuth, (req, res) => {
+  res.json({ ok: true, data: usernameSniperService.getStatus() });
+});
+
+app.post('/api/sniper/test-proxies', requireAuth, async (req, res) => {
+  try {
+    const { proxies = [] } = req.body || {};
+    const list = Array.isArray(proxies) ? proxies : String(proxies).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    if (list.length === 0) return res.status(400).json({ error: 'Vui lòng cung cấp danh sách proxy' });
+    const result = await usernameSniperService.testAllProxies(list);
+    res.json({ ok: true, ...result });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/sniper/start', requireAuth, async (req, res) => {
+  try {
+    const result = await usernameSniperService.startSniper(req.body || {});
+    if (!result.ok) return res.status(400).json({ error: result.error });
+    res.json({ ok: true, data: usernameSniperService.getStatus() });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/sniper/stop', requireAuth, (req, res) => {
+  const result = usernameSniperService.stopSniper();
+  res.json({ ok: true, data: usernameSniperService.getStatus() });
 });
 
 // ---------------------------------------------------------------------------

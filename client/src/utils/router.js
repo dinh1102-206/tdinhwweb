@@ -10,6 +10,7 @@ export const VALID_TABS = [
   'webhook',
   'changer',
   'obfuscator',
+  'sniper',
   'credits',
   'profile',
   'admin'

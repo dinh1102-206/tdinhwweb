@@ -13,6 +13,7 @@ import TokenCheckerView from './TokenCheckerView';
 import ConsoleView from './ConsoleView';
 import WebhookView from './WebhookView';
 import LockedFeatureGate from './LockedFeatureGate';
+import UsernameSniperView from './UsernameSniperView';
 import { 
   Key, 
   RefreshCw, 
@@ -32,7 +33,8 @@ import {
   Bell,
   Lock,
   Unlock,
-  Zap
+  Zap,
+  Target
 } from 'lucide-react';
 
 export default function Dashboard({ 
@@ -130,6 +132,7 @@ export default function Dashboard({
       items: [
         { id: 'autobot', icon: <Bot size={14} />, label: 'AutoBot & Tương Tác' },
         { id: 'checker', icon: <ShieldCheck size={14} color="#10b981" />, label: 'Token Checker Pro' },
+        { id: 'sniper', icon: <Target size={14} color="#f43f5e" />, label: 'Username Sniper', badge: 'PROXY', badgeColor: '#f43f5e', badgeBg: 'rgba(244, 63, 94, 0.15)' },
         { id: 'obfuscator', icon: <Shield size={14} color="#38bdf8" />, label: 'Python Obfuscator' },
         { id: 'webhook', icon: <Bell size={14} />, label: 'Discord Webhook' },
         { id: 'changer', icon: <RefreshCw size={14} />, label: 'Token Changer' },
@@ -347,6 +350,7 @@ export default function Dashboard({
         {activeTab === 'ngon' && renderLockedOrActiveView('ngon', <NgonView sessions={sessions} onRefresh={fetchSessions} />)}
         {activeTab === 'autobot' && renderLockedOrActiveView('autobot', <AutoBotView sessions={sessions} onRefreshSessions={fetchSessions} />)}
         {activeTab === 'checker' && renderLockedOrActiveView('checker', <TokenCheckerView sessions={sessions} />)}
+        {activeTab === 'sniper' && renderLockedOrActiveView('sniper', <UsernameSniperView />)}
         {activeTab === 'console' && renderLockedOrActiveView('console', <ConsoleView sessions={sessions} />)}
         {activeTab === 'webhook' && renderLockedOrActiveView('webhook', <WebhookView sessions={sessions} onRefreshSessions={fetchSessions} />)}
         {activeTab === 'changer' && renderLockedOrActiveView('changer', <TokenChangerView sessions={sessions} onRefresh={fetchSessions} />)}

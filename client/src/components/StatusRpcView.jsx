@@ -537,6 +537,13 @@ export default function StatusRpcView({ sessions, onRefresh }) {
         body: JSON.stringify(emptyState)
       });
 
+      // Gửi cập nhật trạng thái rỗng lập tức cho toàn bộ session
+      await fetch('/api/sessions/update-all', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...emptyState, clearFirst: true })
+      });
+
       if (onRefresh) await onRefresh();
       setStatusMsg('✅ Đã xóa sạch toàn bộ Rich Presence & Game Activity cũ khỏi Discord Gateway & Database!');
       setTimeout(() => setStatusMsg(''), 5000);
