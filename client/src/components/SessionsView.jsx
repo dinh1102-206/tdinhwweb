@@ -11,8 +11,10 @@ import {
   User, 
   Layers 
 } from 'lucide-react';
+import { useModal } from '../context/ModalContext';
 
 export default function SessionsView({ sessions, onRefresh }) {
+  const { confirm, toast } = useModal();
   const [changingId, setChangingId] = useState(null);
 
   const handleToggle = async (id, currentState) => {
@@ -21,36 +23,53 @@ export default function SessionsView({ sessions, onRefresh }) {
       await fetch(`/api/sessions/${id}/${act}`, { method: 'POST' });
       onRefresh();
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     }
   };
 
   const handleRegenToken = async (id) => {
-    if (!confirm('Hệ thống sẽ dùng Discord Handoff để sinh token mới cho session này và tự động ngắt token cũ. Tiếp tục?')) return;
+    const ok = await confirm({
+      title: 'Đổi Token Mới (Discord Handoff)',
+      message: 'Hệ thống sẽ dùng Discord Handoff để sinh token mới cho session này và tự động ngắt kết nối token cũ. Bạn có muốn tiếp tục?',
+      confirmText: 'Tiếp Tục Đổi',
+      cancelText: 'Huỷ Bỏ',
+      danger: false
+    });
+    if (!ok) return;
+
     setChangingId(id);
     try {
       const res = await fetch(`/api/sessions/${id}/regenerate-token`, { method: 'POST' });
       const data = await res.json();
       if (!res.ok) {
-        alert('Lỗi đổi token: ' + (data.error || 'Thất bại'));
+        toast('Lỗi đổi token: ' + (data.error || 'Thất bại'), 'error');
       } else {
-        alert(`Đã đổi token thành công cho @${data.result.username || 'user'}! Token mới đã được cập nhật vào session.`);
+        toast(`Đã đổi token thành công cho @${data.result.username || 'user'}! Token mới đã được cập nhật vào session.`, 'success');
         onRefresh();
       }
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setChangingId(null);
     }
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Bạn có chắc chắn muốn xóa session này?')) return;
+    const ok = await confirm({
+      title: 'Xóa Session',
+      message: 'Bạn có chắc chắn muốn xóa session này khỏi danh sách quản lý không?',
+      confirmText: 'Xóa Ngay',
+      cancelText: 'Huỷ Bỏ',
+      danger: true
+    });
+    if (!ok) return;
+
     try {
       await fetch(`/api/sessions/${id}`, { method: 'DELETE' });
+      toast('Đã xóa session thành công!', 'success');
       onRefresh();
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     }
   };
 

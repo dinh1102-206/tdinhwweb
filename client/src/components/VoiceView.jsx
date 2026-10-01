@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Volume2, Radio, Square, Play, MicOff, Headphones, CheckCircle2, AlertCircle, Save } from 'lucide-react';
+import { useModal } from '../context/ModalContext';
 
 export default function VoiceView({ sessions, onRefresh }) {
+  const { confirm, toast } = useModal();
   const [guildId, setGuildId] = useState('');
   const [channelId, setChannelId] = useState('');
   const [mute, setMute] = useState(true);
@@ -72,7 +74,15 @@ export default function VoiceView({ sessions, onRefresh }) {
 
   // Cho TẤT CẢ token rời voice
   const handleLeaveAll = async () => {
-    if (!confirm('Cho TẤT CẢ token rời khỏi phòng voice?')) return;
+    const ok = await confirm({
+      title: 'Rời Phòng Voice',
+      message: 'Bạn có chắc chắn muốn cho TẤT CẢ các token đang treo voice ngắt kết nối và rời khỏi phòng thoại không?',
+      confirmText: 'Rời Phòng Voice',
+      cancelText: 'Huỷ Bỏ',
+      danger: true
+    });
+    if (!ok) return;
+
     setLoading(true);
     setStatusMsg('');
     try {
@@ -82,11 +92,10 @@ export default function VoiceView({ sessions, onRefresh }) {
         body: JSON.stringify({ action: 'leave' })
       });
       if (!res.ok) throw new Error('Thao tác thất bại');
-      setStatusMsg('Đã cho TẤT CẢ token rời phòng voice!');
+      toast('Đã cho TẤT CẢ token rời phòng voice thành công!', 'success');
       if (onRefresh) onRefresh();
-      setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setLoading(false);
     }

@@ -19,8 +19,10 @@ import {
   Lock,
   Edit3
 } from 'lucide-react';
+import { useModal } from '../context/ModalContext';
 
 export default function TokenChangerView({ sessions = [], onRefresh }) {
+  const { confirm, toast } = useModal();
   const [activeTab, setActiveTab] = useState('profile'); // 'profile' (đổi tên/avatar) | 'regen' (đổi chuỗi token)
 
   // ----------------------------------------------------
@@ -155,9 +157,14 @@ export default function TokenChangerView({ sessions = [], onRefresh }) {
       }
     }
 
-    if (!confirm(`Hệ thống sẽ thực hiện ĐỔI TOKEN MỚI (Discord Handoff Exchange) cho ${tokensToProcess.length} tài khoản. Token cũ sẽ bị ngắt kết nối và thay thế bằng Token mới. Tiếp tục?`)) {
-      return;
-    }
+    const ok = await confirm({
+      title: 'Đổi Token Mới (Discord Handoff)',
+      message: `Hệ thống sẽ thực hiện ĐỔI TOKEN MỚI (Discord Handoff Exchange) cho ${tokensToProcess.length} tài khoản. Token cũ sẽ bị ngắt kết nối và thay thế bằng Token mới. Bạn có muốn tiếp tục?`,
+      confirmText: 'Tiến Hành Đổi',
+      cancelText: 'Huỷ Bỏ',
+      danger: true
+    });
+    if (!ok) return;
 
     setLoading(true);
     setResults(null);

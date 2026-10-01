@@ -21,8 +21,10 @@ import {
   Copy,
   Check
 } from 'lucide-react';
+import { useModal } from '../context/ModalContext';
 
 export default function AdminView({ user, onRefreshUser }) {
+  const { confirm, toast } = useModal();
   const [stats, setStats] = useState(null);
   const [usersList, setUsersList] = useState([]);
   const [adminData, setAdminData] = useState({ superOwners: [], admins: [] });
@@ -138,18 +140,25 @@ export default function AdminView({ user, onRefreshUser }) {
   };
 
   const handleRemoveAdmin = async (targetId) => {
-    if (!confirm(`Bạn có chắc muốn tước quyền Admin của ID ${targetId}?`)) return;
+    const ok = await confirm({
+      title: 'Tước Quyền Admin',
+      message: `Bạn có chắc muốn tước quyền Admin của người dùng ID ${targetId}?`,
+      confirmText: 'Tước Quyền',
+      cancelText: 'Huỷ Bỏ',
+      danger: true
+    });
+    if (!ok) return;
+
     setStatusMsg('');
     setErrorMsg('');
     try {
       const res = await fetch(`/api/admin/admins/${targetId}`, { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Xóa admin thất bại');
-      setStatusMsg(`Đã thu hồi quyền Admin của ID ${targetId}`);
+      toast(`Đã thu hồi quyền Admin của ID ${targetId}`, 'success');
       fetchData();
-      setTimeout(() => setStatusMsg(''), 3000);
     } catch (err) {
-      setErrorMsg(err.message);
+      toast(err.message, 'error');
     }
   };
 
@@ -168,23 +177,31 @@ export default function AdminView({ user, onRefreshUser }) {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || 'Tạo key thất bại');
-      setStatusMsg(`Đã sinh Access Key mới thành công: ${data.key?.code}`);
+      toast(`Đã sinh Access Key mới thành công: ${data.key?.code}`, 'success');
       setNewKeyCode('');
       setNewKeyPrizeLabel('');
       fetchData();
-      setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      setErrorMsg(err.message);
+      toast(err.message, 'error');
     }
   };
 
   const handleDeleteKey = async (id) => {
-    if (!confirm('Bạn có chắc muốn xóa mã Access Key này?')) return;
+    const ok = await confirm({
+      title: 'Xóa Access Key',
+      message: 'Bạn có chắc chắn muốn xóa mã Access Key này khỏi hệ thống không? Hành động này không thể hoàn tác.',
+      confirmText: 'Xóa Key',
+      cancelText: 'Huỷ Bỏ',
+      danger: true
+    });
+    if (!ok) return;
+
     try {
       await fetch(`/api/admin/keys/${id}`, { method: 'DELETE' });
+      toast('Đã xóa Access Key thành công!', 'success');
       fetchData();
     } catch (err) {
-      setErrorMsg(err.message);
+      toast(err.message, 'error');
     }
   };
 
@@ -213,7 +230,7 @@ export default function AdminView({ user, onRefreshUser }) {
     e.preventDefault();
     const cleanInvite = partnerInviteInput.trim();
     if (!cleanInvite) {
-      alert('Vui lòng dán Link mời hoặc Mã Invite Discord!');
+      toast('Vui lòng dán Link mời hoặc Mã Invite Discord!', 'warning');
       return;
     }
 
@@ -233,25 +250,33 @@ export default function AdminView({ user, onRefreshUser }) {
         throw new Error(data.error || 'Không thể lấy thông tin server từ link invite này!');
       }
 
-      setStatusMsg(`🎉 Đã tự động lấy thông tin và thêm server "${data.partner?.name}" thành công!`);
+      toast(`🎉 Đã tự động lấy thông tin và thêm server "${data.partner?.name}" thành công!`, 'success');
       setPartnerInviteInput('');
       setPreviewPartner(null);
       fetchData();
-      setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      setErrorMsg(err.message);
+      toast(err.message, 'error');
     } finally {
       setPartnerResolving(false);
     }
   };
 
   const handleDeletePartner = async (id) => {
-    if (!confirm('Xác nhận xóa server đối tác này khỏi danh sách hiển thị?')) return;
+    const ok = await confirm({
+      title: 'Xóa Server Đối Tác',
+      message: 'Bạn có chắc chắn muốn xóa server đối tác này khỏi danh sách hiển thị trên hệ thống không?',
+      confirmText: 'Xóa Ngay',
+      cancelText: 'Huỷ Bỏ',
+      danger: true
+    });
+    if (!ok) return;
+
     try {
       await fetch(`/api/admin/partner-servers/${id}`, { method: 'DELETE' });
+      toast('Đã xóa server đối tác thành công!', 'success');
       fetchData();
     } catch (err) {
-      setErrorMsg(err.message);
+      toast('Lỗi xóa: ' + err.message, 'error');
     }
   };
 

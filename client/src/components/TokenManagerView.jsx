@@ -19,8 +19,10 @@ import {
   ShieldCheck,
   Sparkles
 } from 'lucide-react';
+import { useModal } from '../context/ModalContext';
 
 export default function TokenManagerView({ sessions, onRefresh }) {
+  const { confirm, toast } = useModal();
   const [tokenText, setTokenText] = useState('');
   const [device, setDevice] = useState('desktop');
   const [tokenType, setTokenType] = useState('auto'); // 'auto' | 'user' | 'bot'
@@ -117,17 +119,24 @@ export default function TokenManagerView({ sessions, onRefresh }) {
 
   // Xóa toàn bộ token
   const handleClearAll = async () => {
-    if (!confirm('Bạn có chắc chắn muốn XÓA TOÀN BỘ danh sách token hiện tại khỏi hệ thống?')) return;
+    const ok = await confirm({
+      title: 'Xóa Toàn Bộ Token Trong Kho',
+      message: 'Bạn có chắc chắn muốn XÓA TOÀN BỘ danh sách token hiện tại khỏi hệ thống không? Hành động này sẽ gỡ bỏ tất cả token và không thể hoàn tác.',
+      confirmText: 'Xóa Toàn Bộ',
+      cancelText: 'Huỷ Bỏ',
+      danger: true
+    });
+    if (!ok) return;
+
     setLoading(true);
     try {
       for (const s of (sessions || [])) {
         await fetch(`/api/sessions/${s.id}`, { method: 'DELETE' });
       }
       if (onRefresh) onRefresh();
-      setStatusMsg('Đã dọn dẹp sạch toàn bộ kho token!');
-      setTimeout(() => setStatusMsg(''), 3000);
+      toast('Đã dọn dẹp sạch toàn bộ kho token!', 'success');
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setLoading(false);
     }

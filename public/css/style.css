@@ -1,5 +1,5 @@
 /* ===================== THEME MUA DONG ===================== */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 :root {
   --ice-1: #eaf6ff;
@@ -23,7 +23,7 @@
 html, body {
   height: 100%;
   margin: 0;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--text-light);
   background-color: #050609;
   background-image: 

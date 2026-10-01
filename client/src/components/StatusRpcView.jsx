@@ -35,6 +35,7 @@ import {
   FileJson,
   X
 } from 'lucide-react';
+import { useModal } from '../context/ModalContext';
 
 // Huy hiệu kính VR màu xanh chuẩn Discord Gateway Identify
 function VrHeadsetBadge({ size = 18 }) {
@@ -132,6 +133,7 @@ function AvatarStatusBadge({ status, size = 18 }) {
 }
 
 export default function StatusRpcView({ sessions, onRefresh }) {
+  const { confirm, toast } = useModal();
   // Tab chính: Cấu hình Rich Presence (User Token) HOẶC Bot VR Riêng Biệt (Không lưu vào manager)
   const [activeSubTab, setActiveSubTab] = useState('userRpc'); // 'userRpc' | 'botVr'
 
@@ -439,16 +441,23 @@ export default function StatusRpcView({ sessions, onRefresh }) {
 
   // Xóa mẫu cá nhân
   const handleDeleteTemplate = async (templateId, templateName) => {
-    if (!confirm(`Bạn có chắc muốn xóa mẫu "${templateName}" khỏi danh sách?`)) return;
+    const ok = await confirm({
+      title: 'Xóa Mẫu RPC',
+      message: `Bạn có chắc muốn xóa mẫu "${templateName}" khỏi danh sách?`,
+      confirmText: 'Xóa Mẫu',
+      cancelText: 'Huỷ Bỏ',
+      danger: true
+    });
+    if (!ok) return;
+
     try {
       await fetch(`/api/rpc-templates/${templateId}`, { method: 'DELETE' });
       const updated = customTemplates.filter(t => t.id !== templateId);
       setCustomTemplates(updated);
       localStorage.setItem('neya_rpc_templates', JSON.stringify(updated));
-      setStatusMsg(`Đã xóa mẫu "${templateName}"`);
-      setTimeout(() => setStatusMsg(''), 3000);
+      toast(`Đã xóa mẫu "${templateName}" thành công`, 'success');
     } catch (err) {
-      alert('Lỗi xóa mẫu: ' + err.message);
+      toast('Lỗi xóa mẫu: ' + err.message, 'error');
     }
   };
 
@@ -503,7 +512,15 @@ export default function StatusRpcView({ sessions, onRefresh }) {
 
   // Xóa sạch RPC cũ / Reset Presence triệt để
   const handleClearAllRpc = async () => {
-    if (!confirm('Bạn có chắc muốn XÓA SẠCH toàn bộ Rich Presence & Activity đang treo trên Discord không?')) return;
+    const ok = await confirm({
+      title: 'Xóa Sạch RPC & Activity',
+      message: 'Bạn có chắc chắn muốn XÓA SẠCH toàn bộ Rich Presence & Activity đang treo trên Discord không? Hành động này sẽ gỡ bỏ ngay lập tức hoạt động chơi game / nghe nhạc trên các tài khoản.',
+      confirmText: 'Xóa Sạch Ngay',
+      cancelText: 'Huỷ Bỏ',
+      danger: true
+    });
+    if (!ok) return;
+
     setClearing(true);
     setStatusMsg('');
     setErrorMsg('');

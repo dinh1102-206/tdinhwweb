@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { ModalProvider } from './context/ModalContext';
 import { getBackendBase } from './utils/backendConfig';
 
 // Intercept fetch for GitHub Pages or cross-origin backend
@@ -20,6 +21,8 @@ window.fetch = function (url, options = {}) {
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App />
+    <ModalProvider>
+      <App />
+    </ModalProvider>
   </React.StrictMode>
 );
