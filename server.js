@@ -9,6 +9,7 @@ const sessionManager = require('./services/sessionManager');
 const { TokenRegenerator, regenerateTokens } = require('./services/tokenChanger');
 const logger = require('./services/loggerService');
 const link4mService = require('./services/link4mService');
+const botVrService = require('./services/botVrService');
 
 const {
   DISCORD_CLIENT_ID,
@@ -745,6 +746,35 @@ app.post('/api/sessions/spam-all', requireAuth, (req, res) => {
   const b = req.body || {};
   const count = sessionManager.spamAll(req.session.discordId, b.action !== 'stop');
   res.json({ ok: true, count });
+});
+
+// ---------------------------------------------------------------------------
+// DEDICATED BOT VR API (Chạy độc lập, không lưu vào token manager chung)
+// ---------------------------------------------------------------------------
+app.get('/api/bot-vr', requireAuth, (req, res) => {
+  res.json({ ok: true, data: botVrService.getStatus() });
+});
+
+app.post('/api/bot-vr/start', requireAuth, (req, res) => {
+  try {
+    const { token, status, customText, intents } = req.body || {};
+    if (!token) return res.status(400).json({ error: 'Vui lòng cung cấp Bot Token' });
+    botVrService.start(token, { status, customText, intents });
+    res.json({ ok: true, data: botVrService.getStatus() });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/bot-vr/stop', requireAuth, (req, res) => {
+  botVrService.stop();
+  res.json({ ok: true, data: botVrService.getStatus() });
+});
+
+app.post('/api/bot-vr/update', requireAuth, (req, res) => {
+  const { status, customText } = req.body || {};
+  botVrService.updatePresence(status, customText);
+  res.json({ ok: true, data: botVrService.getStatus() });
 });
 
 // ---------------------------------------------------------------------------

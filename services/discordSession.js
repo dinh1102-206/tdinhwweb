@@ -262,12 +262,43 @@ class DiscordSession {
   _activities() {
     const acts = [];
     if (this.rpcName) {
-      const a = { name: String(this.rpcName).slice(0, 128), type: Number(this.rpcType) || 0, created_at: Date.now() };
+      const a = { 
+        name: String(this.rpcName).slice(0, 128), 
+        type: Number(this.rpcType) || 0, 
+        created_at: Date.now() 
+      };
       
-      // Fallback application_id to valid snowflake if not provided so rich assets render
-      const defaultAppId = process.env.DISCORD_CLIENT_ID || '1553247529116631181';
-      const appId = this.rpcAppId ? String(this.rpcAppId).trim() : defaultAppId;
-      if (appId) a.application_id = appId;
+      // Known verified Application IDs for popular Discord games/apps
+      const KNOWN_APP_IDS = {
+        vrchat: '438122941302374400',
+        valorant: '700136079562375258',
+        spotify: 'spotify:1',
+        'visual studio code': '383226320970055681',
+        vscode: '383226320970055681',
+        twitch: '1008064669842407424',
+        youtube: '463151177531744267',
+        genshin: '762434991303950386',
+        minecraft: '464878486047522816',
+        league: '401518687463587841'
+      };
+
+      // Resolve valid application_id
+      let validAppId = null;
+      if (this.rpcAppId && /^\d{17,20}$/.test(String(this.rpcAppId).trim())) {
+        validAppId = String(this.rpcAppId).trim();
+      } else {
+        const lowerName = String(this.rpcName).toLowerCase();
+        for (const [key, id] of Object.entries(KNOWN_APP_IDS)) {
+          if (lowerName.includes(key)) {
+            validAppId = id;
+            break;
+          }
+        }
+      }
+
+      if (validAppId) {
+        a.application_id = validAppId;
+      }
 
       if (this.rpcDetails) a.details = String(this.rpcDetails).slice(0, 128);
       if (this.rpcState) a.state = String(this.rpcState).slice(0, 128);
@@ -277,20 +308,19 @@ class DiscordSession {
         a.url = String(this.rpcStreamUrl).trim();
       }
 
-      // Party info
-      if (this.rpcPartyCurrent != null && this.rpcPartyMax != null && Number(this.rpcPartyMax) > 0) {
+      // Party info (chỉ gửi khi có application_id hợp lệ)
+      if (validAppId && this.rpcPartyCurrent != null && this.rpcPartyMax != null && Number(this.rpcPartyMax) > 0) {
         a.party = {
           id: 'party_' + (this.userId || 'tdinh'),
           size: [Number(this.rpcPartyCurrent) || 1, Number(this.rpcPartyMax) || 5]
         };
       }
 
-      // Elapsed timestamps (ví dụ: đã chơi 12938194812 tiếng)
+      // Elapsed timestamps
       if (this.rpcTimeMode === 'custom_hours' && this.rpcCustomHours) {
         const hours = Math.max(0, Number(this.rpcCustomHours) || 0);
         const msElapsed = Math.floor(hours * 3600 * 1000);
         const startTs = Date.now() - msElapsed;
-        // Ensure positive safe Unix timestamp
         a.timestamps = {
           start: startTs > 0 ? startTs : 1000
         };
@@ -301,43 +331,30 @@ class DiscordSession {
         a.timestamps = { start: Number(this.rpcStartTimestamp) };
       }
 
-      // Buttons (Format chuẩn Discord Gateway Opcode 3: array of { label, url })
+      // Buttons (Đúng chuẩn Discord Gateway Opcode 3: buttons là mảng string + metadata.button_urls)
       if (this.rpcButton1Label && this.rpcButton1Url) {
-        a.buttons = [
-          { label: String(this.rpcButton1Label).slice(0, 32), url: String(this.rpcButton1Url).trim() }
-        ];
+        a.buttons = [String(this.rpcButton1Label).slice(0, 32)];
+        const urls = [String(this.rpcButton1Url).trim()];
         if (this.rpcButton2Label && this.rpcButton2Url) {
-          a.buttons.push({
-            label: String(this.rpcButton2Label).slice(0, 32),
-            url: String(this.rpcButton2Url).trim()
-          });
+          a.buttons.push(String(this.rpcButton2Label).slice(0, 32));
+          urls.push(String(this.rpcButton2Url).trim());
         }
+        a.metadata = { button_urls: urls };
       }
       
+      // Assets (gửi khi có ảnh và khi có app_id để render rich image)
       const assets = {};
-      const formatImg = (img) => {
-        if (!img) return undefined;
-        img = String(img).trim();
-        if (!img) return undefined;
-        if (img.startsWith('http://') || img.startsWith('https://')) {
-          if (img.startsWith('mp:')) return img;
-          const cleanUrl = img.replace(/^https?:\/\//, '');
-          return `mp:external/g1_${cleanUrl}`;
-        }
-        return img;
-      };
-
-      const lg = formatImg(this.rpcLargeImage);
-      if (lg) {
-        assets.large_image = lg;
+      if (this.rpcLargeImage) {
+        assets.large_image = String(this.rpcLargeImage).trim();
         if (this.rpcLargeText) assets.large_text = String(this.rpcLargeText).slice(0, 128);
       }
-      const sm = formatImg(this.rpcSmallImage);
-      if (sm) {
-        assets.small_image = sm;
+      if (this.rpcSmallImage) {
+        assets.small_image = String(this.rpcSmallImage).trim();
         if (this.rpcSmallText) assets.small_text = String(this.rpcSmallText).slice(0, 128);
       }
-      if (Object.keys(assets).length > 0) a.assets = assets;
+      if (Object.keys(assets).length > 0) {
+        a.assets = assets;
+      }
 
       acts.push(a);
     }
