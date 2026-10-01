@@ -24,7 +24,8 @@ import {
   Zap,
   Hash,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Download
 } from 'lucide-react';
 
 export default function UsernameSniperView() {
@@ -93,12 +94,14 @@ export default function UsernameSniperView() {
       return Math.random() > 0.5 ? '_' : '.';
     };
 
-    const targetCount = Math.max(1, Math.min(200, count));
+    // Cho phép sinh tối đa 10,000,000 (10 triệu) username
+    const targetCount = Math.max(1, Math.min(10000000, Number(count) || 4));
     const results = new Set();
     let tries = 0;
-    const maxTries = targetCount * 40;
+    let duplicateStreak = 0;
+    const maxTries = Math.min(targetCount * 4, 30000000);
 
-    while (results.size < targetCount && tries < maxTries) {
+    while (results.size < targetCount && tries < maxTries && duplicateStreak < 50000) {
       tries++;
       let name = '';
 
@@ -148,7 +151,7 @@ export default function UsernameSniperView() {
       else if (mode === 'prefix') {
         // Tiền tố tự nhập + hậu tố ngẫu nhiên
         const cleanPrefix = (genPrefix || 'td_').toLowerCase().replace(/[^a-z0-9_.]/g, '');
-        const sufLen = Math.max(1, Math.min(5, Number(genLength) || 2));
+        const sufLen = Math.max(1, Math.min(6, Number(genLength) || 2));
         let suf = '';
         for (let i = 0; i < sufLen; i++) suf += getRandomChar();
         name = cleanPrefix + suf;
@@ -161,7 +164,10 @@ export default function UsernameSniperView() {
       }
 
       if (name && !name.includes('..')) {
+        const prevSize = results.size;
         results.add(name);
+        if (results.size === prevSize) duplicateStreak++;
+        else duplicateStreak = 0;
       }
     }
 
@@ -175,14 +181,14 @@ export default function UsernameSniperView() {
     const existing = usernamesText.split(/[\n,]/).map(s => s.trim()).filter(Boolean);
     const combined = Array.from(new Set([...existing, ...listToAdd]));
     setUsernamesText(combined.join('\n'));
-    setFeedbackMsg(`✅ Đã thêm ${listToAdd.length} username vào danh sách Sniper!`);
+    setFeedbackMsg(`✅ Đã thêm ${listToAdd.length.toLocaleString('vi-VN')} username vào danh sách Sniper!`);
     setTimeout(() => setFeedbackMsg(''), 3000);
   };
 
   const handleReplaceSniper = (listToSet = generatedList) => {
     if (!listToSet || listToSet.length === 0) return;
     setUsernamesText(listToSet.join('\n'));
-    setFeedbackMsg(`🔄 Đã cập nhật ${listToSet.length} username vào danh sách Sniper!`);
+    setFeedbackMsg(`🔄 Đã cập nhật ${listToSet.length.toLocaleString('vi-VN')} username vào danh sách Sniper!`);
     setTimeout(() => setFeedbackMsg(''), 3000);
   };
 
@@ -191,6 +197,19 @@ export default function UsernameSniperView() {
     navigator.clipboard.writeText(generatedList.join('\n'));
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 2000);
+  };
+
+  const handleDownloadTxt = () => {
+    if (!generatedList || generatedList.length === 0) return;
+    const blob = new Blob([generatedList.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `discord_usernames_${genMode}_${generatedList.length}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setFeedbackMsg(`💾 Đã xuất file ${generatedList.length.toLocaleString('vi-VN')} username thành công!`);
+    setTimeout(() => setFeedbackMsg(''), 3000);
   };
 
   useEffect(() => {
@@ -543,36 +562,47 @@ export default function UsernameSniperView() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginBottom: '16px' }}>
               {/* Count selection */}
               <div>
-                <label className="neya-label">Số Lượng Tạo (Chọn 3 hoặc 4 tên hoặc tùy chọn):</label>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                  {[3, 4, 10, 25, 50].map(cnt => (
+                <label className="neya-label">Số Lượng Tạo (Tối đa 10.000.000 tên):</label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+                  {[
+                    { val: 3, label: '3' },
+                    { val: 4, label: '4' },
+                    { val: 10, label: '10' },
+                    { val: 50, label: '50' },
+                    { val: 1000, label: '1K' },
+                    { val: 10000, label: '10K' },
+                    { val: 100000, label: '100K' },
+                    { val: 1000000, label: '1M' },
+                    { val: 10000000, label: '10M' }
+                  ].map(item => (
                     <button
-                      key={cnt}
+                      key={item.val}
                       type="button"
                       onClick={() => {
-                        setGenCount(cnt);
-                        handleGenerateUsernames(cnt);
+                        setGenCount(item.val);
+                        handleGenerateUsernames(item.val);
                       }}
                       className="btn-neya btn-pill"
                       style={{
-                        padding: '4px 10px',
-                        fontSize: '11.5px',
-                        fontWeight: genCount === cnt ? 700 : 500,
-                        background: genCount === cnt ? 'rgba(56, 189, 248, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-                        border: genCount === cnt ? '1px solid rgba(56, 189, 248, 0.5)' : '1px solid rgba(255, 255, 255, 0.1)',
-                        color: genCount === cnt ? '#38bdf8' : '#94a3b8'
+                        padding: '4px 8px',
+                        fontSize: '11px',
+                        fontWeight: genCount === item.val ? 700 : 500,
+                        background: genCount === item.val ? 'rgba(56, 189, 248, 0.25)' : 'rgba(255, 255, 255, 0.05)',
+                        border: genCount === item.val ? '1px solid rgba(56, 189, 248, 0.55)' : '1px solid rgba(255, 255, 255, 0.1)',
+                        color: genCount === item.val ? '#38bdf8' : '#94a3b8'
                       }}
                     >
-                      {cnt} tên
+                      {item.label}
                     </button>
                   ))}
                   <input
                     type="number"
                     min="1"
-                    max="200"
+                    max="10000000"
                     value={genCount}
-                    onChange={e => setGenCount(Math.max(1, Math.min(200, Number(e.target.value) || 1)))}
-                    style={{ width: '58px', padding: '4px 6px', fontSize: '11.5px', borderRadius: '6px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', textAlign: 'center' }}
+                    onChange={e => setGenCount(Math.max(1, Math.min(10000000, Number(e.target.value) || 1)))}
+                    title="Nhập số lượng tùy chọn (1 - 10.000.000)"
+                    style={{ width: '85px', padding: '4px 6px', fontSize: '11px', borderRadius: '6px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.1)', color: '#fff', textAlign: 'center' }}
                   />
                 </div>
               </div>
@@ -730,6 +760,22 @@ export default function UsernameSniperView() {
                   </button>
                   <button
                     type="button"
+                    onClick={handleDownloadTxt}
+                    className="btn-neya btn-pill btn-glow-ghost"
+                    style={{
+                      padding: '6px 14px',
+                      fontSize: '11.5px',
+                      color: '#38bdf8',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <Download size={13} /> Xuất File .txt ({generatedList.length.toLocaleString('vi-VN')})
+                  </button>
+                  <button
+                    type="button"
                     onClick={handleCopyAll}
                     className="btn-neya btn-pill btn-glow-ghost"
                     style={{
@@ -757,39 +803,51 @@ export default function UsernameSniperView() {
                 background: 'rgba(0, 0, 0, 0.35)',
                 border: '1px solid rgba(255, 255, 255, 0.08)',
                 display: 'flex',
-                flexWrap: 'wrap',
-                gap: '8px',
-                alignItems: 'center'
+                flexDirection: 'column',
+                gap: '8px'
               }}>
-                <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginRight: '4px' }}>
-                  Kết quả ({generatedList.length}):
-                </span>
-                {generatedList.map((usr, idx) => (
-                  <span
-                    key={idx}
-                    className="mono"
-                    onClick={() => {
-                      handleAppendToSniper([usr]);
-                    }}
-                    title="Bấm để thêm riêng tên này vào danh sách Sniper"
-                    style={{
-                      padding: '4px 10px',
-                      borderRadius: '6px',
-                      background: 'rgba(168, 85, 247, 0.15)',
-                      border: '1px solid rgba(168, 85, 247, 0.35)',
-                      color: '#e2e8f0',
-                      fontSize: '12.5px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      transition: 'all 0.15s ease'
-                    }}
-                  >
-                    <span style={{ color: '#c084fc' }}>@</span>{usr}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
+                  <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#38bdf8', textTransform: 'uppercase' }}>
+                    🎉 Đã tạo thành công: {generatedList.length.toLocaleString('vi-VN')} usernames
                   </span>
-                ))}
+                  {generatedList.length > 80 && (
+                    <span style={{ fontSize: '10.5px', color: '#94a3b8' }}>
+                      (Hiển thị trước 80 tên để tối ưu mượt trình duyệt. Bấm <strong>"Xuất File .txt"</strong> hoặc <strong>"Thêm Vào Sniper"</strong> để lấy toàn bộ)
+                    </span>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+                  {generatedList.slice(0, 80).map((usr, idx) => (
+                    <span
+                      key={idx}
+                      className="mono"
+                      onClick={() => handleAppendToSniper([usr])}
+                      title="Bấm để thêm riêng tên này vào danh sách Sniper"
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: '6px',
+                        background: 'rgba(168, 85, 247, 0.15)',
+                        border: '1px solid rgba(168, 85, 247, 0.35)',
+                        color: '#e2e8f0',
+                        fontSize: '12.5px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        transition: 'all 0.15s ease'
+                      }}
+                    >
+                      <span style={{ color: '#c084fc' }}>@</span>{usr}
+                    </span>
+                  ))}
+                  {generatedList.length > 80 && (
+                    <span style={{ fontSize: '11px', color: '#64748b', fontStyle: 'italic', padding: '4px 8px' }}>
+                      + còn {(generatedList.length - 80).toLocaleString('vi-VN')} tên khác...
+                    </span>
+                  )}
+                </div>
               </div>
             )}
           </div>

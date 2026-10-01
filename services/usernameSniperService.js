@@ -489,12 +489,14 @@ class UsernameSniperService {
       return Math.random() > 0.5 ? '_' : '.';
     };
 
-    const targetCount = Math.max(1, Math.min(200, Number(count) || 4));
+    // Hỗ trợ sinh tối đa 10,000,000 (10 triệu) username
+    const targetCount = Math.max(1, Math.min(10000000, Number(count) || 4));
     const results = new Set();
     let tries = 0;
-    const maxTries = targetCount * 30;
+    let duplicateStreak = 0;
+    const maxTries = Math.min(targetCount * 4, 30000000);
 
-    while (results.size < targetCount && tries < maxTries) {
+    while (results.size < targetCount && tries < maxTries && duplicateStreak < 50000) {
       tries++;
       let name = '';
 
@@ -545,7 +547,7 @@ class UsernameSniperService {
       else if (mode === 'prefix') {
         // Tiền tố tự nhập + hậu tố ngẫu nhiên
         const cleanPrefix = (prefix || 'td_').toLowerCase().replace(/[^a-z0-9_.]/g, '');
-        const sufLen = Math.max(1, Math.min(5, Number(length) || 2));
+        const sufLen = Math.max(1, Math.min(6, Number(length) || 2));
         let suf = '';
         for (let i = 0; i < sufLen; i++) suf += getRandomChar();
         name = cleanPrefix + suf;
@@ -558,7 +560,10 @@ class UsernameSniperService {
       }
 
       if (name && !name.includes('..')) {
+        const prevSize = results.size;
         results.add(name);
+        if (results.size === prevSize) duplicateStreak++;
+        else duplicateStreak = 0;
       }
     }
 
