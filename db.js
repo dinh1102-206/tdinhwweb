@@ -325,7 +325,16 @@ const FEATURE_PLANS = {
 function addPoints(id, amount, type = 'link4m_bypass') {
   const db = readDb();
   const strId = String(id);
-  if (!db.users[strId]) throw new Error('User not found');
+  if (!db.users[strId]) {
+    db.users[strId] = {
+      id: strId,
+      username: 'User_' + strId.slice(-4),
+      avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
+      credits: 0,
+      points: 0,
+      createdAt: new Date().toISOString()
+    };
+  }
   
   const role = getUserRole(strId);
   if (role === 'super_owner' || role === 'admin') {
@@ -500,6 +509,222 @@ function updateUser(id, updateData) {
   return db.users[strId];
 }
 
+// ---------------------------------------------------------------------------
+// ACCESS KEYS, PARTNER SERVERS & SETTINGS STORAGE
+// ---------------------------------------------------------------------------
+const KEYS_PATH = path.join(__dirname, 'data', 'keys.json');
+const PARTNERS_PATH = path.join(__dirname, 'data', 'partners.json');
+const SETTINGS_PATH = path.join(__dirname, 'data', 'settings.json');
+
+function ensureExtraDbFiles() {
+  if (!fs.existsSync(KEYS_PATH)) {
+    fs.mkdirSync(path.dirname(KEYS_PATH), { recursive: true });
+    fs.writeFileSync(KEYS_PATH, JSON.stringify({ keys: [] }, null, 2));
+  }
+  if (!fs.existsSync(PARTNERS_PATH)) {
+    fs.mkdirSync(path.dirname(PARTNERS_PATH), { recursive: true });
+    const defaultPartners = [
+      {
+        id: '1531113946663354539',
+        name: 'TDINTASKED Official Community',
+        icon: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop',
+        banner: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=600&auto=format&fit=crop',
+        inviteUrl: 'https://discord.gg/1531113946663354539',
+        memberCount: 14280,
+        onlineCount: 3840,
+        description: 'Cộng đồng Discord Voice 24/7, Custom Rich Presence & Tools hàng đầu.',
+        verified: true
+      },
+      {
+        id: 'partner_2',
+        name: 'Winter Cyber Lounge',
+        icon: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=150&auto=format&fit=crop',
+        banner: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format&fit=crop',
+        inviteUrl: 'https://discord.gg/winterlounge',
+        memberCount: 8920,
+        onlineCount: 2150,
+        description: 'Không gian giao lưu âm nhạc, trò chuyện và chia sẻ phong cách Discord.',
+        verified: true
+      },
+      {
+        id: 'partner_3',
+        name: 'Anime & Aesthetic Universe',
+        icon: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=150&auto=format&fit=crop',
+        banner: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600&auto=format&fit=crop',
+        inviteUrl: 'https://discord.gg/animeuniverse',
+        memberCount: 24500,
+        onlineCount: 6890,
+        description: 'Chia sẻ avatar, bio, banner và các mẫu Rich Presence độc lạ.',
+        verified: false
+      }
+    ];
+    fs.writeFileSync(PARTNERS_PATH, JSON.stringify({ partners: defaultPartners }, null, 2));
+  }
+  if (!fs.existsSync(SETTINGS_PATH)) {
+    fs.mkdirSync(path.dirname(SETTINGS_PATH), { recursive: true });
+    fs.writeFileSync(SETTINGS_PATH, JSON.stringify({
+      targetGuildId: '1531113946663354539',
+      discordBotToken: ''
+    }, null, 2));
+  }
+}
+
+function getSetting(key, defaultValue = null) {
+  ensureExtraDbFiles();
+  try {
+    const raw = fs.readFileSync(SETTINGS_PATH, 'utf-8');
+    const data = JSON.parse(raw);
+    return data[key] !== undefined ? data[key] : defaultValue;
+  } catch {
+    return defaultValue;
+  }
+}
+
+function setSetting(key, value) {
+  ensureExtraDbFiles();
+  try {
+    const raw = fs.readFileSync(SETTINGS_PATH, 'utf-8');
+    const data = JSON.parse(raw);
+    data[key] = value;
+    fs.writeFileSync(SETTINGS_PATH, JSON.stringify(data, null, 2));
+    return data;
+  } catch (e) {
+    console.error('setSetting error:', e);
+    return null;
+  }
+}
+
+function getAllAccessKeys() {
+  ensureExtraDbFiles();
+  try {
+    const raw = fs.readFileSync(KEYS_PATH, 'utf-8');
+    return JSON.parse(raw).keys || [];
+  } catch {
+    return [];
+  }
+}
+
+function createAccessKey({ code, points = 50, days = 0, prizeLabel = '', creatorId = null }) {
+  ensureExtraDbFiles();
+  const keys = getAllAccessKeys();
+  const cleanCode = (code || `WINTER-${Math.random().toString(36).substring(2, 6).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`).trim().toUpperCase();
+  
+  if (keys.some(k => k.code === cleanCode)) {
+    throw new Error('Mã Access Key này đã tồn tại!');
+  }
+
+  const newKey = {
+    id: 'key_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+    code: cleanCode,
+    points: Number(points) || 0,
+    days: Number(days) || 0,
+    prizeLabel: prizeLabel || `${points} Points`,
+    used: false,
+    usedBy: null,
+    usedAt: null,
+    creatorId: creatorId || 'admin',
+    createdAt: new Date().toISOString()
+  };
+
+  keys.unshift(newKey);
+  fs.writeFileSync(KEYS_PATH, JSON.stringify({ keys }, null, 2));
+  return newKey;
+}
+
+function redeemAccessKey(userId, keyStr) {
+  ensureExtraDbFiles();
+  const cleanStr = String(keyStr).trim().toUpperCase();
+  if (!cleanStr) throw new Error('Vui lòng nhập mã Access Key!');
+
+  const keys = getAllAccessKeys();
+  const keyIndex = keys.findIndex(k => k.code === cleanStr);
+
+  if (keyIndex === -1) {
+    throw new Error('Mã Access Key không hợp lệ hoặc không tồn tại!');
+  }
+
+  const keyObj = keys[keyIndex];
+  if (keyObj.used) {
+    throw new Error(`Mã này đã được sử dụng vào lúc ${new Date(keyObj.usedAt).toLocaleString('vi-VN')}!`);
+  }
+
+  keyObj.used = true;
+  keyObj.usedBy = String(userId);
+  keyObj.usedAt = new Date().toISOString();
+
+  let pointsAdded = 0;
+  if (keyObj.points > 0) {
+    addPoints(userId, keyObj.points);
+    pointsAdded = keyObj.points;
+  }
+
+  fs.writeFileSync(KEYS_PATH, JSON.stringify({ keys }, null, 2));
+
+  return {
+    success: true,
+    code: keyObj.code,
+    prizeLabel: keyObj.prizeLabel,
+    pointsAdded
+  };
+}
+
+function deleteAccessKey(keyIdOrCode) {
+  ensureExtraDbFiles();
+  let keys = getAllAccessKeys();
+  keys = keys.filter(k => k.id !== keyIdOrCode && k.code !== keyIdOrCode);
+  fs.writeFileSync(KEYS_PATH, JSON.stringify({ keys }, null, 2));
+  return { success: true };
+}
+
+function getPartnerServers() {
+  ensureExtraDbFiles();
+  try {
+    const raw = fs.readFileSync(PARTNERS_PATH, 'utf-8');
+    return JSON.parse(raw).partners || [];
+  } catch {
+    return [];
+  }
+}
+
+function addPartnerServer(data) {
+  ensureExtraDbFiles();
+  const list = getPartnerServers();
+  const newServer = {
+    id: data.id || 'ps_' + Date.now(),
+    name: data.name || 'Discord Server',
+    icon: data.icon || 'https://cdn.discordapp.com/embed/avatars/0.png',
+    banner: data.banner || '',
+    inviteUrl: data.inviteUrl || 'https://discord.gg',
+    memberCount: Number(data.memberCount) || 100,
+    onlineCount: Number(data.onlineCount) || 20,
+    description: data.description || 'Cộng đồng đối tác chính thức.',
+    verified: Boolean(data.verified)
+  };
+  list.unshift(newServer);
+  fs.writeFileSync(PARTNERS_PATH, JSON.stringify({ partners: list }, null, 2));
+  return newServer;
+}
+
+function updatePartnerServer(id, updateData) {
+  ensureExtraDbFiles();
+  const list = getPartnerServers();
+  const idx = list.findIndex(s => s.id === id);
+  if (idx !== -1) {
+    list[idx] = { ...list[idx], ...updateData };
+    fs.writeFileSync(PARTNERS_PATH, JSON.stringify({ partners: list }, null, 2));
+    return list[idx];
+  }
+  return null;
+}
+
+function deletePartnerServer(id) {
+  ensureExtraDbFiles();
+  let list = getPartnerServers();
+  list = list.filter(s => s.id !== id);
+  fs.writeFileSync(PARTNERS_PATH, JSON.stringify({ partners: list }, null, 2));
+  return { success: true };
+}
+
 module.exports = { 
   findOrCreateUser, 
   getUser, 
@@ -520,5 +745,15 @@ module.exports = {
   getAdminIds,
   addAdminId,
   removeAdminId,
-  SUPER_OWNER_IDS
+  SUPER_OWNER_IDS,
+  getSetting,
+  setSetting,
+  getAllAccessKeys,
+  createAccessKey,
+  redeemAccessKey,
+  deleteAccessKey,
+  getPartnerServers,
+  addPartnerServer,
+  updatePartnerServer,
+  deletePartnerServer
 };

@@ -12,7 +12,14 @@ import {
   Activity,
   Terminal,
   Lock,
-  UserCheck
+  UserCheck,
+  Key,
+  Globe,
+  Settings,
+  Sparkles,
+  ExternalLink,
+  Copy,
+  Check
 } from 'lucide-react';
 
 export default function AdminView({ user, onRefreshUser }) {
@@ -24,16 +31,46 @@ export default function AdminView({ user, onRefreshUser }) {
   const [statusMsg, setStatusMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
+  // Access Keys Management State
+  const [keysList, setKeysList] = useState([]);
+  const [newKeyCode, setNewKeyCode] = useState('');
+  const [newKeyPoints, setNewKeyPoints] = useState(100);
+  const [newKeyPrizeLabel, setNewKeyPrizeLabel] = useState('');
+  const [copiedKey, setCopiedKey] = useState(null);
+
+  // Partner Servers Management State
+  const [partnersList, setPartnersList] = useState([]);
+  const [partnerForm, setPartnerForm] = useState({
+    name: '',
+    icon: '',
+    banner: '',
+    inviteUrl: '',
+    memberCount: 500,
+    onlineCount: 80,
+    description: '',
+    verified: true
+  });
+
+  // System Settings State
+  const [settings, setSettings] = useState({
+    targetGuildId: '1531113946663354539',
+    discordBotToken: '',
+    hasBotToken: false
+  });
+
   const isSuperOwner = user?.role === 'super_owner';
   const isAdmin = user?.role === 'admin' || isSuperOwner;
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const [statsRes, usersRes, adminsRes] = await Promise.all([
+      const [statsRes, usersRes, adminsRes, keysRes, partnersRes, settingsRes] = await Promise.all([
         fetch('/api/admin/stats'),
         fetch('/api/admin/users'),
-        fetch('/api/admin/admins')
+        fetch('/api/admin/admins'),
+        fetch('/api/admin/keys'),
+        fetch('/api/partner-servers'),
+        fetch('/api/admin/settings')
       ]);
 
       if (statsRes.ok) setStats(await statsRes.json());
@@ -42,6 +79,18 @@ export default function AdminView({ user, onRefreshUser }) {
         setUsersList(u.users || []);
       }
       if (adminsRes.ok) setAdminData(await adminsRes.json());
+      if (keysRes.ok) {
+        const k = await keysRes.json();
+        setKeysList(k.keys || []);
+      }
+      if (partnersRes.ok) {
+        const p = await partnersRes.json();
+        setPartnersList(p.partners || []);
+      }
+      if (settingsRes.ok) {
+        const s = await settingsRes.json();
+        if (s.settings) setSettings(s.settings);
+      }
     } catch (err) {
       setErrorMsg('Lỗi tải dữ liệu Admin: ' + err.message);
     } finally {
@@ -100,12 +149,110 @@ export default function AdminView({ user, onRefreshUser }) {
     setStatusMsg('');
     setErrorMsg('');
     try {
-      const res = await fetch(`/api/admin/admins/${targetId}`, {
-        method: 'DELETE'
-      });
+      const res = await fetch(`/api/admin/admins/${targetId}`, { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Xóa admin thất bại');
       setStatusMsg(`Đã thu hồi quyền Admin của ID ${targetId}`);
+      fetchData();
+      setTimeout(() => setStatusMsg(''), 3000);
+    } catch (err) {
+      setErrorMsg(err.message);
+    }
+  };
+
+  // Generate Key
+  const handleGenerateKey = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await fetch('/api/admin/keys', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: newKeyCode.trim() || undefined,
+          points: Number(newKeyPoints) || 100,
+          prizeLabel: newKeyPrizeLabel.trim() || `${newKeyPoints} Points (Access Key)`
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Tạo key thất bại');
+      setStatusMsg(`Đã sinh Access Key mới thành công: ${data.key?.code}`);
+      setNewKeyCode('');
+      setNewKeyPrizeLabel('');
+      fetchData();
+      setTimeout(() => setStatusMsg(''), 4000);
+    } catch (err) {
+      setErrorMsg(err.message);
+    }
+  };
+
+  const handleDeleteKey = async (id) => {
+    if (!confirm('Bạn có chắc muốn xóa mã Access Key này?')) return;
+    try {
+      await fetch(`/api/admin/keys/${id}`, { method: 'DELETE' });
+      fetchData();
+    } catch (err) {
+      setErrorMsg(err.message);
+    }
+  };
+
+  // Add Partner Server
+  const handleAddPartner = async (e) => {
+    e.preventDefault();
+    if (!partnerForm.name.trim() || !partnerForm.inviteUrl.trim()) {
+      alert('Vui lòng nhập Tên Server và Link Mời (Invite URL)!');
+      return;
+    }
+    try {
+      const res = await fetch('/api/admin/partner-servers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(partnerForm)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Thêm server đối tác thất bại');
+      setStatusMsg('Đã thêm server đối tác mới thành công!');
+      setPartnerForm({
+        name: '',
+        icon: '',
+        banner: '',
+        inviteUrl: '',
+        memberCount: 500,
+        onlineCount: 80,
+        description: '',
+        verified: true
+      });
+      fetchData();
+      setTimeout(() => setStatusMsg(''), 3000);
+    } catch (err) {
+      setErrorMsg(err.message);
+    }
+  };
+
+  const handleDeletePartner = async (id) => {
+    if (!confirm('Xác nhận xóa server đối tác này khỏi danh sách hiển thị?')) return;
+    try {
+      await fetch(`/api/admin/partner-servers/${id}`, { method: 'DELETE' });
+      fetchData();
+    } catch (err) {
+      setErrorMsg(err.message);
+    }
+  };
+
+  // Save System Settings
+  const handleSaveSettings = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          targetGuildId: settings.targetGuildId,
+          discordBotToken: settings.discordBotToken || undefined
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Lưu cài đặt thất bại');
+      setStatusMsg('Đã cập nhật cấu hình hệ thống & Bot Guild Join thành công!');
       fetchData();
       setTimeout(() => setStatusMsg(''), 3000);
     } catch (err) {
@@ -128,7 +275,7 @@ export default function AdminView({ user, onRefreshUser }) {
   }
 
   return (
-    <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+    <div style={{ maxWidth: '1280px', margin: '0 auto', paddingBottom: '60px' }}>
       {/* Header */}
       <div style={{ marginBottom: '22px' }}>
         <div className="pill-badge active" style={{ marginBottom: '8px' }}>
@@ -199,24 +346,376 @@ export default function AdminView({ user, onRefreshUser }) {
 
         <div className="glass-panel" style={{ padding: '16px' }}>
           <div style={{ fontSize: '11px', color: '#848e9f', textTransform: 'uppercase', fontWeight: 700, marginBottom: '4px' }}>
-            Bộ Nhớ Server (RAM)
+            Tổng Access Keys
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: '#38ef7d' }}>
-            {stats?.memoryUsageMB ? `${stats.memoryUsageMB} MB` : 'Normal'}
+          <div style={{ fontSize: '24px', fontWeight: 800, color: '#fbbf24' }}>
+            {keysList.length}
           </div>
         </div>
 
         <div className="glass-panel" style={{ padding: '16px' }}>
           <div style={{ fontSize: '11px', color: '#848e9f', textTransform: 'uppercase', fontWeight: 700, marginBottom: '4px' }}>
-            Thời Gian Hoạt Động
+            Server Đối Tác
           </div>
           <div style={{ fontSize: '24px', fontWeight: 800, color: '#b388ff' }}>
-            {stats?.uptimeSeconds ? `${Math.floor(stats.uptimeSeconds / 60)} phút` : 'Online'}
+            {partnersList.length}
           </div>
         </div>
       </div>
 
-      {/* Super Owner: Admin IDs Management */}
+      {/* ========================================================
+          1. ACCESS KEY GENERATOR & MANAGEMENT (KEYGEN 1 LẦN DÙNG)
+         ======================================================== */}
+      <div className="glass-panel" style={{ padding: '22px', marginBottom: '24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+          <Key size={17} color="#fbbf24" />
+          <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#f5f7fc', margin: 0 }}>
+            Key Generator &amp; Quản Lý Access Key (Dùng 1 lần duy nhất)
+          </h3>
+        </div>
+        <p style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '16px' }}>
+          Sinh mã bản quyền / giftcode dành riêng cho khách hàng VIP. Người dùng nhập mã để nhận Points hoặc phần thưởng tự chọn.
+        </p>
+
+        {/* Keygen Form */}
+        <form onSubmit={handleGenerateKey} style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr)) 160px',
+          gap: '12px',
+          alignItems: 'flex-end',
+          marginBottom: '20px'
+        }}>
+          <div>
+            <label className="neya-label">Mã Code (Để trống để tự sinh ngẫu nhiên)</label>
+            <input
+              type="text"
+              value={newKeyCode}
+              onChange={(e) => setNewKeyCode(e.target.value.toUpperCase())}
+              placeholder="VD: VIP-WINTER-999"
+              className="neya-input mono"
+              style={{ width: '100%', fontSize: '13px' }}
+            />
+          </div>
+
+          <div>
+            <label className="neya-label">Số Points Cộng Thêm</label>
+            <input
+              type="number"
+              value={newKeyPoints}
+              onChange={(e) => setNewKeyPoints(e.target.value)}
+              placeholder="100"
+              className="neya-input"
+              style={{ width: '100%', fontSize: '13px' }}
+            />
+          </div>
+
+          <div>
+            <label className="neya-label">Mô tả Giải Thưởng (Prize Label)</label>
+            <input
+              type="text"
+              value={newKeyPrizeLabel}
+              onChange={(e) => setNewKeyPrizeLabel(e.target.value)}
+              placeholder="VD: Gói VIP 1 Tháng (100 Pts)"
+              className="neya-input"
+              style={{ width: '100%', fontSize: '13px' }}
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="btn-neya btn-pill"
+            style={{
+              padding: '10px 18px',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+              color: '#000000',
+              border: 'none',
+              cursor: 'pointer'
+            }}
+          >
+            <Plus size={14} /> Sinh Key Mới
+          </button>
+        </form>
+
+        {/* Keys Table */}
+        <div style={{ overflowX: 'auto', maxHeight: '300px' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+            <thead>
+              <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)', color: '#94a3b8', textAlign: 'left' }}>
+                <th style={{ padding: '8px' }}>Mã Access Key</th>
+                <th style={{ padding: '8px' }}>Phần Thưởng</th>
+                <th style={{ padding: '8px' }}>Points</th>
+                <th style={{ padding: '8px' }}>Trạng Thái</th>
+                <th style={{ padding: '8px' }}>Người Dùng / Thời Gian</th>
+                <th style={{ padding: '8px', textAlign: 'right' }}>Thao Tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {keysList.map(k => (
+                <tr key={k.id} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
+                  <td style={{ padding: '8px' }}>
+                    <code style={{ color: '#fbbf24', fontWeight: 700, fontSize: '12.5px' }}>{k.code}</code>
+                  </td>
+                  <td style={{ padding: '8px', color: '#e2e8f0' }}>{k.prizeLabel}</td>
+                  <td style={{ padding: '8px', color: '#38bdf8', fontWeight: 700 }}>+{k.points}</td>
+                  <td style={{ padding: '8px' }}>
+                    {k.used ? (
+                      <span style={{ padding: '2px 6px', borderRadius: '4px', background: 'rgba(239, 68, 68, 0.15)', color: '#f87171', fontWeight: 700, fontSize: '10.5px' }}>
+                        ĐÃ SỬ DỤNG
+                      </span>
+                    ) : (
+                      <span style={{ padding: '2px 6px', borderRadius: '4px', background: 'rgba(34, 197, 94, 0.15)', color: '#4ade80', fontWeight: 700, fontSize: '10.5px' }}>
+                        CHƯA DÙNG (LIVE)
+                      </span>
+                    )}
+                  </td>
+                  <td style={{ padding: '8px', color: '#64748b', fontSize: '11px' }}>
+                    {k.used ? `${k.usedBy} (${new Date(k.usedAt).toLocaleDateString('vi-VN')})` : '—'}
+                  </td>
+                  <td style={{ padding: '8px', textAlign: 'right' }}>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteKey(k.id)}
+                      style={{ background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', padding: '4px' }}
+                      title="Xóa Key"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {keysList.length === 0 && (
+                <tr>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '16px', color: '#64748b' }}>
+                    Chưa có Access Key nào được tạo.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* ========================================================
+          2. CÀI ĐẶT HỆ THỐNG & BOT GUILD JOIN
+         ======================================================== */}
+      <div className="glass-panel" style={{ padding: '22px', marginBottom: '24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+          <Settings size={17} color="#38bdf8" />
+          <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+            Cấu Hình Hệ Thống &amp; Tự Động Thêm Thành Viên Vào Server (Guild Join)
+          </h3>
+        </div>
+        <p style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '16px' }}>
+          Khi thành viên đăng nhập xác thực OAuth2 (`scope=identify guilds.join`), hệ thống sẽ gọi Bot Token để tự động thêm họ vào Server Discord của bạn.
+        </p>
+
+        <form onSubmit={handleSaveSettings} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr)) 160px', gap: '14px', alignItems: 'flex-end' }}>
+          <div>
+            <label className="neya-label">Target Guild ID Server</label>
+            <input
+              type="text"
+              value={settings.targetGuildId}
+              onChange={(e) => setSettings({ ...settings, targetGuildId: e.target.value })}
+              placeholder="1531113946663354539"
+              className="neya-input mono"
+              style={{ width: '100%', fontSize: '13px' }}
+            />
+          </div>
+
+          <div>
+            <label className="neya-label">
+              Discord Bot Token {settings.hasBotToken ? <span style={{ color: '#4ade80' }}>(Đã cấu hình)</span> : <span style={{ color: '#f87171' }}>(Chưa có)</span>}
+            </label>
+            <input
+              type="password"
+              value={settings.discordBotToken}
+              onChange={(e) => setSettings({ ...settings, discordBotToken: e.target.value })}
+              placeholder={settings.hasBotToken ? '•••••••••••••••• (Nhập nếu muốn đổi)' : 'Dán Bot Token vào đây...'}
+              className="neya-input mono"
+              style={{ width: '100%', fontSize: '13px' }}
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="btn-neya btn-pill"
+            style={{
+              padding: '10px 18px',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+              color: '#ffffff',
+              border: 'none',
+              cursor: 'pointer'
+            }}
+          >
+            Lưu Cấu Hình
+          </button>
+        </form>
+      </div>
+
+      {/* ========================================================
+          3. QUẢN LÝ MÁY CHỦ ĐỐI TÁC (PARTNER SERVERS)
+         ======================================================== */}
+      <div className="glass-panel" style={{ padding: '22px', marginBottom: '24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+          <Globe size={17} color="#a855f7" />
+          <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+            Quản Lý Server Đối Tác (Hiển Thị Marquee Ở Trang Chủ)
+          </h3>
+        </div>
+
+        {/* Add Partner Form */}
+        <form onSubmit={handleAddPartner} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '18px' }}>
+          <div>
+            <label className="neya-label">Tên Server</label>
+            <input
+              type="text"
+              value={partnerForm.name}
+              onChange={(e) => setPartnerForm({ ...partnerForm, name: e.target.value })}
+              placeholder="VD: Winter Lounge"
+              className="neya-input"
+              style={{ width: '100%', fontSize: '12.5px' }}
+            />
+          </div>
+
+          <div>
+            <label className="neya-label">Link Mời Discord (Invite URL)</label>
+            <input
+              type="text"
+              value={partnerForm.inviteUrl}
+              onChange={(e) => setPartnerForm({ ...partnerForm, inviteUrl: e.target.value })}
+              placeholder="https://discord.gg/..."
+              className="neya-input"
+              style={{ width: '100%', fontSize: '12.5px' }}
+            />
+          </div>
+
+          <div>
+            <label className="neya-label">Icon URL</label>
+            <input
+              type="text"
+              value={partnerForm.icon}
+              onChange={(e) => setPartnerForm({ ...partnerForm, icon: e.target.value })}
+              placeholder="https://..."
+              className="neya-input"
+              style={{ width: '100%', fontSize: '12.5px' }}
+            />
+          </div>
+
+          <div>
+            <label className="neya-label">Banner URL (Ảnh nền)</label>
+            <input
+              type="text"
+              value={partnerForm.banner}
+              onChange={(e) => setPartnerForm({ ...partnerForm, banner: e.target.value })}
+              placeholder="https://..."
+              className="neya-input"
+              style={{ width: '100%', fontSize: '12.5px' }}
+            />
+          </div>
+
+          <div>
+            <label className="neya-label">Số Lượng Thành Viên</label>
+            <input
+              type="number"
+              value={partnerForm.memberCount}
+              onChange={(e) => setPartnerForm({ ...partnerForm, memberCount: e.target.value })}
+              className="neya-input"
+              style={{ width: '100%', fontSize: '12.5px' }}
+            />
+          </div>
+
+          <div>
+            <label className="neya-label">Đang Trực Tuyến (Online)</label>
+            <input
+              type="number"
+              value={partnerForm.onlineCount}
+              onChange={(e) => setPartnerForm({ ...partnerForm, onlineCount: e.target.value })}
+              className="neya-input"
+              style={{ width: '100%', fontSize: '12.5px' }}
+            />
+          </div>
+
+          <div style={{ gridColumn: '1 / -1' }}>
+            <label className="neya-label">Mô tả ngắn</label>
+            <input
+              type="text"
+              value={partnerForm.description}
+              onChange={(e) => setPartnerForm({ ...partnerForm, description: e.target.value })}
+              placeholder="Mô tả cộng đồng đối tác..."
+              className="neya-input"
+              style={{ width: '100%', fontSize: '12.5px' }}
+            />
+          </div>
+
+          <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end' }}>
+            <button
+              type="submit"
+              className="btn-neya btn-pill"
+              style={{
+                padding: '9px 22px',
+                fontSize: '12.5px',
+                fontWeight: 700,
+                background: 'linear-gradient(135deg, #a855f7 0%, #9333ea 100%)',
+                color: '#ffffff',
+                border: 'none',
+                cursor: 'pointer'
+              }}
+            >
+              <Plus size={14} /> Thêm Server Đối Tác
+            </button>
+          </div>
+        </form>
+
+        {/* Partner list */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
+          {partnersList.map(p => (
+            <div key={p.id} style={{
+              padding: '12px',
+              borderRadius: '12px',
+              background: 'rgba(255, 255, 255, 0.02)',
+              border: '1px solid rgba(255, 255, 255, 0.06)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                <img
+                  src={p.icon || "https://cdn.discordapp.com/embed/avatars/0.png"}
+                  alt={p.name}
+                  style={{ width: '36px', height: '36px', borderRadius: '10px', objectFit: 'cover' }}
+                  onError={(e) => { e.currentTarget.src = "https://cdn.discordapp.com/embed/avatars/0.png"; }}
+                />
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#f8fafc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {p.name}
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#64748b' }}>
+                    👥 {p.memberCount} members · 🟢 {p.onlineCount} online
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleDeletePartner(p.id)}
+                style={{ background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', padding: '6px' }}
+                title="Xóa đối tác"
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ========================================================
+          4. SUPER OWNER: ADMIN IDS MANAGEMENT
+         ======================================================== */}
       {isSuperOwner && (
         <div className="glass-panel" style={{ padding: '20px', marginBottom: '24px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
@@ -287,7 +786,9 @@ export default function AdminView({ user, onRefreshUser }) {
         </div>
       )}
 
-      {/* Users Table */}
+      {/* ========================================================
+          5. USERS TABLE
+         ======================================================== */}
       <div className="glass-panel" style={{ padding: '20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -302,20 +803,20 @@ export default function AdminView({ user, onRefreshUser }) {
         </div>
 
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '12px' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.08)', textAlign: 'left', color: '#848e9f' }}>
-                <th style={{ padding: '10px 12px', fontWeight: 700 }}>NGƯỜI DÙNG</th>
-                <th style={{ padding: '10px 12px', fontWeight: 700 }}>DISCORD ID</th>
-                <th style={{ padding: '10px 12px', fontWeight: 700 }}>VAI TRÒ</th>
-                <th style={{ padding: '10px 12px', fontWeight: 700 }}>CREDITS HIỆN TẠI</th>
-                <th style={{ padding: '10px 12px', fontWeight: 700, textAlign: 'right' }}>THAO TÁC CỘNG CREDIT</th>
+              <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)', color: '#848e9f' }}>
+                <th style={{ padding: '10px 12px' }}>Khách Hàng</th>
+                <th style={{ padding: '10px 12px' }}>Discord ID</th>
+                <th style={{ padding: '10px 12px' }}>Vai Trò</th>
+                <th style={{ padding: '10px 12px' }}>Credits</th>
+                <th style={{ padding: '10px 12px', textAlign: 'right' }}>Thao Tác Nạp</th>
               </tr>
             </thead>
             <tbody>
-              {usersList.map(u => {
-                const isUserSuperOwner = u.role === 'super_owner' || ['1511259341532041368', '917844743369658418'].includes(u.id);
-                const isUserAdmin = isUserSuperOwner || u.role === 'admin';
+              {usersList.map((u) => {
+                const role = u.role;
+                const isUserAdmin = role === 'super_owner' || role === 'admin';
 
                 return (
                   <tr key={u.id} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.04)' }}>
@@ -330,22 +831,26 @@ export default function AdminView({ user, onRefreshUser }) {
                           <div style={{ fontWeight: 700, color: '#f5f7fc' }}>
                             {u.customNick || u.username}
                           </div>
-                          {u.customNick && <div style={{ fontSize: '10px', color: '#848e9f' }}>@{u.username}</div>}
+                          {u.contact && (
+                            <div style={{ fontSize: '10px', color: '#00f2fe' }}>
+                              LH: {u.contact}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </td>
 
                     <td style={{ padding: '10px 12px' }}>
-                      <code className="mono" style={{ color: '#dbdee1' }}>{u.id}</code>
+                      <span className="mono" style={{ color: '#848e9f' }}>{u.id}</span>
                     </td>
 
                     <td style={{ padding: '10px 12px' }}>
-                      {isUserSuperOwner ? (
-                        <span style={{ fontSize: '10px', fontWeight: 800, padding: '2px 8px', borderRadius: '4px', background: 'rgba(0, 242, 254, 0.15)', color: '#00f2fe' }}>
+                      {role === 'super_owner' ? (
+                        <span style={{ fontSize: '10px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', background: 'rgba(0, 242, 254, 0.15)', color: '#00f2fe' }}>
                           SUPER OWNER
                         </span>
-                      ) : isUserAdmin ? (
-                        <span style={{ fontSize: '10px', fontWeight: 800, padding: '2px 8px', borderRadius: '4px', background: 'rgba(179, 136, 255, 0.15)', color: '#b388ff' }}>
+                      ) : role === 'admin' ? (
+                        <span style={{ fontSize: '10px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', background: 'rgba(179, 136, 255, 0.15)', color: '#b388ff' }}>
                           ADMIN
                         </span>
                       ) : (

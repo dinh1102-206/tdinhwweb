@@ -67,6 +67,33 @@ export default function CreditsView({ user, onRefreshUser }) {
     }
   };
 
+  const [keyInput, setKeyInput] = useState('');
+  const [redeemLoading, setRedeemLoading] = useState(false);
+  const [redeemMsg, setRedeemMsg] = useState(null);
+
+  const handleRedeemKey = async (e) => {
+    e.preventDefault();
+    if (!keyInput.trim()) return;
+    setRedeemLoading(true);
+    setRedeemMsg(null);
+    try {
+      const res = await fetch('/api/keys/redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: keyInput.trim() })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Kích hoạt thất bại');
+      setRedeemMsg({ ok: true, text: data.message });
+      setKeyInput('');
+      if (onRefreshUser) onRefreshUser();
+    } catch (err) {
+      setRedeemMsg({ ok: false, text: err.message });
+    } finally {
+      setRedeemLoading(false);
+    }
+  };
+
   const history = user?.history || [];
   const plans = featuresStatus?.plans || {};
 
@@ -93,6 +120,72 @@ export default function CreditsView({ user, onRefreshUser }) {
         <div style={{ fontSize: '13px', color: '#94a3b8' }}>
           Tài khoản: <strong style={{ color: '#ffffff' }}>@{user?.username}</strong>
         </div>
+      </div>
+
+      {/* ACCESS KEY REDEEM PANEL (GIFTCODE / KEY BẢN QUYỀN 1 LẦN DÙNG) */}
+      <div 
+        className="glass-panel" 
+        style={{ 
+          padding: '22px 26px', 
+          borderRadius: '16px',
+          border: '1px solid rgba(251, 191, 36, 0.3)',
+          background: 'radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.08) 0%, rgba(17, 24, 39, 0.85) 80%)'
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+          <span style={{ fontSize: '11px', fontWeight: 700, color: '#fbbf24', background: 'rgba(251, 191, 36, 0.12)', padding: '3px 10px', borderRadius: '6px', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+            <Key size={12} /> ACCESS KEY / LICENSE
+          </span>
+        </div>
+        <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#f8fafc', marginBottom: '6px' }}>
+          Kích Hoạt Access Key (Key Bản Quyền / Mã Quà Tặng)
+        </h3>
+        <p style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '14px', maxWidth: '640px', lineHeight: 1.5 }}>
+          Nhập mã Access Key được cấp bởi Admin / Owner để nhận Points hoặc đặc quyền mở khóa tính năng. Mỗi mã chỉ sử dụng được 1 lần duy nhất.
+        </p>
+
+        <form onSubmit={handleRedeemKey} style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', maxWidth: '600px' }}>
+          <input
+            type="text"
+            value={keyInput}
+            onChange={(e) => setKeyInput(e.target.value.toUpperCase())}
+            placeholder="Nhập mã Access Key (VD: WINTER-XXXX-XXXX)..."
+            className="neya-input mono"
+            style={{ flex: '1 1 280px', fontSize: '13px', padding: '10px 14px', textTransform: 'uppercase' }}
+          />
+          <button
+            type="submit"
+            disabled={redeemLoading || !keyInput.trim()}
+            className="btn-neya btn-pill"
+            style={{
+              padding: '10px 22px',
+              fontSize: '13px',
+              fontWeight: 700,
+              background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+              color: '#000000',
+              border: 'none',
+              cursor: redeemLoading || !keyInput.trim() ? 'not-allowed' : 'pointer',
+              boxShadow: '0 4px 14px rgba(245, 158, 11, 0.35)'
+            }}
+          >
+            {redeemLoading ? 'Đang xác thực...' : 'Kích Hoạt Key'}
+          </button>
+        </form>
+
+        {redeemMsg && (
+          <div style={{
+            marginTop: '12px',
+            fontSize: '13px',
+            fontWeight: 700,
+            color: redeemMsg.ok ? '#4ade80' : '#f87171',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px'
+          }}>
+            <span>{redeemMsg.ok ? '✓' : '✗'}</span>
+            <span>{redeemMsg.text}</span>
+          </div>
+        )}
       </div>
 
       {/* FREE EARN POINTS VIA LINK4M SECTION */}

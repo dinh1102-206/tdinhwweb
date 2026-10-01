@@ -62,39 +62,56 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
             tdintasked<span style={{ color: '#38bdf8' }}>.</span>
           </span>
         </div>
-
-        {/* Breadcrumb separator */}
-        <span style={{ color: '#334155', fontSize: '13px', margin: '0 2px' }}>/</span>
-
-        {/* Top Nav Links */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', fontSize: '12px' }}>
-          <span 
-            onClick={() => onNavigate('landing')} 
-            style={{ 
-              cursor: 'pointer', 
-              color: activeTab === 'landing' ? '#f8fafc' : '#94a3b8', 
-              fontWeight: activeTab === 'landing' ? 600 : 400,
-              transition: 'color 0.12s ease' 
-            }}
-          >
-            Overview
-          </span>
-          <span 
-            onClick={() => onNavigate(user ? 'dashboard' : 'landing')} 
-            style={{ 
-              cursor: 'pointer', 
-              color: activeTab === 'dashboard' ? '#f8fafc' : '#94a3b8', 
-              fontWeight: activeTab === 'dashboard' ? 600 : 400,
-              transition: 'color 0.12s ease' 
-            }}
-          >
-            Console
-          </span>
-        </div>
       </div>
 
       {/* Right Actions & Auth */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        {/* Dedicated View Switcher Button (not tab style) */}
+        {activeTab === 'landing' ? (
+          <button
+            type="button"
+            onClick={() => onNavigate(user ? 'dashboard' : 'landing')}
+            className="btn-neya btn-pill"
+            style={{
+              padding: '6px 15px',
+              fontSize: '12px',
+              fontWeight: 600,
+              background: 'linear-gradient(135deg, #3f3f46 0%, #27272a 100%)',
+              color: '#f4f4f5',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
+              boxShadow: '0 2px 10px rgba(0, 0, 0, 0.5)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease'
+            }}
+          >
+            <span>Bảng Điều Khiển</span>
+            <ArrowRight size={12} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onNavigate('landing')}
+            className="btn-neya btn-pill btn-glow-ghost"
+            style={{
+              padding: '6px 14px',
+              fontSize: '12px',
+              fontWeight: 500,
+              color: '#d4d4d8',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              background: 'rgba(255, 255, 255, 0.04)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              cursor: 'pointer'
+            }}
+          >
+            Tổng Quan
+          </button>
+        )}
+
         {user ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             {/* Credit & Points Indicators */}

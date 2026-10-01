@@ -5,6 +5,8 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Features from './components/Features';
 import Dashboard from './components/Dashboard';
+import RpcShowcaseSection from './components/RpcShowcaseSection';
+import PartnerServersSection from './components/PartnerServersSection';
 import { getBackendBase, setBackendBase, isHostedOnPages, resolveBackendUrl } from './utils/backendConfig';
 import { parseCurrentRoute, updateUrl } from './utils/router';
 import './styles/neya-theme.css';
@@ -155,6 +157,8 @@ export default function App() {
       {activeView === 'landing' || !user ? (
         <>
           <Hero onGetStarted={() => handleSelectView('dashboard')} />
+          <RpcShowcaseSection onGetStarted={() => handleSelectView('dashboard', 'status')} />
+          <PartnerServersSection onNavigateAdmin={() => handleSelectView('dashboard', 'admin')} />
           <Features onNavigate={(view) => handleSelectView(view)} />
         </>
       ) : (
@@ -166,6 +170,7 @@ export default function App() {
           onCloseMobileSidebar={() => setMobileSidebarOpen(false)}
           activeTab={activeTab}
           onSelectTab={handleSelectTab}
+          onNavigateOverview={() => handleSelectView('landing')}
         />
       )}
       {/* GitHub Pages Backend Connector Widget */}

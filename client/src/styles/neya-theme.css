@@ -542,3 +542,119 @@ h1, h2, h3, h4, h5, h6 {
 .spinning, .spin {
   animation: spin 1s linear infinite;
 }
+
+/* ==========================================================================
+   CINEMATIC SUNBEAM / VOLUMETRIC LIGHT RAY
+   ========================================================================== */
+@keyframes sunbeamSweep {
+  0% {
+    transform: rotate(-35deg) translateY(-20%) scale(1);
+    opacity: 0.28;
+  }
+  50% {
+    transform: rotate(-25deg) translateY(-10%) scale(1.15);
+    opacity: 0.42;
+  }
+  100% {
+    transform: rotate(-35deg) translateY(-20%) scale(1);
+    opacity: 0.28;
+  }
+}
+
+.sunbeam-ray {
+  position: absolute;
+  top: -40%;
+  left: 10%;
+  width: 140%;
+  height: 180%;
+  background: conic-gradient(
+    from 220deg at 50% 0%,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.04) 15deg,
+    rgba(255, 255, 255, 0.12) 25deg,
+    rgba(212, 212, 216, 0.08) 32deg,
+    transparent 45deg
+  );
+  filter: blur(45px);
+  pointer-events: none;
+  z-index: 0;
+  animation: sunbeamSweep 14s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+
+/* ==========================================================================
+   PROFILE CARD GENTLE FLOATING / BOBBING ANIMATION
+   ========================================================================== */
+@keyframes floatProfile0 {
+  0% {
+    transform: rotate(-5deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(-6deg) translateY(-12px);
+  }
+  100% {
+    transform: rotate(-5deg) translateY(0px);
+  }
+}
+
+@keyframes floatProfile1 {
+  0% {
+    transform: rotate(5deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(6deg) translateY(-14px);
+  }
+  100% {
+    transform: rotate(5deg) translateY(0px);
+  }
+}
+
+.float-profile-card-0 {
+  animation: floatProfile0 6s ease-in-out infinite;
+}
+
+.float-profile-card-1 {
+  animation: floatProfile1 6s ease-in-out infinite 1.5s;
+}
+
+.profiles-deck-container:hover .float-profile-card-0,
+.profiles-deck-container:hover .float-profile-card-1 {
+  animation-play-state: paused;
+}
+
+/* ==========================================================================
+   PARTNER SERVERS RUNNING MARQUEE
+   ========================================================================== */
+@keyframes marqueeScroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.partner-marquee-track {
+  display: flex;
+  gap: 20px;
+  width: max-content;
+  animation: marqueeScroll 35s linear infinite;
+}
+
+.partner-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* ==========================================================================
+   SCROLL REVEAL UTILITIES
+   ========================================================================== */
+.fade-in-section {
+  opacity: 0;
+  transform: translateY(24px);
+  visibility: hidden;
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, visibility;
+}
+
+.fade-in-section.is-visible {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+

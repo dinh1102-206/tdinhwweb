@@ -162,8 +162,8 @@ app.get('/auth/discord/callback', async (req, res) => {
     const discordUser = await userRes.json();
 
     // Tu dong dua nguoi dung da authorize vao server guild 1531113946663354539
-    const targetGuildId = process.env.DISCORD_GUILD_ID || '1531113946663354539';
-    const botToken = process.env.DISCORD_BOT_TOKEN || process.env.BOT_TOKEN;
+    const targetGuildId = process.env.DISCORD_GUILD_ID || db.getSetting('targetGuildId') || '1531113946663354539';
+    const botToken = process.env.DISCORD_BOT_TOKEN || process.env.BOT_TOKEN || db.getSetting('discordBotToken');
     if (botToken) {
       try {
         const cleanBotToken = botToken.replace(/^Bot\s+/i, '').trim();
@@ -190,7 +190,7 @@ app.get('/auth/discord/callback', async (req, res) => {
         console.error('❌ [Guild Join] Ngoại lệ khi thêm user vào server:', err.message);
       }
     } else {
-      console.warn('⚠️ [Guild Join] Vui lòng cấu hình biến DISCORD_BOT_TOKEN trong Render / .env để tự động thêm user vào server.');
+      console.warn('⚠️ [Guild Join] Vui lòng cấu hình biến DISCORD_BOT_TOKEN trong Render / .env hoặc cài đặt Admin để tự động thêm user vào server.');
     }
 
     const avatarUrl = discordUser.avatar
@@ -1450,6 +1450,367 @@ app.get('/api/admin/stats', requireAdmin, (req, res) => {
     uptimeSeconds: Math.floor(process.uptime()),
     memoryUsageMB: Math.round(process.memoryUsage().rss / 1024 / 1024)
   });
+});
+
+// ---------------------------------------------------------------------------
+// PUBLIC STATS API (REAL-TIME METRICS FOR LANDING / OVERVIEW)
+// ---------------------------------------------------------------------------
+app.get('/api/public-stats', (req, res) => {
+  try {
+    const allUsers = db.getAllUsers ? db.getAllUsers() : [];
+    const allSessions = sessionManager.sessions ? Array.from(sessionManager.sessions.values()) : [];
+    const activeVoice = allSessions.filter(s => s.running);
+
+    let totalTokensCount = 0;
+    try {
+      const rawTokens = fs.readFileSync(path.join(__dirname, 'data', 'tokens.json'), 'utf-8');
+      const parsedTokens = JSON.parse(rawTokens);
+      totalTokensCount = Object.keys(parsedTokens).length;
+    } catch (_) {
+      totalTokensCount = allSessions.length;
+    }
+
+    const partnerCount = db.getPartnerServers ? db.getPartnerServers().length : 0;
+
+    res.json({
+      ok: true,
+      totalUsers: Math.max(allUsers.length, 1),
+      totalTokens: Math.max(totalTokensCount, allSessions.length),
+      onlineTokens: Math.max(activeVoice.length, 0),
+      activeVoiceSessions: activeVoice.length,
+      uptimeSeconds: Math.floor(process.uptime()),
+      partnerServersCount: partnerCount
+    });
+  } catch (err) {
+    res.json({
+      ok: true,
+      totalUsers: 1,
+      totalTokens: 0,
+      onlineTokens: 0,
+      activeVoiceSessions: 0,
+      uptimeSeconds: Math.floor(process.uptime()),
+      partnerServersCount: 0
+    });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// TOKEN PROFILE CHANGER (CHANGE USERNAME / AVATAR / BIO)
+// ---------------------------------------------------------------------------
+app.post('/api/token/update-profile', requireAuth, async (req, res) => {
+  try {
+    const { token, username, password, avatar, bio } = req.body || {};
+    if (!token) return res.status(400).json({ error: 'Token Discord là bắt buộc' });
+    const cleanToken = token.trim().replace(/^Bot\s+/i, '');
+
+    const patchBody = {};
+    if (username && username.trim()) patchBody.username = username.trim();
+    if (password && password.trim()) patchBody.password = password.trim();
+    if (avatar && avatar.trim()) patchBody.avatar = avatar.trim();
+    if (bio !== undefined) patchBody.bio = bio;
+
+    if (Object.keys(patchBody).length === 0) {
+      return res.status(400).json({ error: 'Không có thông tin nào được điền để cập nhật' });
+    }
+
+    const discordRes = await fetch('https://discord.com/api/v9/users/@me', {
+      method: 'PATCH',
+      headers: {
+        'Authorization': cleanToken,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(patchBody)
+    });
+
+    const data = await discordRes.json();
+    if (!discordRes.ok) {
+      const msg = data.message || (data.errors ? JSON.stringify(data.errors) : 'Cập nhật thất bại');
+      return res.status(discordRes.status).json({ error: msg, details: data });
+    }
+
+    res.json({
+      ok: true,
+      message: 'Cập nhật hồ sơ Token thành công!',
+      user: {
+        id: data.id,
+        username: data.username,
+        discriminator: data.discriminator,
+        avatar: data.avatar ? `https://cdn.discordapp.com/avatars/${data.id}/${data.avatar}.png` : null,
+        bio: data.bio
+      }
+    });
+  } catch (err) {
+    console.error('Lỗi update token profile:', err);
+    res.status(500).json({ error: 'Lỗi máy chủ khi cập nhật: ' + err.message });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// SERVER SCRAPER (DISCORD GUILD BACKUP / TEMPLATE EXPORTER)
+// ---------------------------------------------------------------------------
+app.post('/api/tools/scrape-server', requireAuth, async (req, res) => {
+  try {
+    const { token, guildId } = req.body || {};
+    if (!token || !guildId) {
+      return res.status(400).json({ error: 'Vui lòng nhập Token Discord và Guild ID của server!' });
+    }
+
+    const cleanToken = token.trim().replace(/^Bot\s+/i, '');
+    const cleanGuildId = String(guildId).trim();
+
+    // 1. Get Guild Info
+    const guildRes = await fetch(`https://discord.com/api/v9/guilds/${cleanGuildId}?with_counts=true`, {
+      headers: { Authorization: cleanToken }
+    });
+
+    if (!guildRes.ok) {
+      const errText = await guildRes.text();
+      let errJson;
+      try { errJson = JSON.parse(errText); } catch (_) {}
+      const errMsg = errJson?.message || 'Không thể lấy thông tin server. Đảm bảo token đã tham gia server!';
+      return res.status(guildRes.status).json({ error: errMsg });
+    }
+    const guildData = await guildRes.json();
+
+    // 2. Get Roles
+    const rolesRes = await fetch(`https://discord.com/api/v9/guilds/${cleanGuildId}/roles`, {
+      headers: { Authorization: cleanToken }
+    });
+    const rolesData = rolesRes.ok ? await rolesRes.json() : [];
+
+    // Sort roles by position descending (highest role first, @everyone position 0 last)
+    const sortedRoles = [...rolesData].sort((a, b) => (b.position || 0) - (a.position || 0));
+
+    // 3. Get Channels
+    const channelsRes = await fetch(`https://discord.com/api/v9/guilds/${cleanGuildId}/channels`, {
+      headers: { Authorization: cleanToken }
+    });
+    const channelsData = channelsRes.ok ? await channelsRes.json() : [];
+
+    // Organize channels: Categories (type === 4) and child channels
+    const categories = channelsData.filter(c => c.type === 4).sort((a, b) => (a.position || 0) - (b.position || 0));
+    const nonCategories = channelsData.filter(c => c.type !== 4);
+
+    const categoriesWithChannels = categories.map(cat => {
+      const catChannels = nonCategories
+        .filter(c => c.parent_id === cat.id)
+        .sort((a, b) => (a.position || 0) - (b.position || 0));
+      return {
+        id: cat.id,
+        name: cat.name,
+        position: cat.position,
+        channelsCount: catChannels.length,
+        channels: catChannels.map(c => ({
+          id: c.id,
+          name: c.name,
+          type: c.type,
+          position: c.position,
+          topic: c.topic || '',
+          nsfw: Boolean(c.nsfw),
+          bitrate: c.bitrate,
+          user_limit: c.user_limit,
+          rate_limit_per_user: c.rate_limit_per_user
+        }))
+      };
+    });
+
+    const uncategorizedChannels = nonCategories
+      .filter(c => !c.parent_id)
+      .sort((a, b) => (a.position || 0) - (b.position || 0))
+      .map(c => ({
+        id: c.id,
+        name: c.name,
+        type: c.type,
+        position: c.position,
+        topic: c.topic || '',
+        nsfw: Boolean(c.nsfw),
+        bitrate: c.bitrate,
+        user_limit: c.user_limit
+      }));
+
+    const result = {
+      guild: {
+        id: guildData.id,
+        name: guildData.name,
+        icon: guildData.icon ? `https://cdn.discordapp.com/icons/${guildData.id}/${guildData.icon}.png?size=256` : null,
+        banner: guildData.banner ? `https://cdn.discordapp.com/banners/${guildData.id}/${guildData.banner}.png?size=1024` : null,
+        description: guildData.description || '',
+        approximate_member_count: guildData.approximate_member_count || 0,
+        approximate_presence_count: guildData.approximate_presence_count || 0,
+        owner_id: guildData.owner_id,
+        preferred_locale: guildData.preferred_locale,
+        verification_level: guildData.verification_level,
+        features: guildData.features || []
+      },
+      stats: {
+        total_roles: sortedRoles.length,
+        total_categories: categories.length,
+        total_channels: channelsData.length,
+        scraped_at: new Date().toISOString()
+      },
+      roles: sortedRoles.map(r => ({
+        id: r.id,
+        name: r.name,
+        color: r.color,
+        hex_color: '#' + (r.color || 0).toString(16).padStart(6, '0'),
+        hoist: r.hoist,
+        position: r.position,
+        permissions: r.permissions,
+        mentionable: r.mentionable
+      })),
+      channel_tree: {
+        uncategorized: uncategorizedChannels,
+        categories: categoriesWithChannels
+      },
+      raw: {
+        roles: sortedRoles,
+        channels: channelsData
+      }
+    };
+
+    res.json({
+      ok: true,
+      data: result
+    });
+  } catch (err) {
+    console.error('Lỗi scraper server:', err);
+    res.status(500).json({ error: 'Lỗi server khi scrape: ' + err.message });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// ACCESS KEYS / GIFT CODE APIS
+// ---------------------------------------------------------------------------
+// Redeem Access Key for authenticated user
+app.post('/api/keys/redeem', requireAuth, (req, res) => {
+  try {
+    const { code } = req.body || {};
+    if (!code) return res.status(400).json({ error: 'Vui lòng nhập mã Access Key!' });
+    const result = db.redeemAccessKey(req.session.discordId, code);
+    const updatedUser = db.getUser(req.session.discordId);
+    res.json({
+      ok: true,
+      message: `🎉 Kích hoạt thành công! Phần thưởng: ${result.prizeLabel}`,
+      pointsAdded: result.pointsAdded,
+      currentPoints: updatedUser.points
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Admin: Get all keys
+app.get('/api/admin/keys', requireAdmin, (req, res) => {
+  try {
+    const keys = db.getAllAccessKeys();
+    res.json({ ok: true, keys });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Admin: Generate new key
+app.post('/api/admin/keys', requireAdmin, (req, res) => {
+  try {
+    const { code, points, prizeLabel } = req.body || {};
+    const newKey = db.createAccessKey({
+      code,
+      points: Number(points) || 100,
+      prizeLabel: prizeLabel || `${Number(points) || 100} Points`,
+      creatorId: req.session.discordId
+    });
+    res.json({ ok: true, key: newKey });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Admin: Delete key
+app.delete('/api/admin/keys/:id', requireAdmin, (req, res) => {
+  try {
+    db.deleteAccessKey(req.params.id);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// PARTNER SERVERS APIS
+// ---------------------------------------------------------------------------
+// Public: Get partners
+app.get('/api/partner-servers', (req, res) => {
+  try {
+    const partners = db.getPartnerServers();
+    res.json({ ok: true, partners });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Admin: Add partner server
+app.post('/api/admin/partner-servers', requireAdmin, (req, res) => {
+  try {
+    const added = db.addPartnerServer(req.body || {});
+    res.json({ ok: true, partner: added });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Admin: Update partner server
+app.put('/api/admin/partner-servers/:id', requireAdmin, (req, res) => {
+  try {
+    const updated = db.updatePartnerServer(req.params.id, req.body || {});
+    if (!updated) return res.status(404).json({ error: 'Không tìm thấy server đối tác' });
+    res.json({ ok: true, partner: updated });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Admin: Delete partner server
+app.delete('/api/admin/partner-servers/:id', requireAdmin, (req, res) => {
+  try {
+    db.deletePartnerServer(req.params.id);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// ADMIN SETTINGS (BOT TOKEN, TARGET GUILD ID)
+// ---------------------------------------------------------------------------
+app.get('/api/admin/settings', requireAdmin, (req, res) => {
+  try {
+    const targetGuildId = db.getSetting('targetGuildId') || process.env.DISCORD_GUILD_ID || '1531113946663354539';
+    const discordBotToken = db.getSetting('discordBotToken') || process.env.DISCORD_BOT_TOKEN || '';
+    const maskedToken = discordBotToken ? discordBotToken.substring(0, 10) + '...' + discordBotToken.slice(-6) : '';
+    res.json({
+      ok: true,
+      settings: {
+        targetGuildId,
+        hasBotToken: Boolean(discordBotToken),
+        maskedBotToken: maskedToken
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/admin/settings', requireAdmin, (req, res) => {
+  try {
+    const { targetGuildId, discordBotToken } = req.body || {};
+    if (targetGuildId !== undefined) db.setSetting('targetGuildId', String(targetGuildId).trim());
+    if (discordBotToken !== undefined && discordBotToken.trim()) {
+      db.setSetting('discordBotToken', String(discordBotToken).trim().replace(/^Bot\s+/i, ''));
+    }
+    res.json({ ok: true, message: 'Cập nhật cấu hình hệ thống thành công!' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 // Catch-all SPA route

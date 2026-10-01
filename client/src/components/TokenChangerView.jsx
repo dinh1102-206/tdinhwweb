@@ -14,11 +14,31 @@ import {
   EyeOff,
   User,
   Zap,
-  Info
+  Info,
+  Image as ImageIcon,
+  Lock,
+  Edit3
 } from 'lucide-react';
 
-export default function TokenChangerView({ sessions, onRefresh }) {
-  const [mode, setMode] = useState('pool'); // 'pool' (từ kho token) hoặc 'custom' (nhập danh sách)
+export default function TokenChangerView({ sessions = [], onRefresh }) {
+  const [activeTab, setActiveTab] = useState('profile'); // 'profile' (đổi tên/avatar) | 'regen' (đổi chuỗi token)
+
+  // ----------------------------------------------------
+  // PROFILE CHANGER STATES (ĐỔI TÊN & AVATAR)
+  // ----------------------------------------------------
+  const [profileToken, setProfileToken] = useState('');
+  const [profileUsername, setProfileUsername] = useState('');
+  const [profilePassword, setProfilePassword] = useState('');
+  const [profileBio, setProfileBio] = useState('');
+  const [avatarPreview, setAvatarPreview] = useState('');
+  const [avatarBase64, setAvatarBase64] = useState('');
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileStatus, setProfileStatus] = useState(null);
+
+  // ----------------------------------------------------
+  // REGEN TOKEN STATES (HANDOFF)
+  // ----------------------------------------------------
+  const [mode, setMode] = useState('pool');
   const [customTokens, setCustomTokens] = useState('');
   const [autoApply, setAutoApply] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -27,7 +47,84 @@ export default function TokenChangerView({ sessions, onRefresh }) {
   const [showTokens, setShowTokens] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
 
-  // Tải file .txt token
+  // Handle avatar file selection
+  const handleAvatarFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('Vui lòng chọn file hình ảnh hợp lệ (PNG, JPG, WEBP, GIF)!');
+      return;
+    }
+
+    if (file.size > 8 * 1024 * 1024) {
+      alert('Dung lượng ảnh tối đa là 8MB!');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const dataUri = event.target.result;
+      setAvatarPreview(dataUri);
+      setAvatarBase64(dataUri);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Submit Profile Update (Username, Avatar, Bio, Password)
+  const handleUpdateProfile = async (e) => {
+    e.preventDefault();
+    if (!profileToken.trim()) {
+      alert('Vui lòng chọn hoặc nhập Token Discord!');
+      return;
+    }
+
+    if (!profileUsername.trim() && !avatarBase64 && !profileBio.trim()) {
+      alert('Vui lòng nhập Username mới, chọn Avatar mới, hoặc nhập Bio để cập nhật!');
+      return;
+    }
+
+    setProfileLoading(true);
+    setProfileStatus(null);
+
+    try {
+      const res = await fetch('/api/token/update-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: profileToken.trim(),
+          username: profileUsername.trim() || undefined,
+          password: profilePassword.trim() || undefined,
+          avatar: avatarBase64 || undefined,
+          bio: profileBio.trim() || undefined
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Cập nhật hồ sơ Token thất bại');
+      }
+
+      setProfileStatus({
+        ok: true,
+        message: data.message,
+        user: data.user
+      });
+
+      if (onRefresh) onRefresh();
+    } catch (err) {
+      setProfileStatus({
+        ok: false,
+        error: err.message
+      });
+    } finally {
+      setProfileLoading(false);
+    }
+  };
+
+  // ----------------------------------------------------
+  // TOKEN REGEN HANDLERS
+  // ----------------------------------------------------
   const handleFileUpload = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -42,10 +139,8 @@ export default function TokenChangerView({ sessions, onRefresh }) {
     reader.readAsText(file);
   };
 
-  // Thực hiện đổi Token (Regenerate Discord Token via Handoff)
   const handleStartChange = async () => {
     let tokensToProcess = [];
-
     if (mode === 'pool') {
       if (!sessions || sessions.length === 0) {
         alert('Kho token hiện đang trống! Hãy sang mục "Kho Token" để nạp token trước hoặc chọn chế độ "Nhập token tự do".');
@@ -91,277 +186,425 @@ export default function TokenChangerView({ sessions, onRefresh }) {
     }
   };
 
-  // Copy 1 token
   const handleCopy = (id, text) => {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  // Tải danh sách token mới về máy
-  const handleExportNewTokens = () => {
-    if (!results || !results.results) return;
-    const successfulTokens = results.results
-      .filter(r => r.success && r.newToken)
-      .map(r => r.newToken)
-      .join('\n');
-
-    if (!successfulTokens) {
-      alert('Không có token mới nào để tải về!');
-      return;
-    }
-
-    const blob = new Blob([successfulTokens], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `tdintasked-new-tokens-${Date.now()}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  // Copy toàn bộ token mới
-  const handleCopyAllNew = () => {
-    if (!results || !results.results) return;
-    const successfulTokens = results.results
-      .filter(r => r.success && r.newToken)
-      .map(r => r.newToken)
-      .join('\n');
-
-    if (!successfulTokens) return;
-    navigator.clipboard.writeText(successfulTokens);
-    alert(`Đã copy ${results.results.filter(r => r.success).length} token mới vào clipboard!`);
-  };
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* Header Info */}
-      <div className="glass-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+      {/* Top Header Card */}
+      <div className="glass-panel" style={{
+        padding: '20px 24px',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '14px'
+      }}>
         <div>
           <div className="pill-badge active" style={{ marginBottom: '6px' }}>
-            <RefreshCw size={12} color="#00f2fe" /> DISCORD TOKEN REGENERATOR ENGINE
+            <RefreshCw size={12} color="#00f2fe" /> TOKEN SUITE &amp; PROFILE CUSTOMIZER
           </div>
           <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#f5f7fc' }}>
-            Token Changer (Đổi &amp; Tái Tạo Token Discord Mới)
+            Token Changer (Đổi Tên, Đổi Avatar &amp; Tái Tạo Chuỗi Token)
           </h3>
           <p style={{ fontSize: '13px', color: '#9ba4b5', marginTop: '2px' }}>
-            Cơ chế Handoff Protocol chính thức của Discord: Sinh ra chuỗi <strong>Token hoàn toàn mới</strong> cho tài khoản và tự động vô hiệu hóa Token cũ mà không cần đổi mật khẩu thủ công.
+            Công cụ toàn diện giúp tùy biến hồ sơ Discord Token (Đổi Tên, Đổi Avatar) hoặc sinh chuỗi Token mới qua Handoff Protocol.
           </p>
         </div>
 
-        <div className="pill-badge" style={{ color: '#00f2fe', borderColor: 'rgba(0, 242, 254, 0.3)' }}>
-          <ShieldCheck size={12} color="#00f2fe" /> Handoff Exchange v9
-        </div>
-      </div>
-
-      {statusMsg && (
-        <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(56, 239, 125, 0.12)', border: '1px solid rgba(56, 239, 125, 0.35)', color: '#38ef7d', fontSize: '12px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <CheckCircle2 size={14} color="#38ef7d" /> {statusMsg}
-        </div>
-      )}
-
-      {/* Control Box */}
-      <div className="glass-panel" style={{ padding: '22px' }}>
-        {/* Source Mode Selector */}
-        <div style={{ marginBottom: '18px' }}>
-          <label className="neya-label">Nguồn token cần đổi</label>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
-            <div 
-              onClick={() => setMode('pool')}
-              style={{
-                padding: '12px 16px',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                background: mode === 'pool' ? 'rgba(0, 242, 254, 0.12)' : 'rgba(255, 255, 255, 0.02)',
-                border: mode === 'pool' ? '1px solid rgba(0, 242, 254, 0.45)' : '1px solid rgba(255, 255, 255, 0.08)'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                <Key size={14} color={mode === 'pool' ? '#00f2fe' : '#9ba4b5'} />
-                <span style={{ fontSize: '14px', fontWeight: 700, color: mode === 'pool' ? '#00f2fe' : '#f5f7fc' }}>
-                  1. Đổi token từ Kho Token hiện tại ({sessions?.length || 0})
-                </span>
-              </div>
-              <p style={{ fontSize: '11px', color: '#9ba4b5' }}>
-                Lấy trực tiếp toàn bộ token bạn đang quản lý trong kho để tái tạo token mới.
-              </p>
-            </div>
-
-            <div 
-              onClick={() => setMode('custom')}
-              style={{
-                padding: '12px 16px',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                background: mode === 'custom' ? 'rgba(0, 242, 254, 0.12)' : 'rgba(255, 255, 255, 0.02)',
-                border: mode === 'custom' ? '1px solid rgba(0, 242, 254, 0.45)' : '1px solid rgba(255, 255, 255, 0.08)'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                <UploadCloud size={14} color={mode === 'custom' ? '#00f2fe' : '#9ba4b5'} />
-                <span style={{ fontSize: '14px', fontWeight: 700, color: mode === 'custom' ? '#00f2fe' : '#f5f7fc' }}>
-                  2. Nhập danh sách Token tự do / Tải file .txt
-                </span>
-              </div>
-              <p style={{ fontSize: '11px', color: '#9ba4b5' }}>
-                Paste danh sách token từ bên ngoài vào hoặc upload file text để đổi token mới hàng loạt.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Custom Textarea if mode === 'custom' */}
-        {mode === 'custom' && (
-          <div style={{ marginBottom: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-              <label className="neya-label" style={{ margin: 0 }}>
-                Nhập danh sách Token cần đổi (Mỗi dòng 1 token)
-              </label>
-
-              <label className="btn-neya btn-neya-ghost" style={{ padding: '4px 10px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <UploadCloud size={12} color="#00f2fe" /> Nạp file .txt
-                <input 
-                  type="file" 
-                  accept=".txt,text/plain" 
-                  style={{ display: 'none' }}
-                  onChange={handleFileUpload}
-                />
-              </label>
-            </div>
-
-            <textarea 
-              rows={4}
-              className="neya-textarea mono"
-              value={customTokens}
-              onChange={e => setCustomTokens(e.target.value)}
-              placeholder="Paste danh sách token cần đổi mới vào đây..."
-              style={{ fontSize: '12px' }}
-            />
-          </div>
-        )}
-
-        {/* Options & Action Button */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginTop: '10px' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', color: '#f5f7fc', fontWeight: 600 }}>
-            <input 
-              type="checkbox" 
-              checked={autoApply} 
-              onChange={e => setAutoApply(e.target.checked)}
-              style={{ width: '15px', height: '15px', accentColor: '#00f2fe' }}
-            />
-            Tự động cập nhật Token mới vào kho hệ thống (Apply to Token Pool)
-          </label>
-
-          <button 
-            type="button" 
-            onClick={handleStartChange}
-            disabled={loading}
-            className="btn-neya btn-neya-cyan"
-            style={{ padding: '9px 22px', fontSize: '13px' }}
+        {/* Tab Switcher */}
+        <div style={{
+          display: 'flex',
+          gap: '6px',
+          background: 'rgba(0, 0, 0, 0.4)',
+          padding: '4px',
+          borderRadius: '10px',
+          border: '1px solid rgba(255, 255, 255, 0.08)'
+        }}>
+          <button
+            type="button"
+            onClick={() => setActiveTab('profile')}
+            style={{
+              padding: '6px 14px',
+              borderRadius: '8px',
+              fontSize: '12px',
+              fontWeight: 700,
+              background: activeTab === 'profile' ? 'rgba(56, 189, 248, 0.2)' : 'transparent',
+              color: activeTab === 'profile' ? '#38bdf8' : '#94a3b8',
+              border: activeTab === 'profile' ? '1px solid rgba(56, 189, 248, 0.4)' : '1px solid transparent',
+              cursor: 'pointer'
+            }}
           >
-            <RefreshCw size={13} className={loading ? "spin-icon" : ""} />
-            {loading ? 'Đang tiến hành đổi token...' : 'Bắt đầu Đổi Token Mới (Handoff)'}
+            Đổi Tên &amp; Avatar Token
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('regen')}
+            style={{
+              padding: '6px 14px',
+              borderRadius: '8px',
+              fontSize: '12px',
+              fontWeight: 700,
+              background: activeTab === 'regen' ? 'rgba(56, 189, 248, 0.2)' : 'transparent',
+              color: activeTab === 'regen' ? '#38bdf8' : '#94a3b8',
+              border: activeTab === 'regen' ? '1px solid rgba(56, 189, 248, 0.4)' : '1px solid transparent',
+              cursor: 'pointer'
+            }}
+          >
+            Đổi Chuỗi Token (Handoff)
           </button>
         </div>
       </div>
 
-      {/* Results View */}
-      {results && (
-        <div className="glass-panel" style={{ padding: '22px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
-            <div>
-              <h4 style={{ fontSize: '15px', fontWeight: 800, color: '#f5f7fc' }}>
-                KẾT QUẢ ĐỔI TOKEN DISCORD ({results.total} tài khoản)
-              </h4>
-              <p style={{ fontSize: '12px', color: '#9ba4b5', marginTop: '2px' }}>
-                Thành công: <strong style={{ color: '#38ef7d' }}>{results.successCount}</strong> · Thất bại: <strong style={{ color: '#ff4b4b' }}>{results.failCount}</strong>
-              </p>
-            </div>
+      {/* ========================================================
+          TAB 1: ĐỔI TÊN & ĐỔI AVATAR TOKEN
+         ======================================================== */}
+      {activeTab === 'profile' && (
+        <div className="glass-panel" style={{ padding: '24px', borderRadius: '18px' }}>
+          <form onSubmit={handleUpdateProfile}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
+              {/* Form Controls Column */}
+              <div>
+                <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#f8fafc', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Edit3 size={15} color="#38bdf8" /> Thông tin cập nhật Token
+                </h4>
 
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-              <button 
-                type="button" 
-                onClick={() => setShowTokens(!showTokens)}
-                className="btn-neya btn-neya-ghost"
-                style={{ padding: '6px 12px', fontSize: '11px' }}
-              >
-                {showTokens ? <EyeOff size={12} /> : <Eye size={12} />} {showTokens ? 'Ẩn token' : 'Hiện token'}
-              </button>
+                {/* Select from pool or enter custom token */}
+                <div style={{ marginBottom: '16px' }}>
+                  <label className="neya-label">
+                    Chọn Token từ Kho hoặc Nhập Token
+                  </label>
+                  {sessions && sessions.length > 0 && (
+                    <select
+                      onChange={(e) => {
+                        if (e.target.value) setProfileToken(e.target.value);
+                      }}
+                      className="neya-input"
+                      style={{ width: '100%', marginBottom: '8px', fontSize: '12.5px' }}
+                    >
+                      <option value="">-- Chọn token từ danh sách đang có --</option>
+                      {sessions.map((s, idx) => (
+                        <option key={idx} value={s.token}>
+                          {s.customNick || s.tokenUsername || `Token #${idx + 1}`} ({s.token?.substring(0, 15)}...)
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  <input
+                    type="password"
+                    value={profileToken}
+                    onChange={(e) => setProfileToken(e.target.value)}
+                    placeholder="Hoặc dán Token Discord trực tiếp vào đây..."
+                    className="neya-input"
+                    style={{ width: '100%', fontFamily: 'var(--font-mono)', fontSize: '12.5px' }}
+                  />
+                </div>
 
-              <button 
-                type="button" 
-                onClick={handleCopyAllNew}
-                className="btn-neya btn-neya-ghost"
-                style={{ padding: '6px 12px', fontSize: '11px' }}
-              >
-                <Copy size={12} /> Copy tất cả token mới
-              </button>
+                {/* New Username */}
+                <div style={{ marginBottom: '16px' }}>
+                  <label className="neya-label">
+                    Tên hiển thị mới (Username)
+                  </label>
+                  <input
+                    type="text"
+                    value={profileUsername}
+                    onChange={(e) => setProfileUsername(e.target.value)}
+                    placeholder="Nhập username mới (Để trống nếu không đổi)..."
+                    className="neya-input"
+                    style={{ width: '100%', fontSize: '13px' }}
+                  />
+                </div>
 
-              <button 
-                type="button" 
-                onClick={handleExportNewTokens}
-                className="btn-neya btn-neya-primary"
-                style={{ padding: '6px 14px', fontSize: '11px' }}
-              >
-                <Download size={12} /> Tải file token mới (.txt)
-              </button>
-            </div>
-          </div>
+                {/* Password (required if changing username on Discord) */}
+                <div style={{ marginBottom: '16px' }}>
+                  <label className="neya-label">
+                    Mật khẩu Discord <span style={{ color: '#f59e0b', fontSize: '11px' }}>(Bắt buộc nếu đổi username)</span>
+                  </label>
+                  <input
+                    type="password"
+                    value={profilePassword}
+                    onChange={(e) => setProfilePassword(e.target.value)}
+                    placeholder="Mật khẩu tài khoản (Discord yêu cầu để đổi username)..."
+                    className="neya-input"
+                    style={{ width: '100%', fontSize: '13px' }}
+                  />
+                </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {results.results.map((r, idx) => (
-              <div 
-                key={idx}
-                style={{
+                {/* Bio / About Me */}
+                <div style={{ marginBottom: '16px' }}>
+                  <label className="neya-label">Tiểu sử (About Me / Bio)</label>
+                  <textarea
+                    rows={2}
+                    value={profileBio}
+                    onChange={(e) => setProfileBio(e.target.value)}
+                    placeholder="Giới thiệu bản thân, quote, link..."
+                    className="neya-input"
+                    style={{ width: '100%', fontSize: '12.5px', resize: 'vertical' }}
+                  />
+                </div>
+              </div>
+
+              {/* Avatar Upload & Profile Preview Column */}
+              <div>
+                <h4 style={{ fontSize: '15px', fontWeight: 700, color: '#f8fafc', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <ImageIcon size={15} color="#38bdf8" /> Đổi Avatar Ảnh Đại Diện
+                </h4>
+
+                {/* Upload File Input */}
+                <div style={{
+                  padding: '20px',
+                  borderRadius: '14px',
+                  border: '2px dashed rgba(255, 255, 255, 0.15)',
+                  background: 'rgba(255, 255, 255, 0.02)',
+                  textAlign: 'center',
+                  marginBottom: '18px',
+                  cursor: 'pointer'
+                }}>
+                  <input
+                    type="file"
+                    id="token-avatar-input"
+                    accept="image/*"
+                    onChange={handleAvatarFile}
+                    style={{ display: 'none' }}
+                  />
+                  <label htmlFor="token-avatar-input" style={{ cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                    <UploadCloud size={28} color="#38bdf8" />
+                    <span style={{ fontSize: '13px', fontWeight: 600, color: '#f8fafc' }}>
+                      Bấm để chọn ảnh đại diện mới
+                    </span>
+                    <span style={{ fontSize: '11px', color: '#64748b' }}>
+                      Hỗ trợ PNG, JPG, GIF, WEBP (Tối đa 8MB)
+                    </span>
+                  </label>
+                </div>
+
+                {/* Live Profile Card Preview */}
+                <div style={{
+                  borderRadius: '16px',
+                  background: '#11141c',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  padding: '16px',
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '10px 14px',
-                  background: r.success ? 'rgba(56, 239, 125, 0.04)' : 'rgba(255, 75, 75, 0.04)',
-                  border: r.success ? '1px solid rgba(56, 239, 125, 0.2)' : '1px solid rgba(255, 75, 75, 0.2)',
-                  borderRadius: '8px',
-                  gap: '12px',
-                  flexWrap: 'wrap'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: '160px' }}>
-                  <span className="mono" style={{ fontSize: '11px', color: '#616a7d', fontWeight: 700 }}>#{idx + 1}</span>
-                  <div>
-                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#f5f7fc' }}>
-                      {r.username ? `@${r.username}` : (r.userId ? `ID: ${r.userId}` : 'Tài khoản')}
+                  gap: '16px'
+                }}>
+                  <div style={{ position: 'relative', width: '64px', height: '64px', flexShrink: 0 }}>
+                    <img
+                      src={avatarPreview || "https://cdn.discordapp.com/embed/avatars/0.png"}
+                      alt="Avatar Preview"
+                      style={{
+                        width: '64px',
+                        height: '64px',
+                        borderRadius: '50%',
+                        objectFit: 'cover',
+                        border: '2px solid rgba(255, 255, 255, 0.2)'
+                      }}
+                    />
+                    <div style={{
+                      position: 'absolute',
+                      bottom: '0',
+                      right: '0',
+                      width: '14px',
+                      height: '14px',
+                      borderRadius: '50%',
+                      background: '#22c55e',
+                      border: '2px solid #11141c'
+                    }} />
+                  </div>
+
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: '15px', fontWeight: 800, color: '#f8fafc' }}>
+                      {profileUsername || 'Username Token'}
                     </div>
-                    <div style={{ fontSize: '10px', color: r.success ? '#38ef7d' : '#ff6b6b' }}>
-                      {r.success ? 'Đã cấp token mới thành công' : (r.error || 'Thất bại')}
+                    <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '2px' }}>
+                      {profileBio || 'Tiểu sử hồ sơ tài khoản Discord...'}
                     </div>
                   </div>
                 </div>
-
-                {r.success && r.newToken ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <code className="mono" style={{ fontSize: '11px', color: '#38ef7d', background: 'rgba(56, 239, 125, 0.08)', padding: '3px 8px', borderRadius: '4px' }}>
-                      {showTokens ? r.newToken : `${r.newToken.slice(0, 16)}...${r.newToken.slice(-8)}`}
-                    </code>
-                    <button 
-                      type="button"
-                      onClick={() => handleCopy(`new-${idx}`, r.newToken)}
-                      className="btn-neya btn-neya-ghost"
-                      style={{ padding: '4px 6px', fontSize: '10px' }}
-                      title="Copy token mới"
-                    >
-                      {copiedId === `new-${idx}` ? <Check size={11} color="#38ef7d" /> : <Copy size={11} />}
-                    </button>
-                  </div>
-                ) : (
-                  <div style={{ fontSize: '11px', color: '#ff6b6b', fontStyle: 'italic' }}>
-                    {r.error || 'Token không hợp lệ hoặc đã bị khóa'}
-                  </div>
-                )}
               </div>
-            ))}
-          </div>
+            </div>
+
+            {/* Status alerts */}
+            {profileStatus && (
+              <div style={{
+                marginTop: '20px',
+                padding: '12px 16px',
+                borderRadius: '10px',
+                background: profileStatus.ok ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+                border: profileStatus.ok ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)',
+                color: profileStatus.ok ? '#4ade80' : '#f87171',
+                fontSize: '13px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}>
+                {profileStatus.ok ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+                <span>{profileStatus.ok ? profileStatus.message : profileStatus.error}</span>
+              </div>
+            )}
+
+            {/* Submit Button */}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '24px' }}>
+              <button
+                type="submit"
+                disabled={profileLoading}
+                className="btn-neya btn-pill"
+                style={{
+                  padding: '11px 28px',
+                  fontSize: '13.5px',
+                  fontWeight: 700,
+                  background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+                  color: '#ffffff',
+                  border: 'none',
+                  boxShadow: '0 4px 18px rgba(2, 132, 199, 0.4)',
+                  cursor: profileLoading ? 'not-allowed' : 'pointer',
+                  opacity: profileLoading ? 0.7 : 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}
+              >
+                {profileLoading ? (
+                  <>
+                    <span className="spinning">⏳</span>
+                    <span>Đang cập nhật hồ sơ Token...</span>
+                  </>
+                ) : (
+                  <>
+                    <Check size={15} />
+                    <span>Lưu Thay Đổi Profile Token</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
         </div>
+      )}
+
+      {/* ========================================================
+          TAB 2: ĐỔI CHUỖI TOKEN (HANDOFF PROTOCOL)
+         ======================================================== */}
+      {activeTab === 'regen' && (
+        <>
+          {statusMsg && (
+            <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(56, 239, 125, 0.12)', border: '1px solid rgba(56, 239, 125, 0.35)', color: '#38ef7d', fontSize: '12px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <CheckCircle2 size={14} color="#38ef7d" /> {statusMsg}
+            </div>
+          )}
+
+          <div className="glass-panel" style={{ padding: '24px' }}>
+            <div style={{ display: 'flex', gap: '12px', marginBottom: '20px' }}>
+              <button
+                type="button"
+                className={`btn-neya btn-pill ${mode === 'pool' ? 'btn-neya-primary' : 'btn-neya-ghost'}`}
+                onClick={() => setMode('pool')}
+                style={{ padding: '8px 18px', fontSize: '13px' }}
+              >
+                <Key size={14} /> Dùng toàn bộ Token trong Kho ({sessions?.length || 0})
+              </button>
+
+              <button
+                type="button"
+                className={`btn-neya btn-pill ${mode === 'custom' ? 'btn-neya-primary' : 'btn-neya-ghost'}`}
+                onClick={() => setMode('custom')}
+                style={{ padding: '8px 18px', fontSize: '13px' }}
+              >
+                <Edit3 size={14} /> Nhập danh sách Token tự do
+              </button>
+            </div>
+
+            {mode === 'custom' && (
+              <div style={{ marginBottom: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <label className="neya-label">Danh sách Token Discord (Mỗi dòng 1 token)</label>
+                  <label style={{ fontSize: '12px', color: '#00f2fe', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <UploadCloud size={13} /> Tải file .txt
+                    <input type="file" accept=".txt" onChange={handleFileUpload} style={{ display: 'none' }} />
+                  </label>
+                </div>
+                <textarea
+                  className="neya-input mono"
+                  rows={6}
+                  value={customTokens}
+                  onChange={(e) => setCustomTokens(e.target.value)}
+                  placeholder="Dán danh sách token tại đây..."
+                  style={{ width: '100%', fontSize: '12px', padding: '12px' }}
+                />
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '16px' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#c5cdd9', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={autoApply}
+                  onChange={(e) => setAutoApply(e.target.checked)}
+                  style={{ width: '16px', height: '16px', accentColor: '#00f2fe' }}
+                />
+                Tự động thay thế Token mới vào các phiên treo voice / status hiện có
+              </label>
+
+              <button
+                type="button"
+                onClick={handleStartChange}
+                disabled={loading}
+                className="btn-neya btn-pill btn-neya-primary"
+                style={{ padding: '10px 24px', fontSize: '13px', fontWeight: 700 }}
+              >
+                {loading ? <span className="spinning">⏳ Đang xử lý...</span> : <><Play size={14} /> Tiến hành Đổi Token</>}
+              </button>
+            </div>
+          </div>
+
+          {/* Results table */}
+          {results && results.results && (
+            <div className="glass-panel" style={{ padding: '24px' }}>
+              <h4 style={{ fontSize: '16px', fontWeight: 700, color: '#f8fafc', marginBottom: '14px' }}>
+                Kết quả Đổi Token ({results.successCount} thành công, {results.failCount} thất bại)
+              </h4>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '400px', overflowY: 'auto' }}>
+                {results.results.map((r, idx) => (
+                  <div key={idx} style={{
+                    padding: '10px 14px',
+                    borderRadius: '8px',
+                    background: r.success ? 'rgba(34, 197, 94, 0.08)' : 'rgba(239, 68, 68, 0.08)',
+                    border: r.success ? '1px solid rgba(34, 197, 94, 0.2)' : '1px solid rgba(239, 68, 68, 0.2)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    fontSize: '12px'
+                  }}>
+                    <div>
+                      <span style={{ color: r.success ? '#4ade80' : '#f87171', fontWeight: 700 }}>
+                        {r.success ? '✓ THÀNH CÔNG' : '✗ THẤT BẠI'}
+                      </span>
+                      {r.newToken && (
+                        <code style={{ marginLeft: '12px', color: '#38bdf8' }}>
+                          {showTokens ? r.newToken : r.newToken.substring(0, 18) + '...'}
+                        </code>
+                      )}
+                      {r.error && <span style={{ marginLeft: '12px', color: '#f87171' }}>{r.error}</span>}
+                    </div>
+
+                    {r.newToken && (
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(idx, r.newToken)}
+                        className="btn-neya btn-pill btn-glow-ghost"
+                        style={{ padding: '4px 10px', fontSize: '11px' }}
+                      >
+                        {copiedId === idx ? <Check size={12} color="#10b981" /> : <Copy size={12} />}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

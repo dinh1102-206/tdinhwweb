@@ -14,6 +14,7 @@ import ConsoleView from './ConsoleView';
 import WebhookView from './WebhookView';
 import LockedFeatureGate from './LockedFeatureGate';
 import UsernameSniperView from './UsernameSniperView';
+import ServerScraperView from './ServerScraperView';
 import { 
   Key, 
   RefreshCw, 
@@ -34,7 +35,9 @@ import {
   Lock,
   Unlock,
   Zap,
-  Target
+  Target,
+  Server,
+  Compass
 } from 'lucide-react';
 
 export default function Dashboard({ 
@@ -44,7 +47,8 @@ export default function Dashboard({
   mobileSidebarOpen, 
   onCloseMobileSidebar,
   activeTab: propActiveTab,
-  onSelectTab: propOnSelectTab
+  onSelectTab: propOnSelectTab,
+  onNavigateOverview
 }) {
   const [internalTab, setInternalTab] = useState('tokens');
   const activeTab = propActiveTab || internalTab;
@@ -95,7 +99,7 @@ export default function Dashboard({
 
   // Kiểm tra trạng thái mở khóa của tính năng
   const isFeatureActive = (id) => {
-    if (['tokens', 'voice', 'credits', 'profile', 'admin'].includes(id)) return true;
+    if (['overview', 'tokens', 'voice', 'credits', 'profile', 'admin', 'scraper'].includes(id)) return true;
     if (isUserAdmin) return true;
     if (!featuresStatus) return false;
     return Boolean(featuresStatus?.features?.[id]?.unlocked);
@@ -119,6 +123,12 @@ export default function Dashboard({
 
   const navSections = [
     {
+      title: 'ĐIỀU HƯỚNG',
+      items: [
+        { id: 'overview', icon: <Compass size={14} color="#38bdf8" />, label: 'Tổng Quan (Overview)', badge: 'HOME', badgeColor: '#38bdf8', badgeBg: 'rgba(56, 189, 248, 0.12)' }
+      ]
+    },
+    {
       title: 'CORE SERVICES',
       items: [
         { id: 'tokens', icon: <Key size={14} />, label: 'Kho Token (Quản lý)', badge: sessions?.length ? `${sessions.length}` : null },
@@ -130,6 +140,7 @@ export default function Dashboard({
     {
       title: 'AUTOMATION & SECURITY',
       items: [
+        { id: 'scraper', icon: <Server size={14} color="#818cf8" />, label: 'Server Scraper', badge: 'PRO', badgeColor: '#818cf8', badgeBg: 'rgba(129, 140, 248, 0.15)' },
         { id: 'autobot', icon: <Bot size={14} />, label: 'AutoBot & Tương Tác' },
         { id: 'checker', icon: <ShieldCheck size={14} color="#10b981" />, label: 'Token Checker Pro' },
         { id: 'sniper', icon: <Target size={14} color="#f43f5e" />, label: 'Username Sniper', badge: 'PROXY', badgeColor: '#f43f5e', badgeBg: 'rgba(244, 63, 94, 0.15)' },
@@ -160,7 +171,7 @@ export default function Dashboard({
       };
     }
 
-    if (['tokens', 'voice', 'credits', 'profile', 'admin'].includes(item.id)) {
+    if (['overview', 'tokens', 'voice', 'credits', 'profile', 'admin', 'scraper'].includes(item.id)) {
       return null;
     }
 
@@ -179,6 +190,14 @@ export default function Dashboard({
   };
 
   const handleSelectTab = (id) => {
+    if (id === 'overview') {
+      if (onNavigateOverview) {
+        onNavigateOverview();
+      } else {
+        window.location.href = '/';
+      }
+      return;
+    }
     setActiveTab(id);
     if (onCloseMobileSidebar) onCloseMobileSidebar();
   };
@@ -351,6 +370,7 @@ export default function Dashboard({
         {activeTab === 'autobot' && renderLockedOrActiveView('autobot', <AutoBotView sessions={sessions} onRefreshSessions={fetchSessions} />)}
         {activeTab === 'checker' && renderLockedOrActiveView('checker', <TokenCheckerView sessions={sessions} />)}
         {activeTab === 'sniper' && renderLockedOrActiveView('sniper', <UsernameSniperView />)}
+        {activeTab === 'scraper' && <ServerScraperView />}
         {activeTab === 'console' && renderLockedOrActiveView('console', <ConsoleView sessions={sessions} />)}
         {activeTab === 'webhook' && renderLockedOrActiveView('webhook', <WebhookView sessions={sessions} onRefreshSessions={fetchSessions} />)}
         {activeTab === 'changer' && renderLockedOrActiveView('changer', <TokenChangerView sessions={sessions} onRefresh={fetchSessions} />)}
