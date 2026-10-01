@@ -307,6 +307,10 @@ class DiscordSession {
         }
       }
 
+      if (!validAppId && (this.rpcLargeImage || this.rpcSmallImage || this.rpcButton1Label)) {
+        validAppId = '1196417382218084422'; // Default Fallback Rich Presence Application ID
+      }
+
       if (validAppId) {
         a.application_id = validAppId;
       }

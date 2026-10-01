@@ -467,6 +467,104 @@ class UsernameSniperService {
     });
   }
 
+  /**
+   * Tự động sinh danh sách username Discord theo các mẫu được yêu cầu:
+   * - semi_3: 3 chữ/số kèm 1 dấu _ hoặc . (vd: j92_, .2jd, a_b9, 9x.k)
+   * - semi_1c: Các dấu . _ nhiều và 1 chữ hoặc số bất kỳ (vd: _._x, _1._, _._._z, ._.9)
+   * - 5c: 5 ký tự ngẫu nhiên (chữ hoặc số)
+   * - semi_4c: 4 chữ/số kèm 1 dấu _ hoặc . (tổng 5 ký tự)
+   * - prefix: Bắt đầu bằng tiền tố tùy chọn + hậu tố ngẫu nhiên
+   * - 3c / 4c: 3 hoặc 4 ký tự thuần chữ/số
+   */
+  generateUsernames({ mode = 'semi_3', count = 4, prefix = '', charset = 'all', length = 4, discordSafe = false } = {}) {
+    const letters = 'abcdefghijklmnopqrstuvwxyz';
+    const digits = '0123456789';
+    let charPool = letters + digits;
+    if (charset === 'letters') charPool = letters;
+    else if (charset === 'numbers') charPool = digits;
+
+    const getRandomChar = () => charPool[Math.floor(Math.random() * charPool.length)];
+    const getRandomSymbol = (isEdge = false) => {
+      if (discordSafe && isEdge) return '_';
+      return Math.random() > 0.5 ? '_' : '.';
+    };
+
+    const targetCount = Math.max(1, Math.min(200, Number(count) || 4));
+    const results = new Set();
+    let tries = 0;
+    const maxTries = targetCount * 30;
+
+    while (results.size < targetCount && tries < maxTries) {
+      tries++;
+      let name = '';
+
+      if (mode === 'semi_3') {
+        // 3 chữ cái hoặc số + 1 dấu _ hoặc . (độ dài 4)
+        let l = '';
+        for (let i = 0; i < 3; i++) l += getRandomChar();
+        const pos = Math.floor(Math.random() * 4);
+        const isEdge = (pos === 0 || pos === 3);
+        const sym = getRandomSymbol(isEdge);
+        name = l.slice(0, pos) + sym + l.slice(pos);
+      } 
+      else if (mode === 'semi_1c') {
+        // Nhiều dấu . và _ kèm đúng 1 chữ hoặc số bất kỳ
+        const len = Math.max(3, Math.min(6, Number(length) || 4));
+        const oneChar = getRandomChar();
+        const charPos = Math.floor(Math.random() * len);
+        const chars = [];
+        for (let i = 0; i < len; i++) {
+          if (i === charPos) {
+            chars.push(oneChar);
+          } else {
+            const isEdge = (i === 0 || i === len - 1);
+            const prev = chars[i - 1];
+            // Discord không cho phép 2 dấu chấm liên tiếp '..'
+            if (prev === '.') {
+              chars.push('_');
+            } else {
+              chars.push(getRandomSymbol(isEdge));
+            }
+          }
+        }
+        name = chars.join('');
+      } 
+      else if (mode === '5c') {
+        // 5 ký tự ngẫu nhiên
+        for (let i = 0; i < 5; i++) name += getRandomChar();
+      } 
+      else if (mode === 'semi_4c') {
+        // 4 chữ/số + 1 dấu _ hoặc . (độ dài 5)
+        let l = '';
+        for (let i = 0; i < 4; i++) l += getRandomChar();
+        const pos = Math.floor(Math.random() * 5);
+        const isEdge = (pos === 0 || pos === 4);
+        const sym = getRandomSymbol(isEdge);
+        name = l.slice(0, pos) + sym + l.slice(pos);
+      } 
+      else if (mode === 'prefix') {
+        // Tiền tố tự nhập + hậu tố ngẫu nhiên
+        const cleanPrefix = (prefix || 'td_').toLowerCase().replace(/[^a-z0-9_.]/g, '');
+        const sufLen = Math.max(1, Math.min(5, Number(length) || 2));
+        let suf = '';
+        for (let i = 0; i < sufLen; i++) suf += getRandomChar();
+        name = cleanPrefix + suf;
+      } 
+      else if (mode === '3c') {
+        for (let i = 0; i < 3; i++) name += getRandomChar();
+      } 
+      else if (mode === '4c') {
+        for (let i = 0; i < 4; i++) name += getRandomChar();
+      }
+
+      if (name && !name.includes('..')) {
+        results.add(name);
+      }
+    }
+
+    return Array.from(results);
+  }
+
   stopSniper() {
     this.status = 'stopped';
     if (this.timer) clearTimeout(this.timer);

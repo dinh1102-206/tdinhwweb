@@ -332,11 +332,11 @@ export default function StatusRpcView({ sessions, onRefresh }) {
 
     if (targetField === 'rpcLargeImage') setUploadingLarge(true);
     else setUploadingSmall(true);
-    setStatusMsg(`Đang tải ảnh "${file.name}" lên máy chủ...`);
+    setStatusMsg(`Đang tải ảnh "${file.name}" lên CDN Discord...`);
 
-    try {
-      const reader = new FileReader();
-      reader.onload = async (event) => {
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
         const base64Data = event.target.result;
         const res = await fetch('/api/upload-image', {
           method: 'POST',
@@ -350,17 +350,22 @@ export default function StatusRpcView({ sessions, onRefresh }) {
         if (!res.ok) throw new Error(data.error || 'Tải ảnh lên thất bại');
         
         handleChange(targetField, data.url);
-        setStatusMsg(`✅ Đã tải ảnh lên thành công: ${data.fileName}`);
+        setStatusMsg(`✅ Đã tải ảnh lên CDN thành công: ${data.fileName}`);
         setTimeout(() => setStatusMsg(''), 4000);
-      };
-      reader.readAsDataURL(file);
-    } catch (err) {
-      setErrorMsg('Lỗi tải ảnh: ' + err.message);
-    } finally {
+      } catch (err) {
+        setErrorMsg('Lỗi tải ảnh: ' + err.message);
+      } finally {
+        if (targetField === 'rpcLargeImage') setUploadingLarge(false);
+        else setUploadingSmall(false);
+      }
+    };
+    reader.onerror = () => {
+      setErrorMsg('Không thể đọc file ảnh từ máy tính.');
       if (targetField === 'rpcLargeImage') setUploadingLarge(false);
       else setUploadingSmall(false);
-      e.target.value = '';
-    }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   // Áp dụng mẫu cấu hình (Preset hoặc Mẫu cá nhân)
@@ -1748,6 +1753,7 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                             onChange={async (e) => {
                               const file = e.target.files?.[0];
                               if (!file) return;
+                              setStatusMsg(`Đang tải ảnh "${file.name}" lên CDN...`);
                               const reader = new FileReader();
                               reader.onload = async (ev) => {
                                 try {
@@ -1762,9 +1768,14 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                                     handleChange('rpcImageList', curr ? `${curr}\n${data.url}` : data.url);
                                     setStatusMsg(`✅ Đã thêm ảnh vào danh sách đổi ảnh: ${data.fileName}`);
                                     setTimeout(() => setStatusMsg(''), 3000);
+                                  } else {
+                                    setErrorMsg(data.error || 'Lỗi tải ảnh');
                                   }
-                                } catch (_) {}
+                                } catch (err) {
+                                  setErrorMsg('Lỗi tải ảnh: ' + err.message);
+                                }
                               };
+                              reader.onerror = () => setErrorMsg('Lỗi đọc file ảnh từ máy');
                               reader.readAsDataURL(file);
                               e.target.value = '';
                             }}

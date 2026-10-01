@@ -842,10 +842,27 @@ app.post('/api/sniper/stop', requireAuth, (req, res) => {
   res.json({ ok: true, data: usernameSniperService.getStatus() });
 });
 
+app.post('/api/sniper/generate', requireAuth, (req, res) => {
+  try {
+    const { mode, count, prefix, charset, length, discordSafe } = req.body || {};
+    const usernames = usernameSniperService.generateUsernames({
+      mode,
+      count: Number(count) || 4,
+      prefix,
+      charset,
+      length: Number(length) || 4,
+      discordSafe: Boolean(discordSafe)
+    });
+    res.json({ ok: true, usernames });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ---------------------------------------------------------------------------
-// IMAGE UPLOAD API (Lưu ảnh trực tiếp cho RPC Assets)
+// IMAGE UPLOAD API (Lưu ảnh máy chủ + CDN Catbox vĩnh viễn cho Discord RPC)
 // ---------------------------------------------------------------------------
-app.post('/api/upload-image', requireAuth, (req, res) => {
+app.post('/api/upload-image', requireAuth, async (req, res) => {
   try {
     const { image, filename } = req.body || {};
     if (!image) return res.status(400).json({ error: 'Vui lòng cung cấp dữ liệu hình ảnh' });
@@ -853,9 +870,11 @@ app.post('/api/upload-image', requireAuth, (req, res) => {
     const matches = image.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
     let buffer;
     let ext = 'png';
+    let mimeType = 'image/png';
 
     if (matches && matches.length === 3) {
       const mime = matches[1].toLowerCase();
+      mimeType = mime;
       if (mime.includes('jpeg') || mime.includes('jpg')) ext = 'jpg';
       else if (mime.includes('gif')) ext = 'gif';
       else if (mime.includes('webp')) ext = 'webp';
@@ -878,11 +897,38 @@ app.post('/api/upload-image', requireAuth, (req, res) => {
     const relativeUrl = `/public/uploads/${safeName}`;
     const host = req.get('host') || 'localhost:3000';
     const protocol = req.protocol === 'https' || req.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
-    const fullUrl = `${protocol}://${host}${relativeUrl}`;
+    const localFullUrl = `${protocol}://${host}${relativeUrl}`;
+
+    // Upload to Catbox CDN so image is 100% accessible to Discord cloud image proxy
+    let publicCdnUrl = null;
+    try {
+      const blob = new Blob([buffer], { type: mimeType });
+      const form = new FormData();
+      form.append('reqtype', 'fileupload');
+      form.append('fileToUpload', blob, safeName);
+
+      const catboxRes = await fetch('https://catbox.moe/user/api.php', {
+        method: 'POST',
+        body: form,
+        signal: AbortSignal.timeout(10000)
+      });
+      if (catboxRes.ok) {
+        const text = (await catboxRes.text()).trim();
+        if (text.startsWith('http')) {
+          publicCdnUrl = text;
+        }
+      }
+    } catch (cErr) {
+      console.warn('Catbox upload fallback:', cErr.message);
+    }
+
+    const finalUrl = publicCdnUrl || localFullUrl;
 
     res.json({
       ok: true,
-      url: fullUrl,
+      url: finalUrl,
+      publicUrl: publicCdnUrl,
+      localUrl: localFullUrl,
       relativeUrl,
       fileName: safeName
     });
