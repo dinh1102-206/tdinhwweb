@@ -39,7 +39,8 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.json());
+app.use(express.json({ limit: '20mb' }));
+app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 app.use(
   session({
     secret: SESSION_SECRET || 'dev_secret_change_me',
@@ -607,6 +608,9 @@ function parseSessionBody(body) {
     rpcButton1Url: b.rpcButton1Url || '',
     rpcButton2Label: b.rpcButton2Label || '',
     rpcButton2Url: b.rpcButton2Url || '',
+    rpcRotateImages: b.rpcRotateImages === true || b.rpcRotateImages === 'true',
+    rpcImageList: Array.isArray(b.rpcImageList) ? b.rpcImageList : (b.rpcImageList ? String(b.rpcImageList).split(/\r?\n/).map(s=>s.trim()).filter(Boolean) : []),
+    rpcImageInterval: Math.max(3, Number(b.rpcImageInterval) || 5),
     guildId: b.guildId || '',
     channelId: b.channelId || '',
     textChannelId: b.textChannelId || '',
@@ -723,6 +727,32 @@ app.post('/api/sessions/stop-all', requireAuth, (req, res) => {
 app.post('/api/sessions/clear-rpc', requireAuth, (req, res) => {
   const isSuper = db.isSuperOwner(req.session.discordId);
   const count = sessionManager.clearRpcAll(req.session.discordId, isSuper);
+
+  // Xóa trắng cấu hình RPC đã lưu của user trong DB để khi reload trang không bị khôi phục lại
+  const user = db.getUser(req.session.discordId);
+  if (user && user.config) {
+    const clearedConfig = {
+      ...user.config,
+      rpcName: '',
+      rpcDetails: '',
+      rpcState: '',
+      rpcAppId: '',
+      rpcLargeImage: '',
+      rpcLargeText: '',
+      rpcSmallImage: '',
+      rpcSmallText: '',
+      rpcStreamUrl: '',
+      rpcButton1Label: '',
+      rpcButton1Url: '',
+      rpcButton2Label: '',
+      rpcButton2Url: '',
+      rpcTimeMode: 'none',
+      rpcRotateImages: false,
+      rpcImageList: []
+    };
+    db.updateUser(req.session.discordId, { config: clearedConfig });
+  }
+
   res.json({ ok: true, count, message: `Đã gửi lệnh xóa sạch RPC & Activity cho ${count} token!` });
 });
 
@@ -775,6 +805,115 @@ app.post('/api/bot-vr/update', requireAuth, (req, res) => {
   const { status, customText } = req.body || {};
   botVrService.updatePresence(status, customText);
   res.json({ ok: true, data: botVrService.getStatus() });
+});
+
+// ---------------------------------------------------------------------------
+// IMAGE UPLOAD API (Lưu ảnh trực tiếp cho RPC Assets)
+// ---------------------------------------------------------------------------
+app.post('/api/upload-image', requireAuth, (req, res) => {
+  try {
+    const { image, filename } = req.body || {};
+    if (!image) return res.status(400).json({ error: 'Vui lòng cung cấp dữ liệu hình ảnh' });
+
+    const matches = image.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+    let buffer;
+    let ext = 'png';
+
+    if (matches && matches.length === 3) {
+      const mime = matches[1].toLowerCase();
+      if (mime.includes('jpeg') || mime.includes('jpg')) ext = 'jpg';
+      else if (mime.includes('gif')) ext = 'gif';
+      else if (mime.includes('webp')) ext = 'webp';
+      else if (mime.includes('svg')) ext = 'svg';
+      buffer = Buffer.from(matches[2], 'base64');
+    } else {
+      buffer = Buffer.from(image, 'base64');
+    }
+
+    const uploadsDir = path.join(__dirname, 'public', 'uploads');
+    if (!fs.existsSync(uploadsDir)) {
+      fs.mkdirSync(uploadsDir, { recursive: true });
+    }
+
+    const cleanBase = filename ? path.parse(filename).name.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30) : 'rpc_asset';
+    const safeName = `${cleanBase}_${Date.now()}.${ext}`;
+    const filePath = path.join(uploadsDir, safeName);
+    fs.writeFileSync(filePath, buffer);
+
+    const relativeUrl = `/public/uploads/${safeName}`;
+    const host = req.get('host') || 'localhost:3000';
+    const protocol = req.protocol === 'https' || req.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
+    const fullUrl = `${protocol}://${host}${relativeUrl}`;
+
+    res.json({
+      ok: true,
+      url: fullUrl,
+      relativeUrl,
+      fileName: safeName
+    });
+  } catch (err) {
+    console.error('Lỗi upload ảnh:', err);
+    res.status(500).json({ error: 'Không thể lưu hình ảnh: ' + err.message });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// CUSTOM RPC TEMPLATES API (Kho Mẫu Của Người Dùng)
+// ---------------------------------------------------------------------------
+app.get('/api/rpc-templates', requireAuth, (req, res) => {
+  const user = db.getUser(req.session.discordId);
+  const templates = (user && Array.isArray(user.customTemplates)) ? user.customTemplates : [];
+  res.json({ ok: true, templates });
+});
+
+app.post('/api/rpc-templates', requireAuth, (req, res) => {
+  try {
+    const { id, name, icon, config } = req.body || {};
+    if (!name || !config) {
+      return res.status(400).json({ error: 'Tên mẫu và dữ liệu cấu hình là bắt buộc' });
+    }
+
+    const user = db.getUser(req.session.discordId);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    const currentList = Array.isArray(user.customTemplates) ? [...user.customTemplates] : [];
+    const templateId = id || 'tpl_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+
+    const newTemplate = {
+      id: templateId,
+      name: String(name).slice(0, 50),
+      icon: icon || 'Sparkles',
+      createdAt: new Date().toISOString(),
+      config
+    };
+
+    const existingIndex = currentList.findIndex(t => t.id === templateId);
+    if (existingIndex >= 0) {
+      currentList[existingIndex] = newTemplate;
+    } else {
+      currentList.unshift(newTemplate);
+    }
+
+    const updated = db.updateUser(req.session.discordId, { customTemplates: currentList });
+    res.json({ ok: true, template: newTemplate, templates: updated ? updated.customTemplates : currentList });
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi lưu mẫu: ' + err.message });
+  }
+});
+
+app.delete('/api/rpc-templates/:id', requireAuth, (req, res) => {
+  try {
+    const user = db.getUser(req.session.discordId);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+
+    const currentList = Array.isArray(user.customTemplates) ? user.customTemplates : [];
+    const filtered = currentList.filter(t => t.id !== req.params.id);
+
+    const updated = db.updateUser(req.session.discordId, { customTemplates: filtered });
+    res.json({ ok: true, templates: updated ? updated.customTemplates : filtered });
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi xóa mẫu: ' + err.message });
+  }
 });
 
 // ---------------------------------------------------------------------------

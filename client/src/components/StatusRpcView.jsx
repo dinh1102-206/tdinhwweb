@@ -26,7 +26,14 @@ import {
   Eye,
   Smartphone,
   Bot,
-  Key
+  Key,
+  UploadCloud,
+  Download,
+  Plus,
+  FolderPlus,
+  Layers,
+  FileJson,
+  X
 } from 'lucide-react';
 
 // Huy hiệu kính VR màu xanh chuẩn Discord Gateway Identify
@@ -132,24 +139,27 @@ export default function StatusRpcView({ sessions, onRefresh }) {
     device: 'vr',
     status: 'vr', // 'vr' | 'online' | 'idle' | 'dnd' | 'invisible'
     customStatus: 'chill with tdintasked',
-    rpcName: 'VRChat Meta Quest',
+    rpcName: 'Claude Fable 5',
     rpcType: 0,
-    rpcDetails: 'Oculus VR · Cyber Lounge',
-    rpcState: 'In Party (5/10)',
-    rpcAppId: '438122941302374400',
-    rpcLargeImage: 'https://images.unsplash.com/photo-1622979135225-d2ba269bc1bd?w=150&auto=format&fit=crop',
-    rpcLargeText: 'Meta Quest 2 VR',
-    rpcSmallImage: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=100&auto=format&fit=crop',
-    rpcSmallText: 'Verified VR Player',
-    rpcTimeMode: 'custom_hours', // 'custom_hours' | 'live' | 'none'
+    rpcDetails: 'Generating Artifacts & Neural Code',
+    rpcState: 'Prompt: Claude 3.5 Sonnet / Fable 5',
+    rpcAppId: '1196417382218084422',
+    rpcLargeImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500&auto=format&fit=crop',
+    rpcLargeText: 'Claude Fable 5 (Anthropic)',
+    rpcSmallImage: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=200&auto=format&fit=crop',
+    rpcSmallText: 'Anthropic AI Model',
+    rpcTimeMode: 'live', // 'custom_hours' | 'live' | 'none'
     rpcCustomHours: '12938194812',
     rpcStreamUrl: 'https://twitch.tv/discord',
-    rpcPartyCurrent: 5,
-    rpcPartyMax: 10,
-    rpcButton1Label: 'Tham gia VR World',
-    rpcButton1Url: 'https://discord.gg',
-    rpcButton2Label: 'tdintasked Web',
-    rpcButton2Url: 'https://neya.bar'
+    rpcPartyCurrent: null,
+    rpcPartyMax: null,
+    rpcButton1Label: 'Trò Chuyện Claude',
+    rpcButton1Url: 'https://claude.ai',
+    rpcButton2Label: 'Anthropic Research',
+    rpcButton2Url: 'https://anthropic.com',
+    rpcRotateImages: false,
+    rpcImageInterval: 5,
+    rpcImageList: ''
   });
 
   const [clearFirst, setClearFirst] = useState(true);
@@ -157,6 +167,15 @@ export default function StatusRpcView({ sessions, onRefresh }) {
   const [clearing, setClearing] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+
+  // States tải ảnh lên & Quản lý Kho Mẫu (Templates)
+  const [uploadingLarge, setUploadingLarge] = useState(false);
+  const [uploadingSmall, setUploadingSmall] = useState(false);
+  const [customTemplates, setCustomTemplates] = useState([]);
+  const [activeTemplateTab, setActiveTemplateTab] = useState('builtIn'); // 'builtIn' | 'custom'
+  const [newTemplateName, setNewTemplateName] = useState('');
+  const [showSaveModal, setShowSaveModal] = useState(false);
+  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
 
   // States riêng biệt cho BOT TOKEN VR (Độc lập, không lưu vào sessions.json)
   const [botTokenInput, setBotTokenInput] = useState('');
@@ -173,6 +192,58 @@ export default function StatusRpcView({ sessions, onRefresh }) {
   });
   const [loadingBot, setLoadingBot] = useState(false);
   const [botFeedback, setBotFeedback] = useState('');
+
+  // Lấy danh sách mẫu người dùng từ server hoặc localStorage
+  const fetchTemplates = async () => {
+    try {
+      const res = await fetch('/api/rpc-templates');
+      if (res.ok) {
+        const d = await res.json();
+        if (d.ok && Array.isArray(d.templates)) {
+          setCustomTemplates(d.templates);
+          return;
+        }
+      }
+    } catch (_) {}
+    try {
+      const local = localStorage.getItem('neya_rpc_templates');
+      if (local) setCustomTemplates(JSON.parse(local));
+    } catch (_) {}
+  };
+
+  useEffect(() => {
+    fetchTemplates();
+  }, []);
+
+  // Live cycle image khi bật xoay ảnh 5s
+  useEffect(() => {
+    if (!formData.rpcRotateImages) return;
+    const list = String(formData.rpcImageList || '')
+      .split('\n')
+      .map(s => s.trim())
+      .filter(Boolean);
+    if (list.length <= 1) return;
+
+    const intervalTime = Math.max(3, Number(formData.rpcImageInterval) || 5) * 1000;
+    const timer = setInterval(() => {
+      setCurrentSlideIndex(prev => (prev + 1) % list.length);
+    }, intervalTime);
+    return () => clearInterval(timer);
+  }, [formData.rpcRotateImages, formData.rpcImageList, formData.rpcImageInterval]);
+
+  // Ảnh hiển thị thực tế (nếu bật xoay ảnh thì hiển thị ảnh theo slide hiện tại)
+  const displayLargeImage = (() => {
+    if (formData.rpcRotateImages) {
+      const list = String(formData.rpcImageList || '')
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+      if (list.length > 0) {
+        return list[currentSlideIndex % list.length];
+      }
+    }
+    return formData.rpcLargeImage;
+  })();
 
   // Lấy trạng thái Bot VR Runner độc lập
   const fetchBotVr = async () => {
@@ -225,6 +296,9 @@ export default function StatusRpcView({ sessions, onRefresh }) {
             rpcButton1Url: c.rpcButton1Url || prev.rpcButton1Url,
             rpcButton2Label: c.rpcButton2Label || prev.rpcButton2Label,
             rpcButton2Url: c.rpcButton2Url || prev.rpcButton2Url,
+            rpcRotateImages: Boolean(c.rpcRotateImages),
+            rpcImageInterval: c.rpcImageInterval != null ? Number(c.rpcImageInterval) : prev.rpcImageInterval,
+            rpcImageList: Array.isArray(c.rpcImageList) ? c.rpcImageList.join('\n') : (c.rpcImageList || prev.rpcImageList)
           }));
         }
       })
@@ -243,7 +317,57 @@ export default function StatusRpcView({ sessions, onRefresh }) {
     }
   };
 
+  // Upload hình ảnh lên máy chủ trực tiếp
+  const handleImageUpload = async (e, targetField) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert('Vui lòng chọn file hình ảnh (PNG, JPG, GIF, WebP)!');
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      alert('Dung lượng ảnh tối đa 15MB!');
+      return;
+    }
+
+    if (targetField === 'rpcLargeImage') setUploadingLarge(true);
+    else setUploadingSmall(true);
+    setStatusMsg(`Đang tải ảnh "${file.name}" lên máy chủ...`);
+
+    try {
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        const base64Data = event.target.result;
+        const res = await fetch('/api/upload-image', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            image: base64Data,
+            filename: file.name
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Tải ảnh lên thất bại');
+        
+        handleChange(targetField, data.url);
+        setStatusMsg(`✅ Đã tải ảnh lên thành công: ${data.fileName}`);
+        setTimeout(() => setStatusMsg(''), 4000);
+      };
+      reader.readAsDataURL(file);
+    } catch (err) {
+      setErrorMsg('Lỗi tải ảnh: ' + err.message);
+    } finally {
+      if (targetField === 'rpcLargeImage') setUploadingLarge(false);
+      else setUploadingSmall(false);
+      e.target.value = '';
+    }
+  };
+
+  // Áp dụng mẫu cấu hình (Preset hoặc Mẫu cá nhân)
   const applyPreset = (preset) => {
+    const listRaw = preset.rpcImageList;
+    const listStr = Array.isArray(listRaw) ? listRaw.join('\n') : (typeof listRaw === 'string' ? listRaw : '');
+
     setFormData(prev => ({
       ...prev,
       status: preset.status || prev.status,
@@ -263,10 +387,116 @@ export default function StatusRpcView({ sessions, onRefresh }) {
       rpcButton1Url: preset.rpcButton1Url || '',
       rpcButton2Label: preset.rpcButton2Label || '',
       rpcButton2Url: preset.rpcButton2Url || '',
+      rpcRotateImages: Boolean(preset.rpcRotateImages),
+      rpcImageInterval: Number(preset.rpcImageInterval) || 5,
+      rpcImageList: listStr
     }));
+    setStatusMsg(`✨ Đã nạp mẫu: "${preset.label || preset.name}"! Nhấn "Lưu & Áp Dụng" để kích hoạt.`);
+    setTimeout(() => setStatusMsg(''), 4500);
   };
 
-  // Xóa sạch RPC cũ / Reset Presence
+  // Lưu cấu hình hiện tại thành mẫu tùy chỉnh
+  const handleSaveCurrentAsTemplate = async () => {
+    const name = newTemplateName.trim();
+    if (!name) {
+      alert('Vui lòng nhập tên cho mẫu của bạn!');
+      return;
+    }
+
+    const templateData = {
+      name,
+      config: { ...formData }
+    };
+
+    try {
+      const res = await fetch('/api/rpc-templates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(templateData)
+      });
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.templates)) {
+        setCustomTemplates(data.templates);
+      } else {
+        const updated = [{ id: 'tpl_' + Date.now(), name, config: { ...formData } }, ...customTemplates];
+        setCustomTemplates(updated);
+        localStorage.setItem('neya_rpc_templates', JSON.stringify(updated));
+      }
+      setNewTemplateName('');
+      setShowSaveModal(false);
+      setActiveTemplateTab('custom');
+      setStatusMsg(`🎉 Đã lưu thành công mẫu "${name}" vào Kho Mẫu Của Bạn!`);
+      setTimeout(() => setStatusMsg(''), 4000);
+    } catch (err) {
+      alert('Lỗi lưu mẫu: ' + err.message);
+    }
+  };
+
+  // Xóa mẫu cá nhân
+  const handleDeleteTemplate = async (templateId, templateName) => {
+    if (!confirm(`Bạn có chắc muốn xóa mẫu "${templateName}" khỏi danh sách?`)) return;
+    try {
+      await fetch(`/api/rpc-templates/${templateId}`, { method: 'DELETE' });
+      const updated = customTemplates.filter(t => t.id !== templateId);
+      setCustomTemplates(updated);
+      localStorage.setItem('neya_rpc_templates', JSON.stringify(updated));
+      setStatusMsg(`Đã xóa mẫu "${templateName}"`);
+      setTimeout(() => setStatusMsg(''), 3000);
+    } catch (err) {
+      alert('Lỗi xóa mẫu: ' + err.message);
+    }
+  };
+
+  // Xuất file mẫu JSON về máy tính
+  const handleExportTemplateFile = () => {
+    const exportData = {
+      app: 'tdintasked-web',
+      version: '2.0',
+      exportedAt: new Date().toISOString(),
+      template: {
+        name: formData.rpcName || 'Custom Rich Presence',
+        config: { ...formData }
+      }
+    };
+    const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rpc-template-${(formData.rpcName || 'neya').toLowerCase().replace(/[^a-z0-9]/g, '_')}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatusMsg('📥 Đã tải file mẫu .json về máy tính!');
+    setTimeout(() => setStatusMsg(''), 3000);
+  };
+
+  // Tải file mẫu JSON từ máy tính lên
+  const handleImportTemplateFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const parsed = JSON.parse(event.target.result);
+        const configToApply = parsed.template?.config || parsed.config || parsed;
+        if (!configToApply || typeof configToApply !== 'object') {
+          throw new Error('Định dạng file mẫu JSON không đúng!');
+        }
+        applyPreset({
+          label: parsed.template?.name || parsed.name || file.name.replace('.json', ''),
+          ...configToApply
+        });
+        setStatusMsg(`📥 Đã tải lên và áp dụng mẫu từ file "${file.name}"!`);
+        setTimeout(() => setStatusMsg(''), 4500);
+      } catch (err) {
+        alert('Không thể đọc file mẫu: ' + err.message);
+      } finally {
+        e.target.value = '';
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  // Xóa sạch RPC cũ / Reset Presence triệt để
   const handleClearAllRpc = async () => {
     if (!confirm('Bạn có chắc muốn XÓA SẠCH toàn bộ Rich Presence & Activity đang treo trên Discord không?')) return;
     setClearing(true);
@@ -277,8 +507,7 @@ export default function StatusRpcView({ sessions, onRefresh }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Lỗi khi xóa RPC');
       
-      setFormData(prev => ({
-        ...prev,
+      const emptyState = {
         rpcName: '',
         rpcDetails: '',
         rpcState: '',
@@ -291,11 +520,25 @@ export default function StatusRpcView({ sessions, onRefresh }) {
         rpcButton1Url: '',
         rpcButton2Label: '',
         rpcButton2Url: '',
-        rpcTimeMode: 'none'
+        rpcTimeMode: 'none',
+        rpcRotateImages: false,
+        rpcImageList: ''
+      };
+
+      setFormData(prev => ({
+        ...prev,
+        ...emptyState
       }));
 
+      // Đồng bộ xóa trắng vào config database
+      await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(emptyState)
+      });
+
       if (onRefresh) await onRefresh();
-      setStatusMsg('✅ Đã xóa sạch toàn bộ Rich Presence & Game Activity cũ khỏi Discord Gateway!');
+      setStatusMsg('✅ Đã xóa sạch toàn bộ Rich Presence & Game Activity cũ khỏi Discord Gateway & Database!');
       setTimeout(() => setStatusMsg(''), 5000);
     } catch (err) {
       setErrorMsg('Lỗi: ' + err.message);
@@ -409,7 +652,95 @@ export default function StatusRpcView({ sessions, onRefresh }) {
 
   const presets = [
     {
+      id: 'claude_fable_5',
+      label: 'Claude Fable 5',
+      desc: 'AI Neural Code & Artifacts',
+      badge: 'Anthropic AI',
+      badgeColor: '#a855f7',
+      icon: <Bot size={14} color="#a855f7" />,
+      status: 'online',
+      device: 'desktop',
+      rpcName: 'Claude Fable 5',
+      rpcAppId: '1196417382218084422',
+      rpcType: 0,
+      rpcDetails: 'Generating Artifacts & Neural Code',
+      rpcState: 'Prompt: Claude 3.5 Sonnet / Fable 5',
+      rpcLargeImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500&auto=format&fit=crop',
+      rpcLargeText: 'Claude Fable 5 (Anthropic)',
+      rpcSmallImage: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=200&auto=format&fit=crop',
+      rpcSmallText: 'Anthropic AI Model',
+      rpcTimeMode: 'live',
+      rpcButton1Label: 'Trò Chuyện Claude',
+      rpcButton1Url: 'https://claude.ai',
+      rpcButton2Label: 'Anthropic AI',
+      rpcButton2Url: 'https://anthropic.com',
+      rpcRotateImages: false
+    },
+    {
+      id: 'vs_code_dev',
+      label: 'VS Code Dev',
+      desc: 'Workspace: tdintasked-web',
+      badge: 'Code Editor',
+      badgeColor: '#38bdf8',
+      icon: <Code2 size={14} color="#38bdf8" />,
+      status: 'online',
+      device: 'desktop',
+      rpcName: 'Visual Studio Code',
+      rpcAppId: '383226320970055681',
+      rpcType: 0,
+      rpcDetails: 'Workspace: tdintasked-web',
+      rpcState: 'Editing server.js:450 (Node.js)',
+      rpcLargeImage: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&auto=format&fit=crop',
+      rpcLargeText: 'Visual Studio Code',
+      rpcSmallImage: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=200&auto=format&fit=crop',
+      rpcSmallText: 'Node.js / React 19',
+      rpcTimeMode: 'live',
+      rpcButton1Label: 'Xem Repository',
+      rpcButton1Url: 'https://github.com',
+      rpcButton2Label: 'tdintasked Web',
+      rpcButton2Url: 'https://neya.bar',
+      rpcRotateImages: false
+    },
+    {
+      id: 'tdinh_rotating_5s',
+      label: 'tdinh (5s Đổi Ảnh 1 Lần)',
+      desc: 'Slideshow đổi ảnh tự động mỗi 5s',
+      badge: '5s Rotating Slideshow',
+      badgeColor: '#22c55e',
+      icon: <Sparkles size={14} color="#22c55e" />,
+      status: 'vr',
+      device: 'vr',
+      rpcName: 'tdintasked Cyber Lounge',
+      rpcAppId: '438122941302374400',
+      rpcType: 0,
+      rpcDetails: 'tdinh VIP Matrix Club',
+      rpcState: 'Slideshow: 5s / Image Frame',
+      rpcLargeImage: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500&auto=format&fit=crop',
+      rpcLargeText: 'tdinh Cyber Specials',
+      rpcSmallImage: 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=200&auto=format&fit=crop',
+      rpcSmallText: 'tdintasked Verified VR',
+      rpcTimeMode: 'custom_hours',
+      rpcCustomHours: '12938194812',
+      rpcButton1Label: 'Ghé Thăm tdinh',
+      rpcButton1Url: 'https://discord.gg',
+      rpcButton2Label: 'tdintasked Web',
+      rpcButton2Url: 'https://neya.bar',
+      rpcRotateImages: true,
+      rpcImageInterval: 5,
+      rpcImageList: [
+        'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=500&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=500&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1563089145-599997674d42?w=500&auto=format&fit=crop'
+      ]
+    },
+    {
+      id: 'vrchat_meta_quest',
       label: 'VRChat Meta Quest',
+      desc: 'Oculus VR Cyber Lounge',
+      badge: 'Meta VR Kính Xanh',
+      badgeColor: '#23a55a',
       icon: <VrHeadsetBadge size={14} />,
       status: 'vr',
       device: 'vr',
@@ -425,10 +756,15 @@ export default function StatusRpcView({ sessions, onRefresh }) {
       rpcTimeMode: 'custom_hours',
       rpcCustomHours: '12938194812',
       rpcButton1Label: 'Vào Phòng VR',
-      rpcButton1Url: 'https://discord.gg'
+      rpcButton1Url: 'https://discord.gg',
+      rpcRotateImages: false
     },
     {
+      id: 'valorant_radiant',
       label: 'VALORANT Radiant',
+      desc: 'Competitive Ascent · Match Point',
+      badge: 'Game Ranked',
+      badgeColor: '#f43f5e',
       icon: <Crosshair size={13} color="#f43f5e" />,
       status: 'dnd',
       device: 'desktop',
@@ -444,28 +780,15 @@ export default function StatusRpcView({ sessions, onRefresh }) {
       rpcTimeMode: 'custom_hours',
       rpcCustomHours: '999999',
       rpcButton1Label: 'Xem Trận Đấu',
-      rpcButton1Url: 'https://discord.gg'
+      rpcButton1Url: 'https://discord.gg',
+      rpcRotateImages: false
     },
     {
-      label: 'VS Code Dev',
-      icon: <Code2 size={13} color="#38bdf8" />,
-      status: 'online',
-      device: 'desktop',
-      rpcName: 'Visual Studio Code',
-      rpcAppId: '383226320970055681',
-      rpcType: 0,
-      rpcDetails: 'Workspace: tdintasked',
-      rpcState: 'Editing server.js',
-      rpcLargeImage: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=150&auto=format&fit=crop',
-      rpcLargeText: 'Visual Studio Code',
-      rpcSmallImage: '',
-      rpcSmallText: '',
-      rpcTimeMode: 'live',
-      rpcButton1Label: 'View Repository',
-      rpcButton1Url: 'https://github.com'
-    },
-    {
+      id: 'spotify_phonk',
       label: 'Spotify Phonk',
+      desc: 'tdintasked Dark Cyber Phonk',
+      badge: 'Music Streaming',
+      badgeColor: '#10b981',
       icon: <Music size={13} color="#10b981" />,
       status: 'online',
       device: 'desktop',
@@ -480,7 +803,8 @@ export default function StatusRpcView({ sessions, onRefresh }) {
       rpcSmallText: '',
       rpcTimeMode: 'live',
       rpcButton1Label: 'Nghe Cùng Trên Spotify',
-      rpcButton1Url: 'https://spotify.com'
+      rpcButton1Url: 'https://spotify.com',
+      rpcRotateImages: false
     }
   ];
 
@@ -927,32 +1251,251 @@ export default function StatusRpcView({ sessions, onRefresh }) {
               </div>
             </div>
 
-            {/* SECTION 2: RICH PRESENCE CONFIGURATION */}
+            {/* MỤC MẪU RICH PRESENCE & MẪU CỦA BẠN */}
             <div className="glass-panel" style={{ padding: '18px 20px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
                 <div>
-                  <h4 style={{ fontSize: '13.5px', fontWeight: 700, color: '#f8fafc', margin: 0 }}>
-                    2. Cấu Hình Hoạt Động (Rich Presence Activity)
-                  </h4>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Layers size={16} color="#38bdf8" />
+                    <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#f8fafc', margin: 0 }}>
+                      Kho Mẫu Rich Presence (Templates)
+                    </h4>
+                  </div>
                   <p style={{ fontSize: '11.5px', color: '#8b949e', marginTop: '2px', margin: 0 }}>
-                    Treo game đang chơi, stream Twitch, nghe Spotify hoặc số giờ ảo tuỳ biến.
+                    Chọn các mẫu dựng sẵn thịnh hành (Claude Fable 5, VS Code, tdinh đổi ảnh 5s,...) hoặc lưu và tải lên mẫu của bạn.
                   </p>
                 </div>
 
-                {/* Presets Chips */}
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                  {presets.map((p, i) => (
-                    <button 
-                      key={i}
-                      type="button"
-                      onClick={() => applyPreset(p)}
-                      className="btn-neya btn-neya-ghost"
-                      style={{ padding: '3px 8px', fontSize: '11px', display: 'flex', alignItems: 'center', gap: '4px' }}
-                    >
-                      {p.icon} {p.label}
-                    </button>
-                  ))}
+                {/* Template Action Buttons */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowSaveModal(true)}
+                    className="btn-neya btn-neya-ghost"
+                    style={{ padding: '5px 10px', fontSize: '11px', display: 'flex', alignItems: 'center', gap: '5px' }}
+                    title="Lưu cấu hình hiện tại thành mẫu của bạn"
+                  >
+                    <Plus size={12} /> Lưu Mẫu Hiện Tại
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleExportTemplateFile}
+                    className="btn-neya btn-neya-ghost"
+                    style={{ padding: '5px 10px', fontSize: '11px', display: 'flex', alignItems: 'center', gap: '5px' }}
+                    title="Xuất file .json mẫu về máy tính"
+                  >
+                    <Download size={12} /> Xuất Mẫu (.json)
+                  </button>
+
+                  <label
+                    className="btn-neya btn-neya-ghost"
+                    style={{ padding: '5px 10px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '5px', cursor: 'pointer', margin: 0 }}
+                    title="Tải file .json mẫu từ máy tính lên"
+                  >
+                    <UploadCloud size={12} /> Tải Mẫu Lên (.json)
+                    <input
+                      type="file"
+                      accept=".json"
+                      onChange={handleImportTemplateFile}
+                      style={{ display: 'none' }}
+                    />
+                  </label>
                 </div>
+              </div>
+
+              {/* Sub-Tabs: Mẫu Có Sẵn vs Mẫu Của Tôi */}
+              <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px', marginBottom: '14px' }}>
+                <button
+                  type="button"
+                  onClick={() => setActiveTemplateTab('builtIn')}
+                  style={{
+                    padding: '5px 12px',
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    borderRadius: '5px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    background: activeTemplateTab === 'builtIn' ? 'rgba(56, 189, 248, 0.15)' : 'transparent',
+                    color: activeTemplateTab === 'builtIn' ? '#38bdf8' : '#8b949e',
+                    borderBottom: activeTemplateTab === 'builtIn' ? '2px solid #38bdf8' : '2px solid transparent'
+                  }}
+                >
+                  🌟 Mẫu Hệ Thống ({presets.length} Mẫu)
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTemplateTab('custom')}
+                  style={{
+                    padding: '5px 12px',
+                    fontSize: '11.5px',
+                    fontWeight: 600,
+                    borderRadius: '5px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    background: activeTemplateTab === 'custom' ? 'rgba(56, 189, 248, 0.15)' : 'transparent',
+                    color: activeTemplateTab === 'custom' ? '#38bdf8' : '#8b949e',
+                    borderBottom: activeTemplateTab === 'custom' ? '2px solid #38bdf8' : '2px solid transparent'
+                  }}
+                >
+                  💾 Mẫu Của Tôi ({customTemplates.length} Mẫu)
+                </button>
+              </div>
+
+              {/* TAB 1: MẪU HỆ THỐNG CÓ SẴN */}
+              {activeTemplateTab === 'builtIn' && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '10px' }}>
+                  {presets.map((p) => {
+                    const isSelected = formData.rpcName === p.rpcName;
+                    return (
+                      <div
+                        key={p.id}
+                        style={{
+                          padding: '12px',
+                          borderRadius: '8px',
+                          background: isSelected ? 'rgba(56, 189, 248, 0.08)' : 'rgba(255, 255, 255, 0.02)',
+                          border: isSelected ? '1px solid #38bdf8' : '1px solid var(--border-subtle)',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'space-between',
+                          gap: '10px',
+                          transition: 'all 0.15s ease'
+                        }}
+                      >
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                            <span style={{
+                              fontSize: '9.5px',
+                              fontWeight: 700,
+                              textTransform: 'uppercase',
+                              padding: '2px 6px',
+                              borderRadius: '4px',
+                              background: `${p.badgeColor}18`,
+                              color: p.badgeColor,
+                              border: `1px solid ${p.badgeColor}35`
+                            }}>
+                              {p.badge}
+                            </span>
+                            {isSelected && (
+                              <span style={{ fontSize: '10px', color: '#38bdf8', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '3px' }}>
+                                <Check size={11} /> Đang chọn
+                              </span>
+                            )}
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '4px' }}>
+                            {p.icon}
+                            <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#f8fafc' }}>
+                              {p.label}
+                            </span>
+                          </div>
+
+                          <p style={{ fontSize: '11px', color: '#94a3b8', margin: 0, lineHeight: 1.4 }}>
+                            {p.desc}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => applyPreset(p)}
+                          className="btn-neya btn-neya-primary"
+                          style={{
+                            width: '100%',
+                            padding: '6px',
+                            fontSize: '11px',
+                            fontWeight: 600,
+                            justifyContent: 'center',
+                            background: isSelected ? 'rgba(56, 189, 248, 0.25)' : undefined
+                          }}
+                        >
+                          <Zap size={11} /> {isSelected ? 'Áp Dụng Lại' : 'Dùng Mẫu Này'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* TAB 2: MẪU CỦA NGƯỜI DÙNG */}
+              {activeTemplateTab === 'custom' && (
+                <div>
+                  {customTemplates.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: '24px 12px', background: 'rgba(255, 255, 255, 0.01)', borderRadius: '8px', border: '1px dashed var(--border-subtle)' }}>
+                      <FolderPlus size={28} color="#64748b" style={{ margin: '0 auto 8px', display: 'block' }} />
+                      <p style={{ fontSize: '12.5px', color: '#94a3b8', margin: '0 0 8px' }}>
+                        Bạn chưa lưu mẫu nào trong danh sách.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setShowSaveModal(true)}
+                        className="btn-neya btn-neya-ghost"
+                        style={{ padding: '6px 14px', fontSize: '11.5px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                      >
+                        <Plus size={12} /> Lưu Cấu Hình Hiện Tại Thành Mẫu
+                      </button>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '10px' }}>
+                      {customTemplates.map((t) => (
+                        <div
+                          key={t.id}
+                          style={{
+                            padding: '12px',
+                            borderRadius: '8px',
+                            background: 'rgba(255, 255, 255, 0.02)',
+                            border: '1px solid var(--border-subtle)',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
+                            gap: '10px'
+                          }}
+                        >
+                          <div>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                              <span style={{ fontSize: '12px', fontWeight: 700, color: '#f8fafc' }}>
+                                {t.name}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteTemplate(t.id, t.name)}
+                                style={{ background: 'transparent', border: 'none', color: '#f43f5e', cursor: 'pointer', padding: '2px' }}
+                                title="Xóa mẫu này"
+                              >
+                                <Trash2 size={12} />
+                              </button>
+                            </div>
+
+                            <p style={{ fontSize: '10.5px', color: '#94a3b8', margin: 0 }}>
+                              {t.config?.rpcName || 'Chưa đặt tên game'} · {t.config?.rpcDetails || 'Tùy chỉnh'}
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => applyPreset({ label: t.name, ...t.config })}
+                            className="btn-neya btn-neya-primary"
+                            style={{ width: '100%', padding: '6px', fontSize: '11px', fontWeight: 600, justifyContent: 'center' }}
+                          >
+                            <Zap size={11} /> Áp Dụng Mẫu
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* SECTION 2: RICH PRESENCE CONFIGURATION */}
+            <div className="glass-panel" style={{ padding: '18px 20px' }}>
+              <div style={{ marginBottom: '14px' }}>
+                <h4 style={{ fontSize: '13.5px', fontWeight: 700, color: '#f8fafc', margin: 0 }}>
+                  Chi Tiết Cấu Hình Rich Presence (Chỉnh Sửa)
+                </h4>
+                <p style={{ fontSize: '11.5px', color: '#8b949e', marginTop: '2px', margin: 0 }}>
+                  Tùy biến tên game, hoạt động, hình ảnh tải lên hoặc dán URL trực tiếp.
+                </p>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -963,7 +1506,7 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                     <input 
                       type="text"
                       className="neya-input"
-                      placeholder="VD: VRChat, VALORANT, Visual Studio Code"
+                      placeholder="VD: Claude Fable 5, Visual Studio Code, VRChat"
                       value={formData.rpcName}
                       onChange={e => handleChange('rpcName', e.target.value)}
                     />
@@ -990,7 +1533,7 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                     <input 
                       type="text"
                       className="neya-input mono"
-                      placeholder="VD: 438122941302374400"
+                      placeholder="VD: 383226320970055681"
                       value={formData.rpcAppId}
                       onChange={e => handleChange('rpcAppId', e.target.value)}
                     />
@@ -1004,7 +1547,7 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                     <input 
                       type="text"
                       className="neya-input"
-                      placeholder="VD: Oculus VR · Cyber Lounge"
+                      placeholder="VD: Generating Neural Artifacts"
                       value={formData.rpcDetails}
                       onChange={e => handleChange('rpcDetails', e.target.value)}
                     />
@@ -1015,7 +1558,7 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                     <input 
                       type="text"
                       className="neya-input"
-                      placeholder="VD: In Party (5/10)"
+                      placeholder="VD: Prompt: Claude Fable 5"
                       value={formData.rpcState}
                       onChange={e => handleChange('rpcState', e.target.value)}
                     />
@@ -1072,29 +1615,167 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                   </div>
                 )}
 
-                {/* Row 4: Images */}
+                {/* Row 4: Images with direct upload & thumbnail preview */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  {/* Large Image */}
                   <div>
-                    <label className="neya-label">Hình ảnh lớn (Large Image URL / Asset Key)</label>
-                    <input 
-                      type="text"
-                      className="neya-input"
-                      placeholder="URL ảnh hoặc key"
-                      value={formData.rpcLargeImage}
-                      onChange={e => handleChange('rpcLargeImage', e.target.value)}
-                    />
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                      <label className="neya-label" style={{ margin: 0 }}>Hình ảnh lớn (Large Image)</label>
+                      <label style={{ fontSize: '11px', color: '#38bdf8', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', margin: 0 }}>
+                        <UploadCloud size={12} /> {uploadingLarge ? 'Đang tải...' : 'Tải ảnh lên'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingLarge}
+                          onChange={(e) => handleImageUpload(e, 'rpcLargeImage')}
+                          style={{ display: 'none' }}
+                        />
+                      </label>
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                      {formData.rpcLargeImage && (
+                        <div style={{ position: 'relative', width: '38px', height: '38px', flexShrink: 0 }}>
+                          <img
+                            src={formData.rpcLargeImage}
+                            alt="Large Preview"
+                            style={{ width: '38px', height: '38px', borderRadius: '4px', objectFit: 'cover', border: '1px solid var(--border-subtle)' }}
+                          />
+                        </div>
+                      )}
+                      <input 
+                        type="text"
+                        className="neya-input"
+                        placeholder="Dán link ảnh hoặc nhấn Tải ảnh lên"
+                        value={formData.rpcLargeImage}
+                        onChange={e => handleChange('rpcLargeImage', e.target.value)}
+                        style={{ flex: 1 }}
+                      />
+                    </div>
                   </div>
 
+                  {/* Small Image */}
                   <div>
-                    <label className="neya-label">Hình ảnh nhỏ (Small Image URL / Asset Key)</label>
-                    <input 
-                      type="text"
-                      className="neya-input"
-                      placeholder="URL ảnh góc dưới"
-                      value={formData.rpcSmallImage}
-                      onChange={e => handleChange('rpcSmallImage', e.target.value)}
-                    />
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                      <label className="neya-label" style={{ margin: 0 }}>Hình ảnh nhỏ góc dưới (Small Image)</label>
+                      <label style={{ fontSize: '11px', color: '#38bdf8', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', margin: 0 }}>
+                        <UploadCloud size={12} /> {uploadingSmall ? 'Đang tải...' : 'Tải ảnh lên'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingSmall}
+                          onChange={(e) => handleImageUpload(e, 'rpcSmallImage')}
+                          style={{ display: 'none' }}
+                        />
+                      </label>
+                    </div>
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                      {formData.rpcSmallImage && (
+                        <div style={{ position: 'relative', width: '38px', height: '38px', flexShrink: 0 }}>
+                          <img
+                            src={formData.rpcSmallImage}
+                            alt="Small Preview"
+                            style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--border-subtle)' }}
+                          />
+                        </div>
+                      )}
+                      <input 
+                        type="text"
+                        className="neya-input"
+                        placeholder="Dán link ảnh hoặc nhấn Tải ảnh lên"
+                        value={formData.rpcSmallImage}
+                        onChange={e => handleChange('rpcSmallImage', e.target.value)}
+                        style={{ flex: 1 }}
+                      />
+                    </div>
                   </div>
+                </div>
+
+                {/* SPECIAL: ROTATING IMAGES (ĐỔI ẢNH 5S / LẦN NHƯ MẪU TDINH) */}
+                <div style={{
+                  padding: '12px 14px',
+                  borderRadius: '6px',
+                  background: formData.rpcRotateImages ? 'rgba(34, 197, 94, 0.06)' : 'rgba(0, 0, 0, 0.2)',
+                  border: formData.rpcRotateImages ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid var(--border-subtle)',
+                  transition: 'all 0.15s ease'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', userSelect: 'none' }}>
+                      <input
+                        type="checkbox"
+                        checked={formData.rpcRotateImages}
+                        onChange={e => handleChange('rpcRotateImages', e.target.checked)}
+                        style={{ cursor: 'pointer', accentColor: '#22c55e' }}
+                      />
+                      <span style={{ fontSize: '12px', fontWeight: 700, color: formData.rpcRotateImages ? '#22c55e' : '#f8fafc' }}>
+                        Đổi ảnh tự động luân phiên (Slideshow Animated RPC - như mẫu tdinh)
+                      </span>
+                    </label>
+
+                    {formData.rpcRotateImages && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ fontSize: '11px', color: '#94a3b8' }}>Đổi sau mỗi:</span>
+                        <input
+                          type="number"
+                          min={3}
+                          max={60}
+                          value={formData.rpcImageInterval || 5}
+                          onChange={e => handleChange('rpcImageInterval', Number(e.target.value))}
+                          style={{ width: '50px', padding: '3px 6px', fontSize: '11px', background: '#07090e', border: '1px solid var(--border-subtle)', color: '#22c55e', borderRadius: '4px', textAlign: 'center' }}
+                        />
+                        <span style={{ fontSize: '11px', color: '#22c55e', fontWeight: 600 }}>giây</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {formData.rpcRotateImages && (
+                    <div style={{ marginTop: '10px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                        <span style={{ fontSize: '11px', color: '#94a3b8' }}>
+                          Danh sách URL ảnh (mỗi dòng 1 link ảnh):
+                        </span>
+                        <label style={{ fontSize: '11px', color: '#22c55e', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <Plus size={11} /> Thêm ảnh từ máy
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              const reader = new FileReader();
+                              reader.onload = async (ev) => {
+                                try {
+                                  const res = await fetch('/api/upload-image', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ image: ev.target.result, filename: file.name })
+                                  });
+                                  const data = await res.json();
+                                  if (data.ok && data.url) {
+                                    const curr = String(formData.rpcImageList || '').trim();
+                                    handleChange('rpcImageList', curr ? `${curr}\n${data.url}` : data.url);
+                                    setStatusMsg(`✅ Đã thêm ảnh vào danh sách đổi ảnh: ${data.fileName}`);
+                                    setTimeout(() => setStatusMsg(''), 3000);
+                                  }
+                                } catch (_) {}
+                              };
+                              reader.readAsDataURL(file);
+                              e.target.value = '';
+                            }}
+                            style={{ display: 'none' }}
+                          />
+                        </label>
+                      </div>
+
+                      <textarea
+                        className="neya-textarea mono"
+                        rows={3}
+                        placeholder="https://images.unsplash.com/photo-1...&#10;https://images.unsplash.com/photo-2...&#10;https://images.unsplash.com/photo-3..."
+                        value={formData.rpcImageList}
+                        onChange={e => handleChange('rpcImageList', e.target.value)}
+                        style={{ fontSize: '11px', width: '100%' }}
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* Row 5: Buttons */}
@@ -1285,10 +1966,27 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                         {/* Image Asset */}
                         <div style={{ position: 'relative', width: '48px', height: '48px', flexShrink: 0 }}>
                           <img 
-                            src={formData.rpcLargeImage || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=100"} 
+                            src={displayLargeImage || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=100"} 
                             alt="RPC Large"
                             style={{ width: '48px', height: '48px', borderRadius: '6px', objectFit: 'cover' }}
                           />
+                          {formData.rpcRotateImages && (
+                            <div style={{
+                              position: 'absolute',
+                              top: '2px',
+                              left: '2px',
+                              background: 'rgba(0, 0, 0, 0.75)',
+                              color: '#22c55e',
+                              fontSize: '8.5px',
+                              fontWeight: 700,
+                              padding: '1px 4px',
+                              borderRadius: '3px',
+                              border: '1px solid rgba(34, 197, 94, 0.4)',
+                              lineHeight: 1
+                            }}>
+                              {formData.rpcImageInterval || 5}s
+                            </div>
+                          )}
                           {formData.rpcSmallImage && (
                             <img 
                               src={formData.rpcSmallImage} 
@@ -1424,6 +2122,85 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                   )}
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* MODAL LƯU MẪU TÙY CHỈNH */}
+      {showSaveModal && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'rgba(0, 0, 0, 0.75)',
+          backdropFilter: 'blur(4px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 9999,
+          padding: '16px'
+        }}>
+          <div style={{
+            background: '#0d1117',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '10px',
+            width: '100%',
+            maxWidth: '440px',
+            padding: '20px',
+            boxShadow: '0 20px 50px rgba(0,0,0,0.8)'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <FolderPlus size={18} color="#38bdf8" />
+                <span style={{ fontSize: '15px', fontWeight: 700, color: '#f8fafc' }}>
+                  Lưu Vào Kho Mẫu Của Bạn
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSaveModal(false)}
+                style={{ background: 'transparent', border: 'none', color: '#64748b', cursor: 'pointer', padding: '4px' }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <p style={{ fontSize: '12px', color: '#94a3b8', margin: '0 0 16px', lineHeight: 1.5 }}>
+              Toàn bộ thông tin cấu hình Rich Presence hiện tại (tên game, chi tiết, trạng thái, ảnh, các nút bấm, xoay ảnh) sẽ được lưu lại để bạn có thể tái sử dụng bất cứ lúc nào chỉ với 1 click.
+            </p>
+
+            <div style={{ marginBottom: '16px' }}>
+              <label className="neya-label">Tên mẫu cấu hình:</label>
+              <input
+                type="text"
+                className="neya-input"
+                placeholder="VD: My Custom Valorant / Coding Workspace"
+                value={newTemplateName}
+                onChange={e => setNewTemplateName(e.target.value)}
+                autoFocus
+                onKeyDown={e => {
+                  if (e.key === 'Enter') handleSaveCurrentAsTemplate();
+                  if (e.key === 'Escape') setShowSaveModal(false);
+                }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={() => setShowSaveModal(false)}
+                className="btn-neya btn-neya-ghost"
+                style={{ padding: '7px 16px', fontSize: '12px' }}
+              >
+                Hủy bỏ
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveCurrentAsTemplate}
+                className="btn-neya btn-neya-primary"
+                style={{ padding: '7px 18px', fontSize: '12px', fontWeight: 600 }}
+              >
+                <Plus size={13} /> Lưu mẫu ngay
+              </button>
             </div>
           </div>
         </div>

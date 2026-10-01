@@ -67,6 +67,11 @@ class DiscordSession {
     this.rpcButton1Url = opts.rpcButton1Url || '';
     this.rpcButton2Label = opts.rpcButton2Label || '';
     this.rpcButton2Url = opts.rpcButton2Url || '';
+    this.rpcRotateImages = Boolean(opts.rpcRotateImages);
+    this.rpcImageList = Array.isArray(opts.rpcImageList) ? opts.rpcImageList : (opts.rpcImageList ? String(opts.rpcImageList).split(/\r?\n/).map(s=>s.trim()).filter(Boolean) : []);
+    this.rpcImageInterval = Math.max(3, Number(opts.rpcImageInterval) || 5);
+    this._imageRotateIndex = 0;
+    this.rpcImageTimer = null;
     this._rpcStartTime = Date.now();
 
     this.guildId = opts.guildId || '';
@@ -153,6 +158,9 @@ class DiscordSession {
       rpcButton1Url: this.rpcButton1Url,
       rpcButton2Label: this.rpcButton2Label,
       rpcButton2Url: this.rpcButton2Url,
+      rpcRotateImages: this.rpcRotateImages,
+      rpcImageList: this.rpcImageList,
+      rpcImageInterval: this.rpcImageInterval,
       guildId: this.guildId,
       channelId: this.channelId,
       textChannelId: this.textChannelId,
@@ -220,6 +228,9 @@ class DiscordSession {
       rpcButton1Url: this.rpcButton1Url,
       rpcButton2Label: this.rpcButton2Label,
       rpcButton2Url: this.rpcButton2Url,
+      rpcRotateImages: this.rpcRotateImages,
+      rpcImageList: this.rpcImageList,
+      rpcImageInterval: this.rpcImageInterval,
       guildId: this.guildId,
       channelId: this.channelId,
       textChannelId: this.textChannelId,
@@ -396,10 +407,23 @@ class DiscordSession {
   }
 
   _clearTimers() {
-    for (const t of [this.heartbeatTimer, this.rotateTimer, this.spamTimer, this.voiceKeepTimer, this.autoTypingTimer]) {
+    for (const t of [this.heartbeatTimer, this.rotateTimer, this.spamTimer, this.voiceKeepTimer, this.autoTypingTimer, this.rpcImageTimer]) {
       if (t) clearInterval(t);
     }
-    this.heartbeatTimer = this.rotateTimer = this.spamTimer = this.voiceKeepTimer = this.autoTypingTimer = null;
+    this.heartbeatTimer = this.rotateTimer = this.spamTimer = this.voiceKeepTimer = this.autoTypingTimer = this.rpcImageTimer = null;
+  }
+
+  _startImageRotate() {
+    if (this.rpcImageTimer) clearInterval(this.rpcImageTimer);
+    this.rpcImageTimer = null;
+    if (!this.rpcRotateImages || !Array.isArray(this.rpcImageList) || this.rpcImageList.length <= 1) return;
+
+    this.rpcImageTimer = setInterval(() => {
+      if (!this.running || !this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+      this._imageRotateIndex = (this._imageRotateIndex + 1) % this.rpcImageList.length;
+      this.rpcLargeImage = this.rpcImageList[this._imageRotateIndex];
+      this._send(3, this._presence());
+    }, Math.max(3, this.rpcImageInterval) * 1000);
   }
 
   _connect() {
@@ -444,6 +468,7 @@ class DiscordSession {
             setTimeout(() => this.joinVoice(this.guildId, this.channelId), 1400);
           }
           this._startRotate();
+          this._startImageRotate();
           if (this.spamEnabled) {
             this._startSpam();
           }
@@ -524,6 +549,10 @@ class DiscordSession {
   }
 
   clearRpc() {
+    if (this.rpcImageTimer) clearInterval(this.rpcImageTimer);
+    this.rpcImageTimer = null;
+    this.rpcRotateImages = false;
+    this.rpcImageList = [];
     this.rpcName = '';
     this.rpcDetails = '';
     this.rpcState = '';
@@ -541,15 +570,28 @@ class DiscordSession {
     this.rpcPartyMax = null;
     this.rpcTimeMode = 'none';
 
-    // Opcode 3: Gửi mảng activities rỗng để xóa sạch activity / presence đang lưu trên Discord
+    // Opcode 3: Gửi mảng activities rỗng NGAY LẬP TỨC để Discord Gateway gỡ bỏ triệt để Game / Activity
     this._send(3, {
       status: this.status === 'vr' ? 'online' : (this.status || 'online'),
       since: 0,
-      activities: this.customStatus 
-        ? [{ id: 'custom', name: 'Custom Status', type: 4, state: String(this.customStatus).slice(0, 128) }] 
-        : [],
+      activities: [],
       afk: false
     });
+
+    // Nếu người dùng có customStatus, gửi lại sau 250ms để Discord không bị dính Game cũ
+    if (this.customStatus) {
+      setTimeout(() => {
+        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+          this._send(3, {
+            status: this.status === 'vr' ? 'online' : (this.status || 'online'),
+            since: 0,
+            activities: [{ id: 'custom', name: 'Custom Status', type: 4, state: String(this.customStatus).slice(0, 128) }],
+            afk: false
+          });
+        }
+      }, 250);
+    }
+
     this.lastMessage = 'Đã xóa sạch Activity & Rich Presence cũ';
     this._emit();
   }
@@ -647,6 +689,13 @@ class DiscordSession {
     if (patch.rpcButton1Url != null) this.rpcButton1Url = patch.rpcButton1Url;
     if (patch.rpcButton2Label != null) this.rpcButton2Label = patch.rpcButton2Label;
     if (patch.rpcButton2Url != null) this.rpcButton2Url = patch.rpcButton2Url;
+    if (patch.rpcRotateImages != null) this.rpcRotateImages = Boolean(patch.rpcRotateImages);
+    if (patch.rpcImageList != null) {
+      this.rpcImageList = Array.isArray(patch.rpcImageList) ? patch.rpcImageList : String(patch.rpcImageList).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    }
+    if (patch.rpcImageInterval != null) this.rpcImageInterval = Math.max(3, Number(patch.rpcImageInterval) || 5);
+
+    this._startImageRotate();
 
     const sendNew = () => {
       this._send(3, this._presence());
