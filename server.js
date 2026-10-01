@@ -1748,10 +1748,93 @@ app.get('/api/partner-servers', (req, res) => {
   }
 });
 
-// Admin: Add partner server
-app.post('/api/admin/partner-servers', requireAdmin, (req, res) => {
+// Helper: Resolve Discord Invite
+async function resolveDiscordInvite(inviteInput) {
+  if (!inviteInput || typeof inviteInput !== 'string') {
+    throw new Error('Vui lòng cung cấp link mời hoặc mã invite Discord');
+  }
+
+  const cleanCode = inviteInput
+    .trim()
+    .replace(/^https?:\/\/(www\.)?(discord\.gg|discord\.com\/invite)\//i, '')
+    .replace(/^discord\.gg\//i, '')
+    .split('/')[0]
+    .split('?')[0]
+    .trim();
+
+  if (!cleanCode) {
+    throw new Error('Mã invite không hợp lệ');
+  }
+
+  const res = await fetch(`https://discord.com/api/v9/invites/${cleanCode}?with_counts=true&with_expiration=true`);
+  if (!res.ok) {
+    const errText = await res.text();
+    let errJson;
+    try { errJson = JSON.parse(errText); } catch (_) {}
+    const msg = errJson?.message || 'Link invite Discord không hợp lệ hoặc đã hết hạn!';
+    throw new Error(msg);
+  }
+
+  const data = await res.json();
+  const guild = data.guild || {};
+
+  const iconUrl = guild.icon
+    ? `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png?size=256`
+    : 'https://cdn.discordapp.com/embed/avatars/0.png';
+
+  let bannerUrl = '';
+  if (guild.banner) {
+    bannerUrl = `https://cdn.discordapp.com/banners/${guild.id}/${guild.banner}.png?size=1024`;
+  } else if (guild.splash) {
+    bannerUrl = `https://cdn.discordapp.com/splashes/${guild.id}/${guild.splash}.png?size=1024`;
+  }
+
+  const isVerified = Boolean(
+    guild.features && (
+      guild.features.includes('VERIFIED') ||
+      guild.features.includes('PARTNERED') ||
+      guild.features.includes('COMMUNITY')
+    )
+  );
+
+  return {
+    id: guild.id || 'ps_' + Date.now(),
+    code: data.code || cleanCode,
+    name: guild.name || 'Discord Server',
+    icon: iconUrl,
+    banner: bannerUrl,
+    inviteUrl: `https://discord.gg/${data.code || cleanCode}`,
+    memberCount: data.approximate_member_count || 100,
+    onlineCount: data.approximate_presence_count || 20,
+    description: guild.description || 'Máy chủ đối tác chính thức tham gia hệ sinh thái.',
+    verified: isVerified
+  };
+}
+
+// Admin: Preview / Resolve invite
+app.get('/api/admin/resolve-invite', requireAdmin, async (req, res) => {
   try {
-    const added = db.addPartnerServer(req.body || {});
+    const { invite } = req.query || {};
+    const info = await resolveDiscordInvite(invite);
+    res.json({ ok: true, server: info });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Admin: Add partner server (automatic from invite or manual)
+app.post('/api/admin/partner-servers', requireAdmin, async (req, res) => {
+  try {
+    let payload = req.body || {};
+    const inviteInput = payload.invite || payload.inviteUrl;
+
+    // If invite is provided, resolve info directly from Discord
+    if (inviteInput && (!payload.name || !payload.icon || !payload.memberCount)) {
+      const resolved = await resolveDiscordInvite(inviteInput);
+      payload = { ...resolved, ...payload, inviteUrl: resolved.inviteUrl };
+    }
+
+    const added = db.addPartnerServer(payload);
     res.json({ ok: true, partner: added });
   } catch (err) {
     res.status(400).json({ error: err.message });

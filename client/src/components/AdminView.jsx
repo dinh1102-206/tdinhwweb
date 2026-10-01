@@ -40,16 +40,9 @@ export default function AdminView({ user, onRefreshUser }) {
 
   // Partner Servers Management State
   const [partnersList, setPartnersList] = useState([]);
-  const [partnerForm, setPartnerForm] = useState({
-    name: '',
-    icon: '',
-    banner: '',
-    inviteUrl: '',
-    memberCount: 500,
-    onlineCount: 80,
-    description: '',
-    verified: true
-  });
+  const [partnerInviteInput, setPartnerInviteInput] = useState('');
+  const [partnerResolving, setPartnerResolving] = useState(false);
+  const [previewPartner, setPreviewPartner] = useState(null);
 
   // System Settings State
   const [settings, setSettings] = useState({
@@ -195,36 +188,60 @@ export default function AdminView({ user, onRefreshUser }) {
     }
   };
 
-  // Add Partner Server
-  const handleAddPartner = async (e) => {
-    e.preventDefault();
-    if (!partnerForm.name.trim() || !partnerForm.inviteUrl.trim()) {
-      alert('Vui lòng nhập Tên Server và Link Mời (Invite URL)!');
+  // Check / Preview Discord Invite
+  const handleCheckInvite = async (inv) => {
+    const clean = (inv || '').trim();
+    if (!clean || clean.length < 2) {
+      setPreviewPartner(null);
       return;
     }
+    try {
+      const res = await fetch(`/api/admin/resolve-invite?invite=${encodeURIComponent(clean)}`);
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        setPreviewPartner(data.server);
+      } else {
+        setPreviewPartner(null);
+      }
+    } catch (_) {
+      setPreviewPartner(null);
+    }
+  };
+
+  // Add Partner Server (Auto-fetch info from invite)
+  const handleAddPartner = async (e) => {
+    e.preventDefault();
+    const cleanInvite = partnerInviteInput.trim();
+    if (!cleanInvite) {
+      alert('Vui lòng dán Link mời hoặc Mã Invite Discord!');
+      return;
+    }
+
+    setPartnerResolving(true);
+    setStatusMsg('');
+    setErrorMsg('');
+
     try {
       const res = await fetch('/api/admin/partner-servers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(partnerForm)
+        body: JSON.stringify({ invite: cleanInvite })
       });
+
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Thêm server đối tác thất bại');
-      setStatusMsg('Đã thêm server đối tác mới thành công!');
-      setPartnerForm({
-        name: '',
-        icon: '',
-        banner: '',
-        inviteUrl: '',
-        memberCount: 500,
-        onlineCount: 80,
-        description: '',
-        verified: true
-      });
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Không thể lấy thông tin server từ link invite này!');
+      }
+
+      setStatusMsg(`🎉 Đã tự động lấy thông tin và thêm server "${data.partner?.name}" thành công!`);
+      setPartnerInviteInput('');
+      setPreviewPartner(null);
       fetchData();
-      setTimeout(() => setStatusMsg(''), 3000);
+      setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
       setErrorMsg(err.message);
+    } finally {
+      setPartnerResolving(false);
     }
   };
 
@@ -566,109 +583,105 @@ export default function AdminView({ user, onRefreshUser }) {
             Quản Lý Server Đối Tác (Hiển Thị Marquee Ở Trang Chủ)
           </h3>
         </div>
+        <p style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '16px' }}>
+          Chỉ cần dán link mời (hoặc mã invite) của Server Discord. Hệ thống sẽ <strong>tự động lấy toàn bộ thông tin</strong> (Tên server, Icon, Banner, Số lượng thành viên, Trực tuyến, Mô tả) và hiển thị trực tiếp.
+        </p>
 
-        {/* Add Partner Form */}
-        <form onSubmit={handleAddPartner} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '18px' }}>
-          <div>
-            <label className="neya-label">Tên Server</label>
+        {/* Single Invite Input Form */}
+        <form onSubmit={handleAddPartner} style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: '18px' }}>
+          <div style={{ flex: '1 1 340px' }}>
+            <label className="neya-label">Link Mời Discord hoặc Mã Invite</label>
             <input
               type="text"
-              value={partnerForm.name}
-              onChange={(e) => setPartnerForm({ ...partnerForm, name: e.target.value })}
-              placeholder="VD: Winter Lounge"
-              className="neya-input"
-              style={{ width: '100%', fontSize: '12.5px' }}
-            />
-          </div>
-
-          <div>
-            <label className="neya-label">Link Mời Discord (Invite URL)</label>
-            <input
-              type="text"
-              value={partnerForm.inviteUrl}
-              onChange={(e) => setPartnerForm({ ...partnerForm, inviteUrl: e.target.value })}
-              placeholder="https://discord.gg/..."
-              className="neya-input"
-              style={{ width: '100%', fontSize: '12.5px' }}
-            />
-          </div>
-
-          <div>
-            <label className="neya-label">Icon URL</label>
-            <input
-              type="text"
-              value={partnerForm.icon}
-              onChange={(e) => setPartnerForm({ ...partnerForm, icon: e.target.value })}
-              placeholder="https://..."
-              className="neya-input"
-              style={{ width: '100%', fontSize: '12.5px' }}
-            />
-          </div>
-
-          <div>
-            <label className="neya-label">Banner URL (Ảnh nền)</label>
-            <input
-              type="text"
-              value={partnerForm.banner}
-              onChange={(e) => setPartnerForm({ ...partnerForm, banner: e.target.value })}
-              placeholder="https://..."
-              className="neya-input"
-              style={{ width: '100%', fontSize: '12.5px' }}
-            />
-          </div>
-
-          <div>
-            <label className="neya-label">Số Lượng Thành Viên</label>
-            <input
-              type="number"
-              value={partnerForm.memberCount}
-              onChange={(e) => setPartnerForm({ ...partnerForm, memberCount: e.target.value })}
-              className="neya-input"
-              style={{ width: '100%', fontSize: '12.5px' }}
-            />
-          </div>
-
-          <div>
-            <label className="neya-label">Đang Trực Tuyến (Online)</label>
-            <input
-              type="number"
-              value={partnerForm.onlineCount}
-              onChange={(e) => setPartnerForm({ ...partnerForm, onlineCount: e.target.value })}
-              className="neya-input"
-              style={{ width: '100%', fontSize: '12.5px' }}
-            />
-          </div>
-
-          <div style={{ gridColumn: '1 / -1' }}>
-            <label className="neya-label">Mô tả ngắn</label>
-            <input
-              type="text"
-              value={partnerForm.description}
-              onChange={(e) => setPartnerForm({ ...partnerForm, description: e.target.value })}
-              placeholder="Mô tả cộng đồng đối tác..."
-              className="neya-input"
-              style={{ width: '100%', fontSize: '12.5px' }}
-            />
-          </div>
-
-          <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end' }}>
-            <button
-              type="submit"
-              className="btn-neya btn-pill"
-              style={{
-                padding: '9px 22px',
-                fontSize: '12.5px',
-                fontWeight: 700,
-                background: 'linear-gradient(135deg, #a855f7 0%, #9333ea 100%)',
-                color: '#ffffff',
-                border: 'none',
-                cursor: 'pointer'
+              value={partnerInviteInput}
+              onChange={(e) => {
+                const val = e.target.value;
+                setPartnerInviteInput(val);
+                handleCheckInvite(val);
               }}
-            >
-              <Plus size={14} /> Thêm Server Đối Tác
-            </button>
+              placeholder="Dán link mời (VD: https://discord.gg/winter hoặc mã invite...)"
+              className="neya-input mono"
+              style={{ width: '100%', fontSize: '13px', padding: '10px 14px' }}
+            />
           </div>
+
+          <button
+            type="submit"
+            disabled={partnerResolving || !partnerInviteInput.trim()}
+            className="btn-neya btn-pill"
+            style={{
+              padding: '10px 24px',
+              fontSize: '13px',
+              fontWeight: 700,
+              background: 'linear-gradient(135deg, #a855f7 0%, #9333ea 100%)',
+              color: '#ffffff',
+              border: 'none',
+              cursor: partnerResolving || !partnerInviteInput.trim() ? 'not-allowed' : 'pointer',
+              boxShadow: '0 4px 16px rgba(168, 85, 247, 0.4)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}
+          >
+            {partnerResolving ? (
+              <>
+                <span className="spinning">⏳</span>
+                <span>Đang lấy thông tin server...</span>
+              </>
+            ) : (
+              <>
+                <Plus size={15} />
+                <span>+ Thêm Server Đối Tác</span>
+              </>
+            )}
+          </button>
         </form>
+
+        {/* Live Preview Card if resolved */}
+        {previewPartner && (
+          <div style={{
+            marginBottom: '20px',
+            padding: '14px 18px',
+            borderRadius: '14px',
+            background: 'rgba(168, 85, 247, 0.08)',
+            border: '1px solid rgba(168, 85, 247, 0.3)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '14px'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              <img
+                src={previewPartner.icon}
+                alt="Icon"
+                style={{ width: '46px', height: '46px', borderRadius: '12px', objectFit: 'cover' }}
+              />
+              <div>
+                <div style={{ fontSize: '15px', fontWeight: 800, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span>{previewPartner.name}</span>
+                  {previewPartner.verified && (
+                    <span style={{ fontSize: '9px', padding: '1px 5px', borderRadius: '4px', background: 'rgba(56, 189, 248, 0.2)', color: '#38bdf8', fontWeight: 700 }}>
+                      VERIFIED
+                    </span>
+                  )}
+                </div>
+                <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '2px' }}>
+                  👥 {previewPartner.memberCount?.toLocaleString()} thành viên · 🟢 {previewPartner.onlineCount?.toLocaleString()} trực tuyến
+                </div>
+                {previewPartner.description && (
+                  <div style={{ fontSize: '11.5px', color: '#64748b', marginTop: '2px' }}>
+                    {previewPartner.description}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div style={{ fontSize: '12px', color: '#a855f7', fontWeight: 700 }}>
+              ✓ Đã nhận diện thông tin từ Discord
+            </div>
+          </div>
+        )}
 
         {/* Partner list */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
