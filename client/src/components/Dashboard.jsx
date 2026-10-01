@@ -264,14 +264,15 @@ export default function Dashboard({
                       {badge && (
                         <span style={{ 
                           fontSize: '10px', 
-                          padding: '1px 5px', 
-                          borderRadius: '3px', 
+                          padding: '2px 8px', 
+                          borderRadius: '9999px', 
                           background: badge.bg,
                           color: badge.color,
-                          fontWeight: 600,
+                          fontWeight: 700,
                           display: 'inline-flex',
                           alignItems: 'center',
-                          gap: '2px'
+                          gap: '3px',
+                          letterSpacing: '0.02em'
                         }}>
                           {badge.text}
                         </span>
@@ -286,12 +287,13 @@ export default function Dashboard({
 
         {/* Sidebar Footer Strip */}
         <div style={{
-          padding: '10px',
-          background: 'rgba(255, 255, 255, 0.02)',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: '6px'
+          padding: '12px',
+          background: 'rgba(255, 255, 255, 0.03)',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
+          borderRadius: '14px',
+          backdropFilter: 'blur(12px)'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
             <div 
               onClick={() => handleSelectTab('profile')}
               style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', overflow: 'hidden' }}
@@ -300,7 +302,7 @@ export default function Dashboard({
               <img 
                 src={user?.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} 
                 alt="Avatar" 
-                style={{ width: '24px', height: '24px', borderRadius: '4px' }}
+                style={{ width: '26px', height: '26px', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.15)' }}
               />
               <span style={{ fontSize: '12px', fontWeight: 600, color: '#f8fafc', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {user?.customNick || user?.username}
@@ -310,10 +312,10 @@ export default function Dashboard({
               type="button"
               onClick={handleLogout}
               className="btn-neya btn-neya-ghost" 
-              style={{ padding: '3px 6px', fontSize: '11px', color: '#94a3b8' }}
+              style={{ padding: '4px 7px', fontSize: '11px', color: '#94a3b8', borderRadius: '8px' }}
               title="Đăng xuất"
             >
-              <LogOut size={11} />
+              <LogOut size={12} />
             </button>
           </div>
 
@@ -321,18 +323,18 @@ export default function Dashboard({
             type="button"
             onClick={handleQuickLink4M}
             disabled={generatingLink}
-            className="btn-neya btn-neya-ghost"
+            className="btn-neya btn-pill btn-glow-ghost"
             style={{ 
               width: '100%', 
-              padding: '5px 8px', 
-              fontSize: '11px', 
+              padding: '7px 12px', 
+              fontSize: '11.5px', 
               color: '#38bdf8',
-              borderColor: 'rgba(56, 189, 248, 0.25)',
-              background: 'rgba(56, 189, 248, 0.05)'
+              borderColor: 'rgba(56, 189, 248, 0.3)',
+              background: 'rgba(56, 189, 248, 0.08)'
             }}
           >
-            {generatingLink ? <RefreshCw size={11} className="spinning" /> : <Zap size={11} />}
-            Vượt Link4M (+10 Points)
+            {generatingLink ? <RefreshCw size={12} className="spinning" /> : <Zap size={12} color="#38bdf8" />}
+            Vượt Link4M (+10 Pts)
           </button>
         </div>
       </aside>

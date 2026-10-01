@@ -174,41 +174,119 @@ export default function TokenManagerView({ sessions, onRefresh }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* Header Info Banner */}
-      <div className="glass-panel" style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+      <div className="glass-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-            <Key size={13} color="#38bdf8" />
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#38bdf8', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-              Token Pool
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#38bdf8', boxShadow: '0 0 10px #38bdf8' }} />
+            <span style={{ fontSize: '11px', fontWeight: 700, color: '#38bdf8', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+              Token Management Engine
             </span>
           </div>
-          <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#f8fafc' }}>
-            Quản Lý &amp; Nạp Danh Sách Token
+          <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#f8fafc' }}>
+            Kho Quản Lý &amp; Kích Hoạt Token
           </h3>
-          <p style={{ fontSize: '12.5px', color: '#8b949e', marginTop: '2px' }}>
-            Nạp danh sách token một lần duy nhất. Tất cả các cài đặt (Voice 24/7, Status RPC, Treo Trụ &amp; Ngôn) sẽ tự động áp dụng.
+          <p style={{ fontSize: '13px', color: '#94a3b8', marginTop: '3px' }}>
+            Nạp danh sách token một lần duy nhất. Toàn bộ các tiện ích (Voice 24/7, Status RPC, Treo Trụ &amp; Ngôn) sẽ tự động áp dụng và đồng bộ trên Cloud.
           </p>
         </div>
 
-        {/* Flat Counters Bar */}
-        <div className="stats-bar">
-          <div className="stats-bar-item">
-            <span>Tokens:</span> <strong>{totalTokens}</strong>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            onClick={handleStartAll}
+            disabled={loading || totalTokens === 0}
+            className="btn-neya btn-pill btn-glow-primary"
+            style={{ padding: '8px 18px', fontSize: '12px' }}
+          >
+            <Play size={13} fill="currentColor" /> Bật toàn bộ
+          </button>
+          <button
+            type="button"
+            onClick={handleStopAll}
+            disabled={loading || totalTokens === 0}
+            className="btn-neya btn-pill btn-glow-ghost"
+            style={{ padding: '8px 18px', fontSize: '12px' }}
+          >
+            <Square size={13} /> Tắt toàn bộ
+          </button>
+        </div>
+      </div>
+
+      {/* 4 Dedicated Glowing Stat Cards */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+        gap: '14px'
+      }}>
+        {/* Card 1: Tổng Token */}
+        <div className="stat-card-glow">
+          <div className="stat-icon-wrapper" style={{ background: 'rgba(56, 189, 248, 0.12)', border: '1px solid rgba(56, 189, 248, 0.28)' }}>
+            <Key size={20} color="#38bdf8" />
           </div>
-          <span style={{ color: '#334155' }}>|</span>
-          <div className="stats-bar-item">
-            <Radio size={11} color="#10b981" />
-            <span>Online:</span> <strong style={{ color: '#10b981' }}>{onlineCount}</strong>
+          <div>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Kho Token
+            </div>
+            <div style={{ fontSize: '28px', fontWeight: 800, color: '#f8fafc', lineHeight: 1.1, marginTop: '2px' }}>
+              {totalTokens}
+            </div>
+            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+              Tài khoản trong kho
+            </div>
           </div>
-          <span style={{ color: '#334155' }}>|</span>
-          <div className="stats-bar-item">
-            <Volume2 size={11} color="#38bdf8" />
-            <span>Voice:</span> <strong style={{ color: '#38bdf8' }}>{voiceCount}</strong>
+        </div>
+
+        {/* Card 2: Online */}
+        <div className="stat-card-glow">
+          <div className="stat-icon-wrapper" style={{ background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.28)' }}>
+            <Radio size={20} color="#10b981" />
           </div>
-          <span style={{ color: '#334155' }}>|</span>
-          <div className="stats-bar-item">
-            <MessageSquare size={11} color="#f43f5e" />
-            <span>Spam:</span> <strong style={{ color: '#f43f5e' }}>{spamCount}</strong>
+          <div>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Trực Tuyến
+            </div>
+            <div style={{ fontSize: '28px', fontWeight: 800, color: '#10b981', lineHeight: 1.1, marginTop: '2px', textShadow: '0 0 16px rgba(16, 185, 129, 0.4)' }}>
+              {onlineCount}
+            </div>
+            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+              Gateway WebSocket Live
+            </div>
+          </div>
+        </div>
+
+        {/* Card 3: Treo Voice */}
+        <div className="stat-card-glow">
+          <div className="stat-icon-wrapper" style={{ background: 'rgba(56, 189, 248, 0.12)', border: '1px solid rgba(56, 189, 248, 0.28)' }}>
+            <Volume2 size={20} color="#38bdf8" />
+          </div>
+          <div>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Treo Voice 24/7
+            </div>
+            <div style={{ fontSize: '28px', fontWeight: 800, color: '#38bdf8', lineHeight: 1.1, marginTop: '2px', textShadow: '0 0 16px rgba(56, 189, 248, 0.4)' }}>
+              {voiceCount}
+            </div>
+            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+              Phòng Voice Active (Free)
+            </div>
+          </div>
+        </div>
+
+        {/* Card 4: Treo Ngôn / Spam */}
+        <div className="stat-card-glow">
+          <div className="stat-icon-wrapper" style={{ background: 'rgba(244, 63, 94, 0.12)', border: '1px solid rgba(244, 63, 94, 0.28)' }}>
+            <MessageSquare size={20} color="#f43f5e" />
+          </div>
+          <div>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Treo Ngôn / Auto
+            </div>
+            <div style={{ fontSize: '28px', fontWeight: 800, color: '#f43f5e', lineHeight: 1.1, marginTop: '2px' }}>
+              {spamCount}
+            </div>
+            <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+              Phiên tin nhắn chạy ngầm
+            </div>
           </div>
         </div>
       </div>

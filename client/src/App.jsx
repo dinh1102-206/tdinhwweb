@@ -28,7 +28,7 @@ export default function App() {
         const data = await res.json();
         setUser(data);
         const currentRoute = parseCurrentRoute();
-        const targetView = currentRoute.view === 'landing' && (window.location.pathname === '/' || window.location.pathname.endsWith('/')) ? 'dashboard' : currentRoute.view;
+        const targetView = currentRoute.view;
         const targetTab = currentRoute.tab || 'tokens';
         setActiveView(targetView);
         setActiveTab(targetTab);
