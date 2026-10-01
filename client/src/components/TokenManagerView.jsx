@@ -23,6 +23,7 @@ import {
 export default function TokenManagerView({ sessions, onRefresh }) {
   const [tokenText, setTokenText] = useState('');
   const [device, setDevice] = useState('desktop');
+  const [tokenType, setTokenType] = useState('auto'); // 'auto' | 'user' | 'bot'
   const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
   const [showFullTokens, setShowFullTokens] = useState(false);
@@ -54,12 +55,15 @@ export default function TokenManagerView({ sessions, onRefresh }) {
     setLoading(true);
     setStatusMsg('');
     try {
+      const isBotSelected = tokenType === 'bot' || (tokenType === 'auto' && (tokenText.includes('Bot ') || /^[MNO][A-Za-z0-9_-]{23,25}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,38}/.test(tokenText.trim())));
       const res = await fetch('/api/sessions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tokens: tokenText,
           device,
+          tokenType,
+          isBot: isBotSelected,
           status: 'online',
           label: 'token',
           mute: true,
@@ -260,6 +264,20 @@ export default function TokenManagerView({ sessions, onRefresh }) {
                 </select>
               </div>
 
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '12px', color: '#8b949e' }}>Loại Token:</span>
+                <select 
+                  className="neya-select" 
+                  value={tokenType} 
+                  onChange={e => setTokenType(e.target.value)}
+                  style={{ width: '145px', padding: '5px 8px', fontSize: '12px' }}
+                >
+                  <option value="auto">Tự động nhận diện</option>
+                  <option value="bot">Bot Token (Discord Bot)</option>
+                  <option value="user">User Token (Cá nhân)</option>
+                </select>
+              </div>
+
               <span style={{ fontSize: '11.5px', color: '#64748b' }}>
                 Đã nhận diện: {tokenText.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')).length} token
               </span>
@@ -386,8 +404,20 @@ export default function TokenManagerView({ sessions, onRefresh }) {
                     style={{ width: '24px', height: '24px', borderRadius: '4px' }}
                   />
                   <div>
-                    <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#f8fafc', lineHeight: 1.2 }}>
-                      {s.username || s.label}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                      <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#f8fafc', lineHeight: 1.2 }}>
+                        {s.username || s.label}
+                      </span>
+                      {s.isBot && (
+                        <span style={{ fontSize: '9px', padding: '1px 4px', background: '#5865F2', color: '#fff', borderRadius: '3px', fontWeight: 700 }}>
+                          BOT
+                        </span>
+                      )}
+                      {s.device === 'vr' && (
+                        <span style={{ fontSize: '9px', padding: '1px 4px', background: 'rgba(35, 165, 90, 0.15)', color: '#23a55a', border: '1px solid rgba(35, 165, 90, 0.4)', borderRadius: '3px', fontWeight: 600 }}>
+                          VR
+                        </span>
+                      )}
                     </div>
                     <div className="mono" style={{ fontSize: '10px', color: '#64748b' }}>
                       {s.device} · {s.lastMessage || 'Sẵn sàng'}

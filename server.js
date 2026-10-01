@@ -623,7 +623,8 @@ function parseSessionBody(body) {
 }
 
 app.get('/api/sessions', requireAuth, (req, res) => {
-  res.json(sessionManager.list(req.session.discordId));
+  const isSuper = db.isSuperOwner(req.session.discordId);
+  res.json(sessionManager.list(req.session.discordId, isSuper));
 });
 
 app.post('/api/sessions', requireAuth, (req, res) => {
@@ -632,7 +633,7 @@ app.post('/api/sessions', requireAuth, (req, res) => {
   const raw = String(body.tokens || body.token || '').trim();
   const tokens = raw.split(/\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
   if (!tokens.length) return res.status(400).json({ error: 'tokens required' });
-  const created = sessionManager.addMany(req.session.discordId, tokens, shared);
+  const created = sessionManager.addMany(req.session.discordId, { ...shared, isBot: body.isBot || body.tokenType === 'bot' }, tokens);
   res.json({ count: created.length, sessions: created.map((s) => s.toJSON()) });
 });
 
@@ -654,8 +655,15 @@ app.post('/api/sessions/:id/update', requireAuth, (req, res) => {
   const s = sessionManager.get(req.params.id, req.session.discordId);
   if (!s) return res.status(404).json({ error: 'not found' });
   const b = req.body || {};
-  s.updateConfig(b);
+  s.updateConfig(b, b.clearFirst === true);
   res.json(s.toJSON());
+});
+
+app.post('/api/sessions/:id/clear-rpc', requireAuth, (req, res) => {
+  const s = sessionManager.get(req.params.id, req.session.discordId);
+  if (!s) return res.status(404).json({ error: 'not found' });
+  s.clearRpc();
+  res.json({ ok: true, session: s.toJSON() });
 });
 
 app.post('/api/sessions/:id/voice', requireAuth, (req, res) => {
@@ -700,17 +708,27 @@ app.delete('/api/sessions/:id', requireAuth, (req, res) => {
 
 // Batch operations
 app.post('/api/sessions/start-all', requireAuth, (req, res) => {
-  const count = sessionManager.startAll(req.session.discordId);
+  const isSuper = db.isSuperOwner(req.session.discordId);
+  const count = sessionManager.startAll(req.session.discordId, isSuper);
   res.json({ ok: true, count });
 });
 
 app.post('/api/sessions/stop-all', requireAuth, (req, res) => {
-  const count = sessionManager.stopAll(req.session.discordId);
+  const isSuper = db.isSuperOwner(req.session.discordId);
+  const count = sessionManager.stopAll(req.session.discordId, isSuper);
   res.json({ ok: true, count });
 });
 
+app.post('/api/sessions/clear-rpc', requireAuth, (req, res) => {
+  const isSuper = db.isSuperOwner(req.session.discordId);
+  const count = sessionManager.clearRpcAll(req.session.discordId, isSuper);
+  res.json({ ok: true, count, message: `Đã gửi lệnh xóa sạch RPC & Activity cho ${count} token!` });
+});
+
 app.post('/api/sessions/update-all', requireAuth, (req, res) => {
-  const count = sessionManager.updateAll(req.session.discordId, req.body || {});
+  const isSuper = db.isSuperOwner(req.session.discordId);
+  const clearFirst = req.body?.clearFirst === true;
+  const count = sessionManager.updateAll(req.session.discordId, req.body || {}, clearFirst, isSuper);
   res.json({ ok: true, count });
 });
 

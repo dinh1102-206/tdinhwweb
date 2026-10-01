@@ -14,7 +14,16 @@ const DEVICE_PROFILES = {
 
 function properties(profile) {
   if (profile === 'vr') {
-    return { os: 'android', browser: 'Discord VR', device: 'oculus' };
+    return {
+      $os: '',
+      $browser: 'Discord VR',
+      $device: 'Discord VR',
+      $referrer: '',
+      $referring_domain: '',
+      os: '',
+      browser: 'Discord VR',
+      device: 'Discord VR'
+    };
   }
   const p = DEVICE_PROFILES[profile] || DEVICE_PROFILES.desktop;
   return {
@@ -29,7 +38,10 @@ class DiscordSession {
   constructor(opts, onChange) {
     this.id = opts.id;
     this.ownerId = opts.ownerId;
-    this.token = String(opts.token || '').replace(/^Bot\s+/i, '').replace(/^"|"$/g, '').trim();
+    this.rawToken = String(opts.token || '').trim();
+    this.isBot = Boolean(opts.isBot || /^Bot\s+/i.test(this.rawToken) || opts.tokenType === 'bot');
+    this.token = this.rawToken.replace(/^Bot\s+/i, '').replace(/^"|"$/g, '').trim();
+    this.intents = opts.intents != null ? Number(opts.intents) : 513;
     this.label = opts.label || 'session';
     this.device = opts.device || 'vr';
     this.status = opts.status || 'online';
@@ -174,6 +186,7 @@ class DiscordSession {
       avatar: this.avatar,
       lastMessage: this.lastMessage,
       tokenPreview: preview,
+      isBot: Boolean(this.isBot),
     };
   }
 
@@ -182,6 +195,8 @@ class DiscordSession {
       id: this.id,
       ownerId: this.ownerId,
       token: this.token,
+      isBot: Boolean(this.isBot),
+      intents: this.intents,
       label: this.label,
       device: this.device,
       status: this.status,
@@ -391,6 +406,7 @@ class DiscordSession {
         // DISPATCH
         if (t === 'READY') {
           const u = d.user || {};
+          if (u.bot) this.isBot = true;
           this.username = u.username || '?';
           this.userId = String(u.id || '');
           if (u.avatar) {
@@ -461,6 +477,23 @@ class DiscordSession {
         return;
       }
 
+      // 4014: Disallowed intent(s) - Bot token lacking privileged intents
+      if (code === 4014 && this.isBot && this.intents !== 0) {
+        this.intents = 0;
+        this.lastMessage = 'Gateway 4014: Tự động chuyển sang Basic Intents (0)...';
+        if (this.running) setTimeout(() => this._connect(), 1500);
+        return;
+      }
+
+      // 4013 / 4001: Invalid intents hoặc sai loại gateway identify (bot vs user)
+      if ((code === 4013 || code === 4001) && !this._triedBotToggle) {
+        this._triedBotToggle = true;
+        this.isBot = !this.isBot;
+        this.lastMessage = 'Tự động nhận diện lại cấu trúc Token...';
+        if (this.running) setTimeout(() => this._connect(), 1500);
+        return;
+      }
+
       if (this.running) {
         this._set('connecting', 'Đang kết nối lại sau 3s…');
         setTimeout(() => this._connect(), 3000);
@@ -473,27 +506,110 @@ class DiscordSession {
     });
   }
 
+  clearRpc() {
+    this.rpcName = '';
+    this.rpcDetails = '';
+    this.rpcState = '';
+    this.rpcAppId = '';
+    this.rpcLargeImage = '';
+    this.rpcLargeText = '';
+    this.rpcSmallImage = '';
+    this.rpcSmallText = '';
+    this.rpcStreamUrl = '';
+    this.rpcButton1Label = '';
+    this.rpcButton1Url = '';
+    this.rpcButton2Label = '';
+    this.rpcButton2Url = '';
+    this.rpcPartyCurrent = null;
+    this.rpcPartyMax = null;
+    this.rpcTimeMode = 'none';
+
+    // Opcode 3: Gửi mảng activities rỗng để xóa sạch activity / presence đang lưu trên Discord
+    this._send(3, {
+      status: this.status === 'vr' ? 'online' : (this.status || 'online'),
+      since: 0,
+      activities: this.customStatus 
+        ? [{ id: 'custom', name: 'Custom Status', type: 4, state: String(this.customStatus).slice(0, 128) }] 
+        : [],
+      afk: false
+    });
+    this.lastMessage = 'Đã xóa sạch Activity & Rich Presence cũ';
+    this._emit();
+  }
+
   _identify() {
-    const isVr = this.device === 'vr';
-    const payload = {
-      token: this.token,
-      capabilities: isVr ? 8193 : 16381,
-      properties: properties(this.device),
-      presence: this._presence(),
-      compress: false
-    };
-    if (!isVr) {
-      payload.client_state = {
-        guild_versions: {}, highest_last_message_id: '0', read_state_version: 0,
-        user_guild_settings_version: -1, user_settings_version: -1,
-        private_channels_version: '0', api_code_version: 0,
+    const isVr = this.device === 'vr' || this.status === 'vr';
+    const isBot = Boolean(this.isBot);
+    const cleanToken = String(this.token).replace(/^Bot\s+/i, '').trim();
+
+    let props;
+    if (isVr) {
+      // Discord VR chuẩn theo gateway identify: hiện huy hiệu kính VR xanh trên avatar
+      props = {
+        $os: '',
+        $browser: 'Discord VR',
+        $device: 'Discord VR',
+        $referrer: '',
+        $referring_domain: '',
+        os: '',
+        browser: 'Discord VR',
+        device: 'Discord VR'
       };
+    } else {
+      props = properties(this.device);
+    }
+
+    let payload;
+    if (isBot) {
+      // Bot gateway payload chuẩn discord.py / Discord API
+      payload = {
+        token: cleanToken,
+        properties: props,
+        compress: false,
+        large_threshold: 250,
+        intents: this.intents != null ? this.intents : 513,
+        presence: this._presence()
+      };
+    } else {
+      // User token gateway payload
+      payload = {
+        token: cleanToken,
+        capabilities: isVr ? 8193 : 16381,
+        properties: props,
+        presence: this._presence(),
+        compress: false
+      };
+      if (!isVr) {
+        payload.client_state = {
+          guild_versions: {}, highest_last_message_id: '0', read_state_version: 0,
+          user_guild_settings_version: -1, user_settings_version: -1,
+          private_channels_version: '0', api_code_version: 0,
+        };
+      }
     }
     this._send(2, payload);
   }
 
-  updatePresence(patch = {}) {
-    if (patch.status != null) this.status = patch.status;
+  updatePresence(patch = {}, clearFirst = false) {
+    if (clearFirst) {
+      // Xóa RPC cũ trước khi thiết lập RPC mới để tránh lỗi Discord lưu cache activity cũ
+      this._send(3, {
+        status: (patch.status === 'vr' ? 'online' : patch.status) || this.status || 'online',
+        since: 0,
+        activities: [],
+        afk: false
+      });
+    }
+
+    if (patch.status != null) {
+      if (patch.status === 'vr') {
+        this.status = 'online';
+        this.device = 'vr';
+      } else {
+        this.status = patch.status;
+      }
+    }
+    if (patch.device != null) this.device = patch.device;
     if (patch.customStatus != null) this.customStatus = patch.customStatus;
     if (patch.rpcName != null) this.rpcName = patch.rpcName;
     if (patch.rpcDetails != null) this.rpcDetails = patch.rpcDetails;
@@ -514,18 +630,29 @@ class DiscordSession {
     if (patch.rpcButton1Url != null) this.rpcButton1Url = patch.rpcButton1Url;
     if (patch.rpcButton2Label != null) this.rpcButton2Label = patch.rpcButton2Label;
     if (patch.rpcButton2Url != null) this.rpcButton2Url = patch.rpcButton2Url;
-    this._send(3, this._presence());
-    this.lastMessage = 'Status & RPC đã cập nhật';
-    this._emit();
+
+    const sendNew = () => {
+      this._send(3, this._presence());
+      this.lastMessage = 'Status & RPC đã cập nhật';
+      this._emit();
+    };
+
+    if (clearFirst) {
+      setTimeout(sendNew, 300);
+    } else {
+      sendNew();
+    }
   }
 
-  updateConfig(patch = {}) {
-    const deviceChanged = patch.device != null && patch.device !== this.device;
+  updateConfig(patch = {}, clearFirst = false) {
+    const isVrRequested = patch.status === 'vr' || patch.device === 'vr';
+    const deviceChanged = (patch.device != null && patch.device !== this.device) || (isVrRequested && this.device !== 'vr');
     if (patch.label != null) this.label = patch.label;
     if (patch.device != null) this.device = patch.device;
+    if (isVrRequested) this.device = 'vr';
 
     // Update presence
-    this.updatePresence(patch);
+    this.updatePresence(patch, clearFirst);
 
     if (!this.running) {
       this.start();
