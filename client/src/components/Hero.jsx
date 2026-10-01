@@ -4,21 +4,14 @@ import {
   ArrowRight, 
   Sparkles, 
   ShieldCheck, 
-  Headphones, 
-  Volume2, 
-  Coins, 
-  Radio, 
   CheckCircle2, 
-  Heart, 
-  UserPlus, 
-  Phone, 
-  MoreHorizontal,
-  ExternalLink
+  ExternalLink,
+  Layers
 } from 'lucide-react';
 import { resolveBackendUrl } from '../utils/backendConfig';
 
 export default function Hero({ onGetStarted }) {
-  // Index của card đang được hover (null | 0 | 1 | 2)
+  // Index của card đang được hover (null | 0 | 1)
   const [hoveredCard, setHoveredCard] = useState(null);
 
   return (
@@ -28,80 +21,80 @@ export default function Hero({ onGetStarted }) {
       alignItems: 'center',
       justifyContent: 'space-between',
       padding: '60px 5% 50px',
-      gap: '40px',
+      gap: '48px',
       maxWidth: '1520px',
       margin: '0 auto',
       position: 'relative'
     }}>
-      {/* Deep Burgundy & Cyan Space Aura Background (Khớp theo phong cách BunnySayMeow) */}
+      {/* Subtle Monochrome Dark Gray Ambient Glow */}
       <div style={{
         position: 'absolute',
-        top: '5%',
-        right: '10%',
-        width: '550px',
-        height: '550px',
+        top: '8%',
+        right: '12%',
+        width: '560px',
+        height: '560px',
         borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(236, 72, 153, 0.16) 0%, rgba(168, 85, 247, 0.1) 40%, transparent 70%)',
+        background: 'radial-gradient(circle, rgba(161, 161, 170, 0.07) 0%, rgba(82, 82, 91, 0.03) 45%, transparent 70%)',
+        filter: 'blur(80px)',
+        pointerEvents: 'none',
+        zIndex: -1
+      }} />
+      <div style={{
+        position: 'absolute',
+        bottom: '8%',
+        left: '6%',
+        width: '460px',
+        height: '460px',
+        borderRadius: '50%',
+        background: 'radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, transparent 65%)',
         filter: 'blur(75px)',
         pointerEvents: 'none',
         zIndex: -1
       }} />
-      <div style={{
-        position: 'absolute',
-        bottom: '10%',
-        left: '5%',
-        width: '450px',
-        height: '450px',
-        borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(56, 189, 248, 0.1) 0%, transparent 65%)',
-        filter: 'blur(70px)',
-        pointerEvents: 'none',
-        zIndex: -1
-      }} />
 
-      {/* LEFT COLUMN: Typography & Slogan */}
+      {/* LEFT COLUMN: Typography & Slogan (Tone màu xám thanh lịch) */}
       <div style={{ flex: '1 1 520px', maxWidth: '620px' }}>
         {/* Brand Badge */}
         <div style={{
           display: 'inline-flex',
           alignItems: 'center',
           gap: '8px',
-          padding: '4px 14px',
+          padding: '5px 14px',
           borderRadius: '9999px',
-          background: 'rgba(236, 72, 153, 0.1)',
-          border: '1px solid rgba(236, 72, 153, 0.3)',
-          color: '#f472b6',
-          fontSize: '12px',
-          fontWeight: 700,
-          marginBottom: '20px',
-          letterSpacing: '0.04em'
+          background: 'rgba(255, 255, 255, 0.04)',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          color: '#e4e4e7',
+          fontSize: '11.5px',
+          fontWeight: 600,
+          marginBottom: '22px',
+          letterSpacing: '0.05em'
         }}>
-          <span>🌸</span>
-          <span>TDINTASKED · BUNNYSAYMEOW EDITION</span>
+          <Zap size={13} color="#a1a1aa" />
+          <span>TDINTASKED · DISCORD INFRASTRUCTURE SUITE</span>
         </div>
 
-        {/* Tiêu đề theo yêu cầu người dùng: Phía sau lớp vỏ đơn giản là một hệ thống vĩ mô */}
+        {/* Tiêu đề chính */}
         <h1 style={{
           fontSize: 'clamp(34px, 4.2vw, 56px)',
           fontWeight: 800,
           lineHeight: 1.12,
           letterSpacing: '-0.035em',
           marginBottom: '14px',
-          color: '#ffffff',
+          color: '#f4f4f5',
           fontFamily: 'var(--font-heading)'
         }}>
           Phía sau lớp vỏ đơn giản là một hệ thống vĩ mô
         </h1>
 
-        {/* Slogan phụ: Giữ Discord của bạn online 24/7 */}
+        {/* Slogan phụ: Ánh kim bạc xám sang trọng */}
         <div style={{
           fontSize: 'clamp(22px, 2.5vw, 32px)',
           fontWeight: 700,
           fontStyle: 'italic',
-          background: 'linear-gradient(135deg, #f472b6 0%, #c084fc 50%, #38bdf8 100%)',
+          background: 'linear-gradient(135deg, #ffffff 0%, #d4d4d8 50%, #a1a1aa 100%)',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
-          marginBottom: '18px',
+          marginBottom: '20px',
           letterSpacing: '-0.02em'
         }}>
           Giữ Discord của bạn online 24/7
@@ -110,16 +103,16 @@ export default function Hero({ onGetStarted }) {
         {/* Đoạn giới thiệu */}
         <p style={{
           fontSize: '15px',
-          color: '#94a3b8',
+          color: '#a1a1aa',
           lineHeight: 1.7,
-          marginBottom: '28px',
+          marginBottom: '32px',
           maxWidth: '540px'
         }}>
           Lưu trữ nhiều tài khoản Discord trong voice channel và thiết lập Rich Presence tùy chỉnh — tất cả hoạt động 24/7 trên đám mây, tự động hóa cao cấp không cần treo máy.
         </p>
 
-        {/* Action Buttons: Pill Buttons */}
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '32px' }}>
+        {/* Action Buttons: Tone màu xám / Dark Zinc */}
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '34px' }}>
           <button 
             type="button"
             onClick={onGetStarted}
@@ -128,11 +121,12 @@ export default function Hero({ onGetStarted }) {
               padding: '12px 30px', 
               fontSize: '14px', 
               fontWeight: 700,
-              background: 'linear-gradient(135deg, #ec4899 0%, #db2777 50%, #9333ea 100%)',
-              color: '#ffffff',
-              border: '1px solid rgba(255, 255, 255, 0.3)',
-              boxShadow: '0 0 25px rgba(236, 72, 153, 0.45)',
-              cursor: 'pointer'
+              background: 'linear-gradient(135deg, #3f3f46 0%, #27272a 60%, #18181b 100%)',
+              color: '#fafafa',
+              border: '1px solid rgba(255, 255, 255, 0.22)',
+              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease'
             }}
           >
             Bắt đầu miễn phí
@@ -142,7 +136,14 @@ export default function Hero({ onGetStarted }) {
             type="button"
             onClick={onGetStarted}
             className="btn-neya btn-pill btn-glow-ghost"
-            style={{ padding: '12px 24px', fontSize: '14px', fontWeight: 600 }}
+            style={{ 
+              padding: '12px 24px', 
+              fontSize: '14px', 
+              fontWeight: 600,
+              color: '#d4d4d8',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              background: 'rgba(255, 255, 255, 0.04)'
+            }}
           >
             Vào Bảng Điều Khiển <ArrowRight size={14} />
           </button>
@@ -159,7 +160,7 @@ export default function Hero({ onGetStarted }) {
           </a>
         </div>
 
-        {/* Stats Counter Bar (Khớp như trong hình ảnh tham khảo) */}
+        {/* Stats Counter Bar (Monochrome Gray) */}
         <div style={{
           display: 'flex',
           alignItems: 'center',
@@ -167,27 +168,27 @@ export default function Hero({ onGetStarted }) {
           paddingTop: '20px',
           borderTop: '1px solid rgba(255, 255, 255, 0.08)',
           fontSize: '12.5px',
-          color: '#94a3b8',
+          color: '#71717a',
           flexWrap: 'wrap'
         }}>
           <div>
-            <strong style={{ color: '#ffffff', fontSize: '15px', fontWeight: 800 }}>1.734+</strong>{' '}
+            <strong style={{ color: '#f4f4f5', fontSize: '15px', fontWeight: 800 }}>1.734+</strong>{' '}
             <span style={{ fontSize: '10.5px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>NGƯỜI DÙNG</span>
           </div>
-          <span style={{ color: 'rgba(255, 255, 255, 0.15)' }}>|</span>
+          <span style={{ color: 'rgba(255, 255, 255, 0.12)' }}>|</span>
           <div>
-            <strong style={{ color: '#fbbf24', fontSize: '15px', fontWeight: 800 }}>54+</strong>{' '}
+            <strong style={{ color: '#e4e4e7', fontSize: '15px', fontWeight: 800 }}>54+</strong>{' '}
             <span style={{ fontSize: '10.5px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>PREMIUM</span>
           </div>
-          <span style={{ color: 'rgba(255, 255, 255, 0.15)' }}>|</span>
+          <span style={{ color: 'rgba(255, 255, 255, 0.12)' }}>|</span>
           <div>
-            <strong style={{ color: '#38bdf8', fontSize: '15px', fontWeight: 800 }}>2.379+</strong>{' '}
+            <strong style={{ color: '#d4d4d8', fontSize: '15px', fontWeight: 800 }}>2.379+</strong>{' '}
             <span style={{ fontSize: '10.5px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>TỔNG TOKEN</span>
           </div>
         </div>
       </div>
 
-      {/* RIGHT COLUMN: 3D Fanned Overlapping Discord Profiles Deck (3 Card nghiêng đè lên nhau) */}
+      {/* RIGHT COLUMN: 3D Overlapping Discord Profiles Deck (Đã bỏ Anni, tone màu xám) */}
       <div style={{
         flex: '1 1 540px',
         maxWidth: '680px',
@@ -195,26 +196,26 @@ export default function Hero({ onGetStarted }) {
         flexDirection: 'column',
         alignItems: 'center'
       }}>
-        {/* Caption text theo yêu cầu: "vài ví dụ" thay cho "xài mẫu" */}
+        {/* Caption text: "vài ví dụ thực tế" */}
         <div style={{
           display: 'inline-flex',
           alignItems: 'center',
           gap: '8px',
-          padding: '4px 14px',
+          padding: '5px 16px',
           borderRadius: '9999px',
           background: 'rgba(255, 255, 255, 0.04)',
           border: '1px solid rgba(255, 255, 255, 0.1)',
           backdropFilter: 'blur(12px)',
           fontSize: '12px',
           fontWeight: 600,
-          color: '#e2e8f0',
-          marginBottom: '20px'
+          color: '#d4d4d8',
+          marginBottom: '24px'
         }}>
-          <Sparkles size={13} color="#f472b6" />
+          <Sparkles size={13} color="#a1a1aa" />
           <span>Vài ví dụ thực tế (Di chuột để phóng to)</span>
         </div>
 
-        {/* 3D Overlapping Profiles Container */}
+        {/* 3D Overlapping Profiles Container (2 Thẻ Đẳng Cấp: td!102 & M A V) */}
         <div style={{
           position: 'relative',
           width: '100%',
@@ -225,7 +226,7 @@ export default function Hero({ onGetStarted }) {
           alignItems: 'center'
         }}>
           {/* ========================================================
-              CARD 0 (BÊN TRÁI): td!102 (VR Oculus Quest 3)
+              CARD 0 (BÊN TRÁI): td!102 (VR Oculus Presence)
              ======================================================== */}
           <div
             onMouseEnter={() => setHoveredCard(0)}
@@ -233,40 +234,47 @@ export default function Hero({ onGetStarted }) {
             onClick={onGetStarted}
             style={{
               position: 'absolute',
-              left: '10px',
-              width: '260px',
+              left: '20px',
+              width: '280px',
               cursor: 'pointer',
               borderRadius: '18px',
               overflow: 'hidden',
-              background: '#0e1118',
-              border: hoveredCard === 0 ? '2px solid rgba(236, 72, 153, 0.6)' : '1px solid rgba(255, 255, 255, 0.12)',
+              background: '#0a0d14',
+              border: hoveredCard === 0 ? '2px solid rgba(255, 255, 255, 0.45)' : '1px solid rgba(255, 255, 255, 0.12)',
               boxShadow: hoveredCard === 0
-                ? '0 30px 70px rgba(0, 0, 0, 0.9), 0 0 30px rgba(236, 72, 153, 0.4)'
-                : '0 16px 45px rgba(0, 0, 0, 0.75)',
+                ? '0 30px 70px rgba(0, 0, 0, 0.95), 0 0 30px rgba(255, 255, 255, 0.15)'
+                : '0 16px 45px rgba(0, 0, 0, 0.8)',
               transform: hoveredCard === 0
                 ? 'scale(1.06) translateY(-14px) rotate(0deg)'
                 : hoveredCard !== null
-                  ? 'scale(0.95) rotate(-8deg) translateY(24px)'
-                  : 'rotate(-8deg) translateY(18px)',
+                  ? 'scale(0.95) rotate(-6deg) translateY(18px)'
+                  : 'rotate(-6deg) translateY(10px)',
               zIndex: hoveredCard === 0 ? 30 : 10,
               opacity: hoveredCard !== null && hoveredCard !== 0 ? 0.45 : 1,
               filter: hoveredCard !== null && hoveredCard !== 0 ? 'blur(2.5px) brightness(0.65)' : 'none',
               transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)'
             }}
           >
-            <div style={{ padding: '8px 12px', background: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-              <span style={{ fontSize: '10px', color: '#94a3b8', fontWeight: 600 }}>Ví dụ 1: VR Oculus</span>
+            <div style={{ 
+              padding: '8px 12px', 
+              background: 'rgba(18, 20, 26, 0.85)', 
+              display: 'flex', 
+              justifyContent: 'space-between', 
+              alignItems: 'center', 
+              borderBottom: '1px solid rgba(255, 255, 255, 0.08)' 
+            }}>
+              <span style={{ fontSize: '10.5px', color: '#a1a1aa', fontWeight: 600 }}>Ví dụ 1: VR Oculus Presence</span>
               <span style={{ fontSize: '9px', padding: '1px 5px', borderRadius: '4px', background: 'rgba(34, 197, 94, 0.2)', color: '#22c55e', fontWeight: 700 }}>LIVE</span>
             </div>
             <img 
               src="/showcase/td102_vr_profile.png" 
               alt="Profile td!102 VR Oculus"
-              style={{ width: '100%', height: 'auto', display: 'block', maxHeight: '360px', objectFit: 'cover' }}
+              style={{ width: '100%', height: 'auto', display: 'block', maxHeight: '380px', objectFit: 'cover' }}
             />
           </div>
 
           {/* ========================================================
-              CARD 1 (TRUNG TÂM, NỔI BẬT): Anni (Lavender / BunnySayMeow)
+              CARD 1 (BÊN PHẢI): M A V (Portal DND / Spider Web)
              ======================================================== */}
           <div
             onMouseEnter={() => setHoveredCard(1)}
@@ -274,177 +282,42 @@ export default function Hero({ onGetStarted }) {
             onClick={onGetStarted}
             style={{
               position: 'absolute',
+              right: '20px',
               width: '280px',
               cursor: 'pointer',
-              borderRadius: '20px',
+              borderRadius: '18px',
               overflow: 'hidden',
-              background: '#e9e7f5',
-              color: '#2e2744',
-              border: hoveredCard === 1 ? '2px solid rgba(236, 72, 153, 0.7)' : '1px solid rgba(255, 255, 255, 0.25)',
+              background: '#090b10',
+              border: hoveredCard === 1 ? '2px solid rgba(255, 255, 255, 0.45)' : '1px solid rgba(255, 255, 255, 0.12)',
               boxShadow: hoveredCard === 1
-                ? '0 32px 80px rgba(0, 0, 0, 0.95), 0 0 35px rgba(236, 72, 153, 0.45)'
-                : '0 22px 60px rgba(0, 0, 0, 0.8)',
+                ? '0 30px 70px rgba(0, 0, 0, 0.95), 0 0 30px rgba(255, 255, 255, 0.15)'
+                : '0 16px 45px rgba(0, 0, 0, 0.8)',
               transform: hoveredCard === 1
-                ? 'scale(1.07) translateY(-18px) rotate(0deg)'
+                ? 'scale(1.06) translateY(-14px) rotate(0deg)'
                 : hoveredCard !== null
-                  ? 'scale(0.95) translateY(0px)'
-                  : 'translateY(-6px)',
-              zIndex: hoveredCard === 1 ? 30 : 20,
+                  ? 'scale(0.95) rotate(6deg) translateY(18px)'
+                  : 'rotate(6deg) translateY(-8px)',
+              zIndex: hoveredCard === 1 ? 30 : 15,
               opacity: hoveredCard !== null && hoveredCard !== 1 ? 0.45 : 1,
               filter: hoveredCard !== null && hoveredCard !== 1 ? 'blur(2.5px) brightness(0.65)' : 'none',
               transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)'
             }}
           >
-            {/* Lavender Profile Banner */}
-            <div style={{
-              height: '110px',
-              background: 'url("https://images.unsplash.com/photo-1534447677768-be436bb09401?w=400&auto=format&fit=crop") center/cover',
-              position: 'relative'
+            <div style={{ 
+              padding: '8px 12px', 
+              background: 'rgba(18, 20, 26, 0.85)', 
+              display: 'flex', 
+              justifyContent: 'space-between', 
+              alignItems: 'center', 
+              borderBottom: '1px solid rgba(255, 255, 255, 0.08)' 
             }}>
-              <div style={{ position: 'absolute', top: '8px', right: '8px', padding: '3px 6px', background: 'rgba(0,0,0,0.5)', borderRadius: '9999px', color: '#fff', fontSize: '10px' }}>
-                <MoreHorizontal size={12} />
-              </div>
-            </div>
-
-            {/* Avatar with circle frame + status */}
-            <div style={{ padding: '0 16px', position: 'relative' }}>
-              <div style={{
-                position: 'relative',
-                width: '64px',
-                height: '64px',
-                marginTop: '-32px',
-                marginBottom: '8px'
-              }}>
-                <img 
-                  src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=120&auto=format&fit=crop" 
-                  alt="Anni Avatar"
-                  style={{
-                    width: '64px',
-                    height: '64px',
-                    borderRadius: '50%',
-                    border: '4px solid #e9e7f5',
-                    objectFit: 'cover'
-                  }}
-                />
-                <div style={{
-                  position: 'absolute',
-                  bottom: '2px',
-                  right: '2px',
-                  width: '14px',
-                  height: '14px',
-                  borderRadius: '50%',
-                  background: '#23a55a',
-                  border: '2px solid #e9e7f5'
-                }} />
-              </div>
-
-              {/* Name & Handle */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div>
-                  <div style={{ fontSize: '15px', fontWeight: 800, color: '#1e1933', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    Anni
-                    <span style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '4px', background: 'rgba(147, 51, 234, 0.15)', color: '#7e22ce', fontWeight: 700 }}>
-                      PRO
-                    </span>
-                  </div>
-                  <div style={{ fontSize: '11px', color: '#574d75', marginTop: '1px' }}>
-                    embeanni • cục cưng
-                  </div>
-                </div>
-              </div>
-
-              {/* Badges */}
-              <div style={{ display: 'flex', gap: '5px', marginTop: '6px' }}>
-                <span style={{ fontSize: '11px' }}>🔮</span>
-                <span style={{ fontSize: '11px' }}>💎</span>
-                <span style={{ fontSize: '11px' }}>🌸</span>
-                <span style={{ fontSize: '11px' }}>⭐</span>
-              </div>
-
-              {/* Action Buttons */}
-              <div style={{ display: 'flex', gap: '6px', marginTop: '10px' }}>
-                <button
-                  type="button"
-                  style={{
-                    flex: 1,
-                    padding: '6px 10px',
-                    borderRadius: '9999px',
-                    background: '#6d44b8',
-                    color: '#ffffff',
-                    border: 'none',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '4px'
-                  }}
-                >
-                  <UserPlus size={11} /> Thêm Bạn
-                </button>
-                <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#d4cfea', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4a3d6b' }}>
-                  <Phone size={12} />
-                </div>
-              </div>
-
-              {/* Bio & Details Box */}
-              <div style={{
-                marginTop: '12px',
-                padding: '10px',
-                background: '#dcd8ef',
-                borderRadius: '12px',
-                marginBottom: '14px',
-                fontSize: '11px',
-                color: '#3d3455',
-                lineHeight: 1.45
-              }}>
-                <div style={{ fontWeight: 700, marginBottom: '2px', color: '#27203b' }}>
-                  Tiểu sử
-                </div>
-                <div>🌸 own : discord.gg/bunnysaymeow</div>
-                <div style={{ color: '#6d44b8', fontWeight: 600 }}>ig/buni.anni</div>
-              </div>
-            </div>
-          </div>
-
-          {/* ========================================================
-              CARD 2 (BÊN PHẢI): M A V (Portal DND / Spider Web)
-             ======================================================== */}
-          <div
-            onMouseEnter={() => setHoveredCard(2)}
-            onMouseLeave={() => setHoveredCard(null)}
-            onClick={onGetStarted}
-            style={{
-              position: 'absolute',
-              right: '10px',
-              width: '260px',
-              cursor: 'pointer',
-              borderRadius: '18px',
-              overflow: 'hidden',
-              background: '#0d1017',
-              border: hoveredCard === 2 ? '2px solid rgba(236, 72, 153, 0.6)' : '1px solid rgba(255, 255, 255, 0.12)',
-              boxShadow: hoveredCard === 2
-                ? '0 30px 70px rgba(0, 0, 0, 0.9), 0 0 30px rgba(236, 72, 153, 0.4)'
-                : '0 16px 45px rgba(0, 0, 0, 0.75)',
-              transform: hoveredCard === 2
-                ? 'scale(1.06) translateY(-14px) rotate(0deg)'
-                : hoveredCard !== null
-                  ? 'scale(0.95) rotate(8deg) translateY(24px)'
-                  : 'rotate(8deg) translateY(18px)',
-              zIndex: hoveredCard === 2 ? 30 : 10,
-              opacity: hoveredCard !== null && hoveredCard !== 2 ? 0.45 : 1,
-              filter: hoveredCard !== null && hoveredCard !== 2 ? 'blur(2.5px) brightness(0.65)' : 'none',
-              transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)'
-            }}
-          >
-            <div style={{ padding: '8px 12px', background: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-              <span style={{ fontSize: '10px', color: '#94a3b8', fontWeight: 600 }}>Ví dụ 3: M A V (DND)</span>
+              <span style={{ fontSize: '10.5px', color: '#a1a1aa', fontWeight: 600 }}>Ví dụ 2: M A V (Custom RPC)</span>
               <span style={{ fontSize: '9px', padding: '1px 5px', borderRadius: '4px', background: 'rgba(239, 68, 68, 0.2)', color: '#f87171', fontWeight: 700 }}>DND</span>
             </div>
             <img 
               src="/showcase/mav_dnd_profile.png" 
               alt="Profile M A V DND"
-              style={{ width: '100%', height: 'auto', display: 'block', maxHeight: '360px', objectFit: 'cover' }}
+              style={{ width: '100%', height: 'auto', display: 'block', maxHeight: '380px', objectFit: 'cover' }}
             />
           </div>
         </div>
@@ -452,14 +325,14 @@ export default function Hero({ onGetStarted }) {
         {/* Small hint at bottom */}
         <p style={{
           fontSize: '12px',
-          color: '#64748b',
+          color: '#71717a',
           textAlign: 'center',
           marginTop: '16px',
           display: 'flex',
           alignItems: 'center',
           gap: '6px'
         }}>
-          <CheckCircle2 size={13} color="#10b981" /> Di chuột vào từng card để phóng to và làm mờ các card xung quanh
+          <CheckCircle2 size={13} color="#a1a1aa" /> Di chuột vào từng card để phóng to và làm mờ card còn lại
         </p>
       </div>
     </section>
