@@ -162,15 +162,14 @@ export default function Hero({ onGetStarted }) {
          ======================================================== */}
       <div style={{ maxWidth: '960px', margin: '0 auto 28px', position: 'relative', zIndex: 2 }}>
         <h1 style={{
-          fontSize: 'clamp(38px, 5.5vw, 76px)',
-          fontWeight: 900,
-          lineHeight: 1.08,
-          letterSpacing: '-0.04em',
+          fontSize: 'clamp(36px, 5vw, 68px)',
+          fontWeight: 800,
+          lineHeight: 1.15,
+          letterSpacing: '-0.035em',
           color: '#ffffff',
-          marginBottom: '18px',
-          textTransform: 'uppercase'
+          marginBottom: '18px'
         }}>
-          Giữ Discord của bạn <br />
+          Biến profile của bạn <br />
           <span style={{
             background: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 30%, #818cf8 70%, #c084fc 100%)',
             WebkitBackgroundClip: 'text',
@@ -178,7 +177,7 @@ export default function Hero({ onGetStarted }) {
             fontStyle: 'italic',
             filter: 'drop-shadow(0 4px 25px rgba(129, 140, 248, 0.3))'
           }}>
-            luôn online 24/7
+            thành nơi trưng bày sở thích
           </span>
         </h1>
 
