@@ -5,24 +5,27 @@
    ========================================================================== */
 
 :root {
-  --bg-app: #060709;
-  --bg-surface: #0b0d13;
-  --bg-card: rgba(14, 17, 24, 0.72);
-  --bg-card-hover: rgba(20, 24, 34, 0.88);
-  --bg-header: rgba(8, 10, 14, 0.82);
-  --bg-sidebar: rgba(9, 11, 16, 0.85);
-  --bg-input: rgba(12, 15, 22, 0.8);
+  --bg-app: #05080e;
+  --bg-surface: #090e17;
+  --bg-card: rgba(12, 18, 30, 0.80);
+  --bg-card-hover: rgba(16, 24, 40, 0.92);
+  --bg-header: rgba(6, 9, 16, 0.88);
+  --bg-sidebar: rgba(7, 11, 18, 0.94);
+  --bg-input: rgba(10, 15, 26, 0.86);
   
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --border-focus: rgba(255, 255, 255, 0.35);
+  --border-subtle: rgba(56, 189, 248, 0.14);
+  --border-strong: rgba(56, 189, 248, 0.32);
+  --border-focus: rgba(56, 189, 248, 0.65);
   
   --text-primary: #ffffff;
-  --text-secondary: #9ca3af;
-  --text-tertiary: #6b7280;
-  --text-muted: #4b5563;
+  --text-secondary: #cbd5e1;
+  --text-tertiary: #94a3b8;
+  --text-muted: #64748b;
   
   --accent-titanium: #ffffff;
+  --accent-cyan: #38bdf8;
+  --accent-gold: #fbbf24;
+  --accent-sky: #0ea5e9;
   --accent-emerald: #10b981;
   --accent-rose: #f43f5e;
   --accent-discord: #5865F2;
@@ -80,27 +83,33 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(0.55) contrast(1.15) saturate(1.2);
-  opacity: 0.85;
+  filter: brightness(0.62) contrast(1.16) saturate(1.25);
+  opacity: 0.90;
 }
 
 .app-bg-overlay {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at 50% 18%, rgba(99, 102, 241, 0.08) 0%, rgba(9, 11, 16, 0.72) 45%, #080a0f 92%);
+  background: 
+    /* Top subtle header shadow for clean navbar contrast */
+    linear-gradient(180deg, rgba(5, 8, 14, 0.85) 0%, rgba(5, 8, 14, 0.25) 15%, transparent 32%),
+    /* Mid aerospace radial ambient glow matching Shiroko's sky-blue tone */
+    radial-gradient(ellipse 95% 65% at 50% 28%, rgba(14, 165, 233, 0.12) 0%, rgba(6, 10, 18, 0.62) 52%, #05080e 95%),
+    /* Bottom deep gradient ensuring 100% crystal contrast for features and dashboard */
+    linear-gradient(180deg, transparent 40%, rgba(5, 8, 14, 0.82) 72%, #05080e 100%);
   pointer-events: none;
   z-index: -2;
 }
 
-/* Subtle Micro-Dot Technical Grid & Top Spotlight (True Luxury Stealth) */
+/* Subtle Sci-Fi Micro-Dot Technical Grid & Top Spotlight */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   background-image: 
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 255, 255, 0.08) 0%, transparent 65%),
-    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 28px 28px;
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.09) 0%, transparent 65%),
+    radial-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px;
   background-position: 0 0, 0 0;
   pointer-events: none;
   z-index: -1;

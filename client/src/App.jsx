@@ -120,8 +120,9 @@ export default function App() {
           muted 
           playsInline 
           className="app-bg-video"
-          poster="/showcase/aesthetic_girl.png"
+          poster="/showcase/shiroko_bg_poster.png"
         >
+          <source src="/videos/main.mp4" type="video/mp4" />
           <source src="/videos/bg_ambient_loop.mp4" type="video/mp4" />
         </video>
         <div className="app-bg-overlay" />

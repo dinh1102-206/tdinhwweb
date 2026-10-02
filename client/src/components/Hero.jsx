@@ -121,7 +121,7 @@ export default function Hero({ onGetStarted }) {
         width: '800px',
         height: '600px',
         borderRadius: '50%',
-        background: 'radial-gradient(ellipse, rgba(99, 102, 241, 0.16) 0%, rgba(168, 85, 247, 0.08) 35%, transparent 70%)',
+        background: 'radial-gradient(ellipse, rgba(56, 189, 248, 0.22) 0%, rgba(14, 165, 233, 0.08) 45%, transparent 70%)',
         filter: 'blur(90px)',
         pointerEvents: 'none',
         zIndex: 0
@@ -136,9 +136,9 @@ export default function Hero({ onGetStarted }) {
         gap: '12px',
         padding: '6px 18px',
         borderRadius: '9999px',
-        background: 'rgba(15, 23, 42, 0.75)',
-        border: '1px solid rgba(255, 255, 255, 0.14)',
-        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
+        background: 'rgba(11, 17, 28, 0.82)',
+        border: '1px solid rgba(56, 189, 248, 0.25)',
+        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.55), 0 0 15px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
         backdropFilter: 'blur(16px)',
         fontSize: '12px',
         color: '#e2e8f0',
@@ -147,14 +147,14 @@ export default function Hero({ onGetStarted }) {
         position: 'relative',
         zIndex: 2
       }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#10b981', fontWeight: 700 }}>
-          <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10b981', animation: 'livePulse 1.8s infinite' }} />
+        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#38bdf8', fontWeight: 700 }}>
+          <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#38bdf8', boxShadow: '0 0 8px #38bdf8', animation: 'livePulse 1.8s infinite' }} />
           LIVE DISCORD CLOUD
         </span>
         <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>•</span>
         <span>LATENCY 34ms</span>
         <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>•</span>
-        <span style={{ color: '#a855f7' }}>2,379 TOKENS SYNC</span>
+        <span style={{ color: '#fbbf24', fontWeight: 600 }}>2,379 TOKENS SYNC</span>
       </div>
 
       {/* ========================================================
@@ -167,15 +167,16 @@ export default function Hero({ onGetStarted }) {
           lineHeight: 1.15,
           letterSpacing: '-0.035em',
           color: '#ffffff',
-          marginBottom: '18px'
+          marginBottom: '18px',
+          textShadow: '0 4px 20px rgba(0, 0, 0, 0.7)'
         }}>
           Biến profile của bạn <br />
           <span style={{
-            background: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 30%, #818cf8 70%, #c084fc 100%)',
+            background: 'linear-gradient(135deg, #ffffff 0%, #e0f2fe 30%, #38bdf8 70%, #60a5fa 100%)',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             fontStyle: 'italic',
-            filter: 'drop-shadow(0 4px 25px rgba(129, 140, 248, 0.3))'
+            filter: 'drop-shadow(0 4px 25px rgba(56, 189, 248, 0.35))'
           }}>
             thành nơi trưng bày sở thích
           </span>
@@ -183,10 +184,11 @@ export default function Hero({ onGetStarted }) {
 
         <p style={{
           fontSize: 'clamp(15px, 1.8vw, 18px)',
-          color: '#a1a1aa',
+          color: '#cbd5e1',
           lineHeight: 1.6,
           maxWidth: '680px',
-          margin: '0 auto'
+          margin: '0 auto',
+          textShadow: '0 2px 10px rgba(0, 0, 0, 0.8)'
         }}>
           Hạ tầng đám mây giữ kết nối voice channel vĩnh cửu, giả lập Rich Presence đa nền tảng và bộ công cụ khai thác dữ liệu Discord tối tân.
         </p>
