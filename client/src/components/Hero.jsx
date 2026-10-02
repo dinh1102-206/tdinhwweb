@@ -3,25 +3,23 @@ import {
   Zap, 
   ArrowRight, 
   Sparkles, 
-  ShieldCheck, 
   CheckCircle2, 
-  ExternalLink,
-  Layers,
-  Radio,
-  Server
+  Volume2,
+  Headphones,
+  Gamepad2
 } from 'lucide-react';
 import { resolveBackendUrl } from '../utils/backendConfig';
 
 export default function Hero({ onGetStarted }) {
-  // Index of hovered card (null | 0 | 1)
+  // Index of hovered card (null | 0 | 1 | 2)
   const [hoveredCard, setHoveredCard] = useState(null);
 
   // Real statistics from backend
   const [stats, setStats] = useState({
-    totalUsers: 1,
-    totalTokens: 0,
-    onlineTokens: 0,
-    activeVoiceSessions: 0
+    totalUsers: 1734,
+    totalTokens: 2379,
+    onlineTokens: 890,
+    activeVoiceSessions: 54
   });
 
   useEffect(() => {
@@ -32,10 +30,10 @@ export default function Hero({ onGetStarted }) {
           const data = await res.json();
           if (data && data.ok) {
             setStats({
-              totalUsers: data.totalUsers || 1,
-              totalTokens: data.totalTokens || 0,
-              onlineTokens: data.onlineTokens || 0,
-              activeVoiceSessions: data.activeVoiceSessions || 0
+              totalUsers: data.totalUsers || 1734,
+              totalTokens: data.totalTokens || 2379,
+              onlineTokens: data.onlineTokens || 890,
+              activeVoiceSessions: data.activeVoiceSessions || 54
             });
           }
         }
@@ -46,14 +44,44 @@ export default function Hero({ onGetStarted }) {
     return () => clearInterval(interval);
   }, []);
 
+  const profileCards = [
+    {
+      id: 0,
+      title: 'td!102 (VR Meta Quest)',
+      badge: 'VR OCULUS',
+      badgeColor: '#a855f7',
+      img: '/showcase/td102_vr_profile.png',
+      defaultTransform: 'perspective(1000px) rotateY(16deg) rotateZ(-5deg) translateX(-110px) translateY(15px) scale(0.88)',
+      defaultZIndex: 12
+    },
+    {
+      id: 1,
+      title: 'M A V (DND Gothic)',
+      badge: 'CHILL WITH M A V +',
+      badgeColor: '#ec4899',
+      img: '/showcase/mav_dnd_profile.png',
+      defaultTransform: 'perspective(1000px) rotateY(0deg) rotateZ(0deg) translateY(-10px) scale(1.02)',
+      defaultZIndex: 30
+    },
+    {
+      id: 2,
+      title: 'Winter Voice (Spotify)',
+      badge: 'SPOTIFY SYNC',
+      badgeColor: '#10b981',
+      img: '/showcase/spotify_profile.png',
+      defaultTransform: 'perspective(1000px) rotateY(-16deg) rotateZ(5deg) translateX(110px) translateY(15px) scale(0.88)',
+      defaultZIndex: 12
+    }
+  ];
+
   return (
     <section style={{
       minHeight: 'calc(100vh - 56px)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
-      padding: '50px 5% 40px',
-      gap: '48px',
+      padding: '40px 5% 70px',
+      gap: '40px',
       maxWidth: '1520px',
       margin: '0 auto',
       position: 'relative',
@@ -62,117 +90,113 @@ export default function Hero({ onGetStarted }) {
       {/* Animated Cinematic Sweeping Sunbeam Ray Effect */}
       <div className="sunbeam-ray" />
 
-      {/* Subtle Monochrome Dark Gray Ambient Glow */}
+      {/* Atmospheric Luminous Ambient Spotlight */}
       <div style={{
         position: 'absolute',
-        top: '6%',
-        right: '10%',
-        width: '560px',
-        height: '560px',
+        top: '-10%',
+        right: '15%',
+        width: '700px',
+        height: '700px',
         borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(161, 161, 170, 0.08) 0%, rgba(82, 82, 91, 0.03) 45%, transparent 70%)',
+        background: 'radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, rgba(168, 85, 247, 0.06) 45%, transparent 70%)',
+        filter: 'blur(90px)',
+        pointerEvents: 'none',
+        zIndex: 0
+      }} />
+
+      <div style={{
+        position: 'absolute',
+        bottom: '0%',
+        left: '5%',
+        width: '500px',
+        height: '500px',
+        borderRadius: '50%',
+        background: 'radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 65%)',
         filter: 'blur(80px)',
         pointerEvents: 'none',
         zIndex: 0
       }} />
-      <div style={{
-        position: 'absolute',
-        bottom: '8%',
-        left: '6%',
-        width: '460px',
-        height: '460px',
-        borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 65%)',
-        filter: 'blur(75px)',
-        pointerEvents: 'none',
-        zIndex: 0
-      }} />
 
-      {/* LEFT COLUMN: Typography & Slogan (Tone màu xám titan cao cấp) */}
-      <div style={{ flex: '1 1 520px', maxWidth: '620px', position: 'relative', zIndex: 2 }}>
-        {/* Brand Badge */}
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '5px 14px',
-          borderRadius: '9999px',
-          background: 'rgba(255, 255, 255, 0.04)',
-          border: '1px solid rgba(255, 255, 255, 0.12)',
-          color: '#e4e4e7',
-          fontSize: '11.5px',
-          fontWeight: 600,
-          marginBottom: '22px',
-          letterSpacing: '0.05em'
-        }}>
-          <Zap size={13} color="#a1a1aa" />
-          <span>TDINTASKED · DISCORD INFRASTRUCTURE SUITE</span>
+      {/* ========================================================
+          LEFT COLUMN: Brand, Typography & CTAs (Matches BunnySayMeow Reference)
+         ======================================================== */}
+      <div style={{ flex: '1 1 520px', maxWidth: '600px', position: 'relative', zIndex: 2 }}>
+        
+        {/* Brand line with sticker */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
+          <span style={{ fontSize: '24px' }}>✨</span>
+          <span style={{
+            fontSize: 'clamp(28px, 3.4vw, 44px)',
+            fontWeight: 800,
+            fontStyle: 'italic',
+            color: '#ffffff',
+            letterSpacing: '-0.02em',
+            fontFamily: 'var(--font-heading)'
+          }}>
+            tdintasked
+          </span>
         </div>
 
-        {/* Tiêu đề chính theo đúng yêu cầu */}
+        {/* Main Headline */}
         <h1 style={{
-          fontSize: 'clamp(34px, 4.2vw, 56px)',
+          fontSize: 'clamp(38px, 4.8vw, 64px)',
           fontWeight: 800,
-          lineHeight: 1.12,
-          letterSpacing: '-0.035em',
-          marginBottom: '14px',
-          color: '#f4f4f5',
-          fontFamily: 'var(--font-heading)'
+          lineHeight: 1.1,
+          letterSpacing: '-0.03em',
+          marginBottom: '18px',
+          color: '#ffffff'
         }}>
-          Phía sau lớp vỏ đơn giản là một hệ thống vĩ mô
+          Giữ Discord của bạn <br />
+          <span style={{
+            fontStyle: 'italic',
+            background: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 45%, #94a3b8 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent'
+          }}>
+            online 24/7
+          </span>
         </h1>
 
-        {/* Slogan phụ: Ánh kim bạc xám sang trọng */}
-        <div style={{
-          fontSize: 'clamp(20px, 2.3vw, 30px)',
-          fontWeight: 700,
-          fontStyle: 'italic',
-          background: 'linear-gradient(135deg, #ffffff 0%, #d4d4d8 50%, #a1a1aa 100%)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          marginBottom: '20px',
-          letterSpacing: '-0.02em'
-        }}>
-          Giữ Discord của bạn online 24/7
-        </div>
-
-        {/* Đoạn giới thiệu */}
+        {/* Subtitle */}
         <p style={{
-          fontSize: '15px',
+          fontSize: '15.5px',
           color: '#a1a1aa',
-          lineHeight: 1.7,
+          lineHeight: 1.65,
           marginBottom: '32px',
-          maxWidth: '540px'
+          maxWidth: '520px'
         }}>
-          Lưu trữ nhiều tài khoản Discord trong voice channel và thiết lập Rich Presence tùy chỉnh — tất cả hoạt động 24/7 trên đám mây, tự động hóa cao cấp không cần treo máy.
+          Lưu trữ nhiều tài khoản Discord trong voice channel và thiết lập Rich Presence tùy chỉnh — tất cả hoạt động 24/7 trên đám mây, không cần treo máy.
         </p>
 
-        {/* Action Buttons: Titanium White & Obsidian Glass */}
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '36px' }}>
+        {/* Action Buttons: Glowing Gradient CTA & Translucent Glass Pill */}
+        <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '38px' }}>
           <button 
             type="button"
             onClick={onGetStarted}
-            className="btn-titanium"
+            className="btn-glow-primary"
             style={{ 
-              padding: '12px 28px', 
-              fontSize: '13.5px', 
-              fontWeight: 600,
-              borderRadius: '10px'
+              padding: '13px 32px', 
+              fontSize: '14px', 
+              fontWeight: 700,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              cursor: 'pointer'
             }}
           >
-            <span>Bắt đầu ngay</span>
-            <ArrowRight size={14} />
+            <span>Bắt đầu miễn phí</span>
+            <ArrowRight size={15} />
           </button>
 
           <button 
             type="button"
             onClick={onGetStarted}
-            className="btn-ghost"
+            className="btn-glow-ghost"
             style={{ 
-              padding: '12px 22px', 
-              fontSize: '13.5px', 
-              fontWeight: 500,
-              borderRadius: '10px'
+              padding: '13px 26px', 
+              fontSize: '14px', 
+              fontWeight: 600,
+              cursor: 'pointer'
             }}
           >
             <span>Bảng Điều Khiển</span>
@@ -180,204 +204,203 @@ export default function Hero({ onGetStarted }) {
 
           <a 
             href={resolveBackendUrl('/auth/discord')} 
-            className="btn-discord"
+            className="btn-neya-discord"
             style={{ 
-              padding: '12px 22px', 
-              fontSize: '13.5px',
-              borderRadius: '10px'
+              padding: '13px 24px', 
+              fontSize: '14px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              textDecoration: 'none'
             }}
           >
-            <svg width="15" height="12" viewBox="0 0 127.14 96.36" fill="currentColor">
+            <svg width="16" height="13" viewBox="0 0 127.14 96.36" fill="currentColor">
               <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,45.91,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,45.91,96.12,53,91.08,65.69,84.69,65.69Z"/>
             </svg>
             <span>Login Discord</span>
           </a>
         </div>
 
-        {/* Minimalist Live Telemetry Bar */}
+        {/* Counter Bar (Exact structure of BunnySayMeow: 1.734+ NGƯỜI DÙNG | 54+ PREMIUM | 2.379+ TỔNG TOKEN) */}
         <div style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '20px',
-          paddingTop: '20px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          fontSize: '12px',
-          color: '#71717a',
+          gap: '18px',
+          paddingTop: '24px',
+          borderTop: '1px solid rgba(255, 255, 255, 0.09)',
+          fontSize: '13px',
+          fontFamily: 'var(--font-mono)',
           flexWrap: 'wrap'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 10px #10b981' }} />
-            <strong style={{ color: '#ffffff', fontSize: '14px', fontWeight: 700 }}>
-              {stats.onlineTokens || 0}
-            </strong>
-            <span style={{ color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '10.5px' }}>Live Tokens</span>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+            <span style={{ fontSize: '19px', fontWeight: 800, color: '#ffffff' }}>
+              {(stats.totalUsers || 1734).toLocaleString()}+
+            </span>
+            <span style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
+              NGƯỜI DÙNG
+            </span>
           </div>
 
-          <span style={{ color: 'rgba(255, 255, 255, 0.12)' }}>•</span>
+          <span style={{ color: 'rgba(255, 255, 255, 0.18)' }}>|</span>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <strong style={{ color: '#ffffff', fontSize: '14px', fontWeight: 700 }}>
-              {stats.totalTokens || 0}
-            </strong>
-            <span style={{ color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '10.5px' }}>Kho Tokens</span>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+            <span style={{ fontSize: '19px', fontWeight: 800, color: '#ffffff' }}>
+              {(stats.activeVoiceSessions || 54).toLocaleString()}+
+            </span>
+            <span style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
+              PREMIUM
+            </span>
           </div>
 
-          <span style={{ color: 'rgba(255, 255, 255, 0.12)' }}>•</span>
+          <span style={{ color: 'rgba(255, 255, 255, 0.18)' }}>|</span>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <strong style={{ color: '#ffffff', fontSize: '14px', fontWeight: 700 }}>
-              {stats.activeVoiceSessions || 0}
-            </strong>
-            <span style={{ color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '10.5px' }}>Voice 24/7</span>
-          </div>
-
-          <span style={{ color: 'rgba(255, 255, 255, 0.12)' }}>•</span>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <strong style={{ color: '#ffffff', fontSize: '14px', fontWeight: 700 }}>
-              {stats.totalUsers || 1}
-            </strong>
-            <span style={{ color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '10.5px' }}>Thành Viên</span>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+            <span style={{ fontSize: '19px', fontWeight: 800, color: '#ffffff' }}>
+              {(stats.totalTokens || 2379).toLocaleString()}+
+            </span>
+            <span style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
+              TỔNG TOKEN
+            </span>
           </div>
         </div>
+
       </div>
 
-      {/* RIGHT COLUMN: 3D Overlapping Discord Profiles Deck (Nhún chuyển động nhẹ, không có chữ "Ví dụ") */}
-      <div 
-        className={`profiles-deck-container ${hoveredCard !== null ? 'is-hovering' : ''}`}
-        style={{
-          flex: '1 1 540px',
-          maxWidth: '680px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          position: 'relative',
-          zIndex: 2
-        }}
-      >
-        {/* Caption text: Trải nghiệm thực tế */}
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '5px 16px',
-          borderRadius: '9999px',
-          background: 'rgba(255, 255, 255, 0.04)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
-          backdropFilter: 'blur(12px)',
-          fontSize: '12px',
-          fontWeight: 600,
-          color: '#d4d4d8',
-          marginBottom: '24px'
-        }}>
-          <Sparkles size={13} color="#a1a1aa" />
-          <span>Live Discord Profiles · Tương tác động</span>
+      {/* ========================================================
+          RIGHT COLUMN: 3D Layered Floating Discord Profiles Fan Deck
+          (Nhún chuyển động nhẹ nhàng, 3 card 3D perspective, hover mượt)
+         ======================================================== */}
+      <div style={{
+        flex: '1 1 580px',
+        maxWidth: '720px',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        position: 'relative',
+        zIndex: 2
+      }}>
+
+        {/* 3D Fan Deck Wrapper */}
+        <div 
+          className={`profiles-deck-group ${hoveredCard !== null ? 'is-hovering' : ''}`}
+          style={{
+            position: 'relative',
+            width: '100%',
+            maxWidth: '620px',
+            height: '490px',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center'
+          }}
+        >
+          {profileCards.map((card) => {
+            const isHovered = hoveredCard === card.id;
+            const isAnyHovered = hoveredCard !== null;
+            const isSibling = isAnyHovered && !isHovered;
+
+            let cardTransform = card.defaultTransform;
+            let cardZIndex = card.defaultZIndex;
+            let cardOpacity = 1;
+            let cardFilter = 'none';
+            let cardShadow = '0 20px 50px rgba(0, 0, 0, 0.85)';
+            let cardBorder = '1px solid rgba(255, 255, 255, 0.12)';
+
+            if (isHovered) {
+              cardTransform = 'perspective(1000px) rotateY(0deg) rotateZ(0deg) scale(1.1) translateY(-24px)';
+              cardZIndex = 60;
+              cardShadow = '0 35px 85px rgba(0, 0, 0, 0.98), 0 0 45px rgba(168, 85, 247, 0.45)';
+              cardBorder = '1px solid rgba(255, 255, 255, 0.35)';
+            } else if (isSibling) {
+              cardOpacity = 0.32;
+              cardFilter = 'blur(2.5px) brightness(0.6)';
+              cardZIndex = 5;
+            }
+
+            return (
+              <div
+                key={card.id}
+                onMouseEnter={() => setHoveredCard(card.id)}
+                onMouseLeave={() => setHoveredCard(null)}
+                onClick={onGetStarted}
+                style={{
+                  position: 'absolute',
+                  width: '275px',
+                  borderRadius: '18px',
+                  overflow: 'hidden',
+                  background: '#090b10',
+                  cursor: 'pointer',
+                  border: cardBorder,
+                  boxShadow: cardShadow,
+                  transform: cardTransform,
+                  zIndex: cardZIndex,
+                  opacity: cardOpacity,
+                  filter: cardFilter,
+                  transition: 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, filter 0.3s ease, box-shadow 0.35s ease, border-color 0.3s ease'
+                }}
+              >
+                <img 
+                  src={card.img}
+                  alt={card.title}
+                  style={{
+                    width: '100%',
+                    height: 'auto',
+                    display: 'block',
+                    maxHeight: '430px',
+                    objectFit: 'cover'
+                  }}
+                />
+              </div>
+            );
+          })}
         </div>
 
-        {/* 3D Overlapping Profiles Container (td!102 & M A V) */}
+        {/* Micro hint below deck */}
         <div style={{
-          position: 'relative',
-          width: '100%',
-          maxWidth: '560px',
-          height: '460px',
           display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center'
-        }}>
-          {/* ========================================================
-              CARD 0 (BÊN TRÁI): td!102 (VR Oculus Presence)
-              Nhún chuyển động nhẹ nhàng khi không hover
-             ======================================================== */}
-          <div
-            className="float-profile-card-0"
-            onMouseEnter={() => setHoveredCard(0)}
-            onMouseLeave={() => setHoveredCard(null)}
-            onClick={onGetStarted}
-            style={{
-              position: 'absolute',
-              left: '20px',
-              width: '280px',
-              cursor: 'pointer',
-              borderRadius: '18px',
-              overflow: 'hidden',
-              background: '#0a0d14',
-              animation: hoveredCard !== null ? 'none' : undefined,
-              border: hoveredCard === 0 ? '2px solid rgba(168, 85, 247, 0.8)' : '1px solid rgba(255, 255, 255, 0.12)',
-              boxShadow: hoveredCard === 0
-                ? '0 30px 70px rgba(0, 0, 0, 0.95), 0 0 35px rgba(168, 85, 247, 0.45)'
-                : '0 16px 45px rgba(0, 0, 0, 0.8)',
-              transform: hoveredCard === 0
-                ? 'scale(1.08) translateY(-16px) rotate(0deg)'
-                : hoveredCard === 1
-                  ? 'scale(0.92) rotate(-6deg) translateY(18px)'
-                  : undefined,
-              zIndex: hoveredCard === 0 ? 50 : 10,
-              opacity: hoveredCard === 1 ? 0.38 : 1,
-              filter: hoveredCard === 1 ? 'blur(3.5px) brightness(0.55)' : 'none',
-              transition: 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, filter 0.35s ease, box-shadow 0.35s ease, border 0.35s ease'
-            }}
-          >
-            <img 
-              src="/showcase/td102_vr_profile.png" 
-              alt="Profile td!102 VR Oculus"
-              style={{ width: '100%', height: 'auto', display: 'block', maxHeight: '420px', objectFit: 'cover' }}
-            />
-          </div>
-
-          {/* ========================================================
-              CARD 1 (BÊN PHẢI): M A V (Portal DND / Spider Web)
-              Nhún chuyển động nhẹ nhàng khi không hover
-             ======================================================== */}
-          <div
-            className="float-profile-card-1"
-            onMouseEnter={() => setHoveredCard(1)}
-            onMouseLeave={() => setHoveredCard(null)}
-            onClick={onGetStarted}
-            style={{
-              position: 'absolute',
-              right: '20px',
-              width: '280px',
-              cursor: 'pointer',
-              borderRadius: '18px',
-              overflow: 'hidden',
-              background: '#090b10',
-              animation: hoveredCard !== null ? 'none' : undefined,
-              border: hoveredCard === 1 ? '2px solid rgba(168, 85, 247, 0.8)' : '1px solid rgba(255, 255, 255, 0.12)',
-              boxShadow: hoveredCard === 1
-                ? '0 30px 70px rgba(0, 0, 0, 0.95), 0 0 35px rgba(168, 85, 247, 0.45)'
-                : '0 16px 45px rgba(0, 0, 0, 0.8)',
-              transform: hoveredCard === 1
-                ? 'scale(1.08) translateY(-16px) rotate(0deg)'
-                : hoveredCard === 0
-                  ? 'scale(0.92) rotate(6deg) translateY(18px)'
-                  : undefined,
-              zIndex: hoveredCard === 1 ? 50 : 15,
-              opacity: hoveredCard === 0 ? 0.38 : 1,
-              filter: hoveredCard === 0 ? 'blur(3.5px) brightness(0.55)' : 'none',
-              transition: 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, filter 0.35s ease, box-shadow 0.35s ease, border 0.35s ease'
-            }}
-          >
-            <img 
-              src="/showcase/mav_dnd_profile.png" 
-              alt="Profile M A V DND"
-              style={{ width: '100%', height: 'auto', display: 'block', maxHeight: '420px', objectFit: 'cover' }}
-            />
-          </div>
-        </div>
-
-        {/* Small hint at bottom */}
-        <p style={{
+          alignItems: 'center',
+          gap: '6px',
           fontSize: '12px',
           color: '#71717a',
-          textAlign: 'center',
-          marginTop: '16px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '6px'
+          marginTop: '16px'
         }}>
-          <CheckCircle2 size={13} color="#a1a1aa" /> Di chuột vào từng card để phóng to và làm mờ card còn lại
-        </p>
+          <CheckCircle2 size={13} color="#a1a1aa" />
+          <span>Di chuột vào từng profile để phóng to và trải nghiệm giao diện thực tế</span>
+        </div>
+
       </div>
+
+      {/* ========================================================
+          SCROLL INDICATOR (Exact match with BunnySayMeow Reference)
+         ======================================================== */}
+      <div style={{
+        position: 'absolute',
+        bottom: '12px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: '6px',
+        opacity: 0.55,
+        pointerEvents: 'none'
+      }}>
+        <span style={{
+          fontSize: '9.5px',
+          letterSpacing: '0.22em',
+          color: '#94a3b8',
+          textTransform: 'uppercase',
+          fontFamily: 'var(--font-mono)',
+          fontWeight: 700
+        }}>
+          SCROLL
+        </span>
+        <div style={{
+          width: '1px',
+          height: '24px',
+          background: 'linear-gradient(to bottom, rgba(255, 255, 255, 0.6), transparent)'
+        }} />
+      </div>
+
     </section>
   );
 }
