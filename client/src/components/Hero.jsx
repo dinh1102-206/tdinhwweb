@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Zap, 
   ArrowRight, 
@@ -6,13 +6,21 @@ import {
   CheckCircle2, 
   Volume2,
   Headphones,
-  Gamepad2
+  Gamepad2,
+  Activity,
+  Radio,
+  Layers,
+  ChevronRight,
+  ShieldCheck,
+  Disc
 } from 'lucide-react';
 import { resolveBackendUrl } from '../utils/backendConfig';
 
 export default function Hero({ onGetStarted }) {
-  // Index of hovered card (null | 0 | 1 | 2)
-  const [hoveredCard, setHoveredCard] = useState(null);
+  // Active stage profile index (0: td!102 | 1: M A V | 2: Spotify)
+  const [activeProfile, setActiveProfile] = useState(1);
+  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
+  const stageRef = useRef(null);
 
   // Real statistics from backend
   const [stats, setStats] = useState({
@@ -44,139 +52,375 @@ export default function Hero({ onGetStarted }) {
     return () => clearInterval(interval);
   }, []);
 
-  const profileCards = [
+  // Subtle interactive 3D mouse tilt
+  const handleMouseMove = (e) => {
+    if (!stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
+    const y = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
+    setMouseOffset({ x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) });
+  };
+
+  const handleMouseLeave = () => {
+    setMouseOffset({ x: 0, y: 0 });
+  };
+
+  const profiles = [
     {
       id: 0,
-      title: 'td!102 (VR Meta Quest)',
-      badge: 'VR OCULUS',
-      badgeColor: '#a855f7',
+      name: 'td!102',
+      tag: 'VR Oculus',
+      icon: <Gamepad2 size={14} />,
+      color: '#a855f7',
       img: '/showcase/td102_vr_profile.png',
-      defaultTransform: 'perspective(1000px) rotateY(16deg) rotateZ(-5deg) translateX(-110px) translateY(15px) scale(0.88)',
-      defaultZIndex: 12
+      desc: 'Meta Quest Pro VR Presence · Voice Active 24/7'
     },
     {
       id: 1,
-      title: 'M A V (DND Gothic)',
-      badge: 'CHILL WITH M A V +',
-      badgeColor: '#ec4899',
+      name: 'M A V',
+      tag: 'DND Gothic',
+      icon: <Sparkles size={14} />,
+      color: '#ec4899',
       img: '/showcase/mav_dnd_profile.png',
-      defaultTransform: 'perspective(1000px) rotateY(0deg) rotateZ(0deg) translateY(-10px) scale(1.02)',
-      defaultZIndex: 30
+      desc: 'Spider Web DND · Custom Badges · Shop Automation'
     },
     {
       id: 2,
-      title: 'Winter Voice (Spotify)',
-      badge: 'SPOTIFY SYNC',
-      badgeColor: '#10b981',
+      name: 'Winter Voice',
+      tag: 'Spotify Sync',
+      icon: <Headphones size={14} />,
+      color: '#10b981',
       img: '/showcase/spotify_profile.png',
-      defaultTransform: 'perspective(1000px) rotateY(-16deg) rotateZ(5deg) translateX(110px) translateY(15px) scale(0.88)',
-      defaultZIndex: 12
+      desc: 'Nên Chờ Hay Nên Quên · Live Audio Spectrum'
     }
   ];
 
   return (
-    <section style={{
-      minHeight: 'calc(100vh - 56px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      padding: '40px 5% 70px',
-      gap: '40px',
-      maxWidth: '1520px',
-      margin: '0 auto',
-      position: 'relative',
-      overflow: 'hidden'
-    }}>
-      {/* Animated Cinematic Sweeping Sunbeam Ray Effect */}
+    <section 
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        padding: '110px 4% 80px',
+        position: 'relative',
+        overflow: 'hidden'
+      }}
+    >
+      {/* Sweeping Volumetric Light Beam Ray */}
       <div className="sunbeam-ray" />
 
-      {/* Atmospheric Luminous Ambient Spotlight */}
+      {/* Floating Center Stage Ambient Spotlight */}
       <div style={{
         position: 'absolute',
-        top: '-10%',
-        right: '15%',
-        width: '700px',
-        height: '700px',
+        top: '15%',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '800px',
+        height: '600px',
         borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, rgba(168, 85, 247, 0.06) 45%, transparent 70%)',
+        background: 'radial-gradient(ellipse, rgba(99, 102, 241, 0.16) 0%, rgba(168, 85, 247, 0.08) 35%, transparent 70%)',
         filter: 'blur(90px)',
         pointerEvents: 'none',
         zIndex: 0
       }} />
 
+      {/* ========================================================
+          TOP TELEMETRY CAPSULE (HUD STATUS)
+         ======================================================== */}
       <div style={{
-        position: 'absolute',
-        bottom: '0%',
-        left: '5%',
-        width: '500px',
-        height: '500px',
-        borderRadius: '50%',
-        background: 'radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 65%)',
-        filter: 'blur(80px)',
-        pointerEvents: 'none',
-        zIndex: 0
-      }} />
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '12px',
+        padding: '6px 18px',
+        borderRadius: '9999px',
+        background: 'rgba(15, 23, 42, 0.75)',
+        border: '1px solid rgba(255, 255, 255, 0.14)',
+        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
+        backdropFilter: 'blur(16px)',
+        fontSize: '12px',
+        color: '#e2e8f0',
+        fontFamily: 'var(--font-mono)',
+        marginBottom: '28px',
+        position: 'relative',
+        zIndex: 2
+      }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#10b981', fontWeight: 700 }}>
+          <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10b981', animation: 'livePulse 1.8s infinite' }} />
+          LIVE DISCORD CLOUD
+        </span>
+        <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>•</span>
+        <span>LATENCY 34ms</span>
+        <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>•</span>
+        <span style={{ color: '#a855f7' }}>2,379 TOKENS SYNC</span>
+      </div>
 
       {/* ========================================================
-          LEFT COLUMN: Brand, Typography & CTAs (Matches BunnySayMeow Reference)
+          MASSIVE CENTER HEADLINE (Full Width Impact)
          ======================================================== */}
-      <div style={{ flex: '1 1 520px', maxWidth: '600px', position: 'relative', zIndex: 2 }}>
-        
-        {/* Brand line with sticker */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-          <span style={{ fontSize: '24px' }}>✨</span>
-          <span style={{
-            fontSize: 'clamp(28px, 3.4vw, 44px)',
-            fontWeight: 800,
-            fontStyle: 'italic',
-            color: '#ffffff',
-            letterSpacing: '-0.02em',
-            fontFamily: 'var(--font-heading)'
-          }}>
-            tdintasked
-          </span>
-        </div>
-
-        {/* Main Headline */}
+      <div style={{ maxWidth: '960px', margin: '0 auto 28px', position: 'relative', zIndex: 2 }}>
         <h1 style={{
-          fontSize: 'clamp(38px, 4.8vw, 64px)',
-          fontWeight: 800,
-          lineHeight: 1.1,
-          letterSpacing: '-0.03em',
+          fontSize: 'clamp(38px, 5.5vw, 76px)',
+          fontWeight: 900,
+          lineHeight: 1.08,
+          letterSpacing: '-0.04em',
+          color: '#ffffff',
           marginBottom: '18px',
-          color: '#ffffff'
+          textTransform: 'uppercase'
         }}>
           Giữ Discord của bạn <br />
           <span style={{
-            fontStyle: 'italic',
-            background: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 45%, #94a3b8 100%)',
+            background: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 30%, #818cf8 70%, #c084fc 100%)',
             WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent'
+            WebkitTextFillColor: 'transparent',
+            fontStyle: 'italic',
+            filter: 'drop-shadow(0 4px 25px rgba(129, 140, 248, 0.3))'
           }}>
-            online 24/7
+            luôn online 24/7
           </span>
         </h1>
 
-        {/* Subtitle */}
         <p style={{
-          fontSize: '15.5px',
+          fontSize: 'clamp(15px, 1.8vw, 18px)',
           color: '#a1a1aa',
-          lineHeight: 1.65,
-          marginBottom: '32px',
-          maxWidth: '520px'
+          lineHeight: 1.6,
+          maxWidth: '680px',
+          margin: '0 auto'
         }}>
-          Lưu trữ nhiều tài khoản Discord trong voice channel và thiết lập Rich Presence tùy chỉnh — tất cả hoạt động 24/7 trên đám mây, không cần treo máy.
+          Hạ tầng đám mây giữ kết nối voice channel vĩnh cửu, giả lập Rich Presence đa nền tảng và bộ công cụ khai thác dữ liệu Discord tối tân.
         </p>
+      </div>
 
-        {/* Action Buttons: Glowing Gradient CTA & Translucent Glass Pill */}
-        <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '38px' }}>
+      {/* ========================================================
+          CENTER STAGE CONTROLLER (Interactive Profile Selector Tabs)
+         ======================================================== */}
+      <div style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '8px',
+        padding: '5px',
+        borderRadius: '9999px',
+        background: 'rgba(10, 14, 23, 0.85)',
+        border: '1px solid rgba(255, 255, 255, 0.12)',
+        boxShadow: '0 8px 30px rgba(0, 0, 0, 0.6)',
+        backdropFilter: 'blur(20px)',
+        marginBottom: '32px',
+        position: 'relative',
+        zIndex: 10
+      }}>
+        {profiles.map((p) => {
+          const isActive = activeProfile === p.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setActiveProfile(p.id)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '8px 20px',
+                borderRadius: '9999px',
+                fontSize: '13px',
+                fontWeight: isActive ? 700 : 500,
+                color: isActive ? '#ffffff' : '#94a3b8',
+                background: isActive 
+                  ? 'linear-gradient(135deg, rgba(88, 101, 242, 0.9) 0%, rgba(129, 140, 248, 0.8) 100%)' 
+                  : 'transparent',
+                border: isActive ? '1px solid rgba(255, 255, 255, 0.3)' : '1px solid transparent',
+                boxShadow: isActive ? '0 4px 16px rgba(88, 101, 242, 0.45)' : 'none',
+                cursor: 'pointer',
+                transition: 'all 0.22s cubic-bezier(0.16, 1, 0.3, 1)'
+              }}
+            >
+              {p.icon}
+              <span>{p.name}</span>
+              <span style={{
+                fontSize: '10.5px',
+                opacity: 0.8,
+                padding: '2px 6px',
+                borderRadius: '4px',
+                background: 'rgba(0, 0, 0, 0.25)',
+                fontFamily: 'var(--font-mono)'
+              }}>
+                {p.tag}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ========================================================
+          HOLOGRAPHIC 3D PROFILE STAGE (SÂN KHẤU TRUNG TÂM TƯƠNG TÁC)
+         ======================================================== */}
+      <div 
+        ref={stageRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        className="center-stage-deck"
+        style={{
+          position: 'relative',
+          width: '100%',
+          maxWidth: '880px',
+          height: '520px',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          perspective: '1200px',
+          zIndex: 5,
+          marginBottom: '36px'
+        }}
+      >
+        {/* Left Floating Telemetry Pill */}
+        <div style={{
+          position: 'absolute',
+          left: '2%',
+          top: '28%',
+          padding: '12px 18px',
+          borderRadius: '14px',
+          background: 'rgba(15, 23, 42, 0.75)',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          boxShadow: '0 12px 36px rgba(0, 0, 0, 0.7)',
+          backdropFilter: 'blur(16px)',
+          textAlign: 'left',
+          zIndex: 4,
+          transform: `translateY(${mouseOffset.y * -8}px) translateX(${mouseOffset.x * -6}px)`,
+          transition: 'transform 0.15s ease-out'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+            <Volume2 size={15} color="#10b981" />
+            <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: '#10b981', fontWeight: 700 }}>
+              VOICE CHANNEL 24/7
+            </span>
+          </div>
+          <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffffff' }}>🔊 Chill Lounge #general</div>
+          <div style={{ fontSize: '11.5px', color: '#94a3b8' }}>Opus 64kbps · Heartbeat OK</div>
+        </div>
+
+        {/* Right Floating Telemetry Pill */}
+        <div style={{
+          position: 'absolute',
+          right: '2%',
+          bottom: '25%',
+          padding: '12px 18px',
+          borderRadius: '14px',
+          background: 'rgba(15, 23, 42, 0.75)',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          boxShadow: '0 12px 36px rgba(0, 0, 0, 0.7)',
+          backdropFilter: 'blur(16px)',
+          textAlign: 'left',
+          zIndex: 4,
+          transform: `translateY(${mouseOffset.y * 8}px) translateX(${mouseOffset.x * 6}px)`,
+          transition: 'transform 0.15s ease-out'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+            <Disc size={15} color="#ec4899" />
+            <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: '#ec4899', fontWeight: 700 }}>
+              AUTO STATUS ROTATOR
+            </span>
+          </div>
+          <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffffff' }}>5s Avatar &amp; Bio Loop</div>
+          <div style={{ fontSize: '11.5px', color: '#94a3b8' }}>Anti-Spam Delay 3.2s</div>
+        </div>
+
+        {/* The 3 Profile Cards Positioned in 3D Arc */}
+        {profiles.map((p, idx) => {
+          const isActive = activeProfile === p.id;
+          let tiltX = mouseOffset.y * -10;
+          let tiltY = mouseOffset.x * 12;
+
+          let transform = '';
+          let zIndex = 10;
+          let opacity = 0.45;
+          let filter = 'blur(3px) brightness(0.6)';
+
+          if (isActive) {
+            transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(1.08) translateY(-10px)`;
+            zIndex = 30;
+            opacity = 1;
+            filter = 'none';
+          } else if (p.id < activeProfile || (activeProfile === 0 && p.id === 2)) {
+            // Left flank
+            transform = `perspective(1000px) rotateY(24deg) rotateZ(-4deg) translateX(-180px) translateY(20px) scale(0.85)`;
+            zIndex = 10;
+          } else {
+            // Right flank
+            transform = `perspective(1000px) rotateY(-24deg) rotateZ(4deg) translateX(180px) translateY(20px) scale(0.85)`;
+            zIndex = 10;
+          }
+
+          return (
+            <div
+              key={p.id}
+              onClick={() => setActiveProfile(p.id)}
+              style={{
+                position: 'absolute',
+                width: '300px',
+                borderRadius: '20px',
+                overflow: 'hidden',
+                background: '#090b10',
+                border: isActive ? `2px solid ${p.color}` : '1px solid rgba(255, 255, 255, 0.12)',
+                boxShadow: isActive 
+                  ? `0 30px 80px rgba(0, 0, 0, 0.95), 0 0 50px ${p.color}45` 
+                  : '0 16px 45px rgba(0, 0, 0, 0.8)',
+                transform: transform,
+                zIndex: zIndex,
+                opacity: opacity,
+                filter: filter,
+                cursor: 'pointer',
+                transition: 'all 0.45s cubic-bezier(0.16, 1, 0.3, 1)'
+              }}
+            >
+              <img 
+                src={p.img}
+                alt={p.name}
+                style={{
+                  width: '100%',
+                  height: 'auto',
+                  display: 'block',
+                  maxHeight: '460px',
+                  objectFit: 'cover'
+                }}
+              />
+            </div>
+          );
+        })}
+      </div>
+
+      {/* ========================================================
+          FLOATING ACTION DOCK & TELEMETRY (Bottom Center Island)
+         ======================================================== */}
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: '20px',
+        position: 'relative',
+        zIndex: 10
+      }}>
+        {/* Floating Action Pill Bar */}
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          padding: '8px 12px',
+          borderRadius: '9999px',
+          background: 'rgba(15, 23, 42, 0.8)',
+          border: '1px solid rgba(255, 255, 255, 0.16)',
+          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+          backdropFilter: 'blur(20px)'
+        }}>
           <button 
             type="button"
             onClick={onGetStarted}
             className="btn-glow-primary"
             style={{ 
-              padding: '13px 32px', 
-              fontSize: '14px', 
+              padding: '12px 28px', 
+              fontSize: '13.5px', 
               fontWeight: 700,
               display: 'inline-flex',
               alignItems: 'center',
@@ -185,7 +429,7 @@ export default function Hero({ onGetStarted }) {
             }}
           >
             <span>Bắt đầu miễn phí</span>
-            <ArrowRight size={15} />
+            <ArrowRight size={14} />
           </button>
 
           <button 
@@ -193,8 +437,8 @@ export default function Hero({ onGetStarted }) {
             onClick={onGetStarted}
             className="btn-glow-ghost"
             style={{ 
-              padding: '13px 26px', 
-              fontSize: '14px', 
+              padding: '12px 22px', 
+              fontSize: '13.5px', 
               fontWeight: 600,
               cursor: 'pointer'
             }}
@@ -206,199 +450,48 @@ export default function Hero({ onGetStarted }) {
             href={resolveBackendUrl('/auth/discord')} 
             className="btn-neya-discord"
             style={{ 
-              padding: '13px 24px', 
-              fontSize: '14px',
+              padding: '12px 22px', 
+              fontSize: '13.5px',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '8px',
               textDecoration: 'none'
             }}
           >
-            <svg width="16" height="13" viewBox="0 0 127.14 96.36" fill="currentColor">
+            <svg width="15" height="12" viewBox="0 0 127.14 96.36" fill="currentColor">
               <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,45.91,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,45.91,96.12,53,91.08,65.69,84.69,65.69Z"/>
             </svg>
             <span>Login Discord</span>
           </a>
         </div>
 
-        {/* Counter Bar (Exact structure of BunnySayMeow: 1.734+ NGƯỜI DÙNG | 54+ PREMIUM | 2.379+ TỔNG TOKEN) */}
+        {/* Live Counters */}
         <div style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '18px',
-          paddingTop: '24px',
-          borderTop: '1px solid rgba(255, 255, 255, 0.09)',
-          fontSize: '13px',
-          fontFamily: 'var(--font-mono)',
-          flexWrap: 'wrap'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-            <span style={{ fontSize: '19px', fontWeight: 800, color: '#ffffff' }}>
-              {(stats.totalUsers || 1734).toLocaleString()}+
-            </span>
-            <span style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
-              NGƯỜI DÙNG
-            </span>
-          </div>
-
-          <span style={{ color: 'rgba(255, 255, 255, 0.18)' }}>|</span>
-
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-            <span style={{ fontSize: '19px', fontWeight: 800, color: '#ffffff' }}>
-              {(stats.activeVoiceSessions || 54).toLocaleString()}+
-            </span>
-            <span style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
-              PREMIUM
-            </span>
-          </div>
-
-          <span style={{ color: 'rgba(255, 255, 255, 0.18)' }}>|</span>
-
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-            <span style={{ fontSize: '19px', fontWeight: 800, color: '#ffffff' }}>
-              {(stats.totalTokens || 2379).toLocaleString()}+
-            </span>
-            <span style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600 }}>
-              TỔNG TOKEN
-            </span>
-          </div>
-        </div>
-
-      </div>
-
-      {/* ========================================================
-          RIGHT COLUMN: 3D Layered Floating Discord Profiles Fan Deck
-          (Nhún chuyển động nhẹ nhàng, 3 card 3D perspective, hover mượt)
-         ======================================================== */}
-      <div style={{
-        flex: '1 1 580px',
-        maxWidth: '720px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        position: 'relative',
-        zIndex: 2
-      }}>
-
-        {/* 3D Fan Deck Wrapper */}
-        <div 
-          className={`profiles-deck-group ${hoveredCard !== null ? 'is-hovering' : ''}`}
-          style={{
-            position: 'relative',
-            width: '100%',
-            maxWidth: '620px',
-            height: '490px',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center'
-          }}
-        >
-          {profileCards.map((card) => {
-            const isHovered = hoveredCard === card.id;
-            const isAnyHovered = hoveredCard !== null;
-            const isSibling = isAnyHovered && !isHovered;
-
-            let cardTransform = card.defaultTransform;
-            let cardZIndex = card.defaultZIndex;
-            let cardOpacity = 1;
-            let cardFilter = 'none';
-            let cardShadow = '0 20px 50px rgba(0, 0, 0, 0.85)';
-            let cardBorder = '1px solid rgba(255, 255, 255, 0.12)';
-
-            if (isHovered) {
-              cardTransform = 'perspective(1000px) rotateY(0deg) rotateZ(0deg) scale(1.1) translateY(-24px)';
-              cardZIndex = 60;
-              cardShadow = '0 35px 85px rgba(0, 0, 0, 0.98), 0 0 45px rgba(168, 85, 247, 0.45)';
-              cardBorder = '1px solid rgba(255, 255, 255, 0.35)';
-            } else if (isSibling) {
-              cardOpacity = 0.32;
-              cardFilter = 'blur(2.5px) brightness(0.6)';
-              cardZIndex = 5;
-            }
-
-            return (
-              <div
-                key={card.id}
-                onMouseEnter={() => setHoveredCard(card.id)}
-                onMouseLeave={() => setHoveredCard(null)}
-                onClick={onGetStarted}
-                style={{
-                  position: 'absolute',
-                  width: '275px',
-                  borderRadius: '18px',
-                  overflow: 'hidden',
-                  background: '#090b10',
-                  cursor: 'pointer',
-                  border: cardBorder,
-                  boxShadow: cardShadow,
-                  transform: cardTransform,
-                  zIndex: cardZIndex,
-                  opacity: cardOpacity,
-                  filter: cardFilter,
-                  transition: 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, filter 0.3s ease, box-shadow 0.35s ease, border-color 0.3s ease'
-                }}
-              >
-                <img 
-                  src={card.img}
-                  alt={card.title}
-                  style={{
-                    width: '100%',
-                    height: 'auto',
-                    display: 'block',
-                    maxHeight: '430px',
-                    objectFit: 'cover'
-                  }}
-                />
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Micro hint below deck */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '6px',
+          gap: '20px',
           fontSize: '12px',
-          color: '#71717a',
-          marginTop: '16px'
-        }}>
-          <CheckCircle2 size={13} color="#a1a1aa" />
-          <span>Di chuột vào từng profile để phóng to và trải nghiệm giao diện thực tế</span>
-        </div>
-
-      </div>
-
-      {/* ========================================================
-          SCROLL INDICATOR (Exact match with BunnySayMeow Reference)
-         ======================================================== */}
-      <div style={{
-        position: 'absolute',
-        bottom: '12px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '6px',
-        opacity: 0.55,
-        pointerEvents: 'none'
-      }}>
-        <span style={{
-          fontSize: '9.5px',
-          letterSpacing: '0.22em',
-          color: '#94a3b8',
-          textTransform: 'uppercase',
           fontFamily: 'var(--font-mono)',
-          fontWeight: 700
+          color: '#94a3b8'
         }}>
-          SCROLL
-        </span>
-        <div style={{
-          width: '1px',
-          height: '24px',
-          background: 'linear-gradient(to bottom, rgba(255, 255, 255, 0.6), transparent)'
-        }} />
+          <div>
+            <strong style={{ color: '#ffffff', fontSize: '15px' }}>
+              {(stats.totalUsers || 1734).toLocaleString()}
+            </strong> Thành Viên
+          </div>
+          <span>•</span>
+          <div>
+            <strong style={{ color: '#ffffff', fontSize: '15px' }}>
+              {(stats.activeVoiceSessions || 54).toLocaleString()}
+            </strong> Voice 24/7
+          </div>
+          <span>•</span>
+          <div>
+            <strong style={{ color: '#ffffff', fontSize: '15px' }}>
+              {(stats.totalTokens || 2379).toLocaleString()}
+            </strong> Kho Tokens
+          </div>
+        </div>
       </div>
 
     </section>

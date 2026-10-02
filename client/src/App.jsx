@@ -112,6 +112,21 @@ export default function App() {
     <div>
       <SecurityGuard />
 
+      {/* Cinematic Looping Ambient Video Background */}
+      <div className="app-bg-video-wrapper">
+        <video 
+          autoPlay 
+          loop 
+          muted 
+          playsInline 
+          className="app-bg-video"
+          poster="/showcase/aesthetic_girl.png"
+        >
+          <source src="/videos/bg_ambient_loop.mp4" type="video/mp4" />
+        </video>
+        <div className="app-bg-overlay" />
+      </div>
+
       {/* Auth Error Notification Banner */}
       {authError && (
         <div style={{

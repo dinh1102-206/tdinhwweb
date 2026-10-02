@@ -65,6 +65,33 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Cinematic Looping Video Background System */
+.app-bg-video-wrapper {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -3;
+}
+
+.app-bg-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.55) contrast(1.15) saturate(1.2);
+  opacity: 0.85;
+}
+
+.app-bg-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 18%, rgba(99, 102, 241, 0.08) 0%, rgba(9, 11, 16, 0.72) 45%, #080a0f 92%);
+  pointer-events: none;
+  z-index: -2;
+}
+
 /* Subtle Micro-Dot Technical Grid & Top Spotlight (True Luxury Stealth) */
 body::before {
   content: '';
@@ -72,11 +99,29 @@ body::before {
   inset: 0;
   background-image: 
     radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 255, 255, 0.08) 0%, transparent 65%),
-    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: 100% 100%, 28px 28px;
   background-position: 0 0, 0 0;
   pointer-events: none;
   z-index: -1;
+}
+
+/* 3D Center Stage Animation */
+@keyframes floatCenterStage {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.center-stage-deck {
+  animation: floatCenterStage 6s ease-in-out infinite;
+}
+
+.center-stage-deck:hover {
+  animation-play-state: paused;
 }
 
 h1, h2, h3, h4, h5, h6 {
