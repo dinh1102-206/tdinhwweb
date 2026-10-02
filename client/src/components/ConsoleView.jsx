@@ -63,32 +63,32 @@ export default function ConsoleView({ sessions = [] }) {
   const getTypeBadge = (type) => {
     switch (type) {
       case 'voice':
-        return <span style={{ color: '#00f2fe', background: 'rgba(0,242,254,0.1)', padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 800 }}>VOICE</span>;
+        return <span style={{ color: '#38bdf8', background: 'rgba(56,189,248,0.12)', border: '1px solid rgba(56,189,248,0.25)', padding: '2px 7px', borderRadius: '5px', fontSize: '10px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>VOICE</span>;
       case 'spam':
-        return <span style={{ color: '#ffb703', background: 'rgba(255,183,3,0.1)', padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 800 }}>SPAM</span>;
+        return <span style={{ color: '#fbbf24', background: 'rgba(251,191,36,0.12)', border: '1px solid rgba(251,191,36,0.25)', padding: '2px 7px', borderRadius: '5px', fontSize: '10px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>SPAM</span>;
       case 'reply':
-        return <span style={{ color: '#38ef7d', background: 'rgba(56,239,125,0.1)', padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 800 }}>REPLY</span>;
+        return <span style={{ color: '#10b981', background: 'rgba(16,185,129,0.12)', border: '1px solid rgba(16,185,129,0.25)', padding: '2px 7px', borderRadius: '5px', fontSize: '10px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>REPLY</span>;
       case 'react':
-        return <span style={{ color: '#fb8500', background: 'rgba(251,133,0,0.1)', padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 800 }}>REACT</span>;
+        return <span style={{ color: '#ec4899', background: 'rgba(236,72,153,0.12)', border: '1px solid rgba(236,72,153,0.25)', padding: '2px 7px', borderRadius: '5px', fontSize: '10px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>REACT</span>;
       case 'auth':
-        return <span style={{ color: '#9d4edd', background: 'rgba(157,78,221,0.1)', padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 800 }}>AUTH</span>;
+        return <span style={{ color: '#a855f7', background: 'rgba(168,85,247,0.12)', border: '1px solid rgba(168,85,247,0.25)', padding: '2px 7px', borderRadius: '5px', fontSize: '10px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>AUTH</span>;
       case 'error':
-        return <span style={{ color: '#ff4b2b', background: 'rgba(255,75,43,0.15)', padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 800 }}>ERROR</span>;
+        return <span style={{ color: '#f43f5e', background: 'rgba(244,63,94,0.15)', border: '1px solid rgba(244,63,94,0.3)', padding: '2px 7px', borderRadius: '5px', fontSize: '10px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>ERROR</span>;
       default:
-        return <span style={{ color: '#848e9f', background: 'rgba(255,255,255,0.06)', padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 800 }}>INFO</span>;
+        return <span style={{ color: '#94a3b8', background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', padding: '2px 7px', borderRadius: '5px', fontSize: '10px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>INFO</span>;
     }
   };
 
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', paddingBottom: '60px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%', paddingBottom: '40px' }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', flexWrap: 'wrap', gap: '16px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h2 style={{ fontSize: '24px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Terminal size={26} color="#00f2fe" />
+          <h2 style={{ fontSize: '24px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '10px', color: '#f8fafc' }}>
+            <Terminal size={26} color="#38bdf8" />
             Nhật Ký Hoạt Động (Live Console)
           </h2>
-          <p style={{ color: '#848e9f', fontSize: '13px', margin: '4px 0 0' }}>
+          <p style={{ color: '#94a3b8', fontSize: '13px', margin: '4px 0 0' }}>
             Theo dõi sự kiện Voice, Spam, Auto Reply, Thả React và Gateway thời gian thực.
           </p>
         </div>
@@ -99,9 +99,9 @@ export default function ConsoleView({ sessions = [] }) {
             type="button"
             onClick={() => setIsPaused(!isPaused)}
             className="btn-neya btn-neya-ghost"
-            style={{ padding: '6px 14px', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}
+            style={{ padding: '7px 16px', fontSize: '12.5px', display: 'flex', alignItems: 'center', gap: '6px' }}
           >
-            {isPaused ? <Play size={13} color="#38ef7d" /> : <Pause size={13} color="#ffb703" />}
+            {isPaused ? <Play size={13} color="#10b981" /> : <Pause size={13} color="#fbbf24" />}
             {isPaused ? 'Tiếp tục' : 'Tạm dừng'}
           </button>
 
@@ -109,12 +109,12 @@ export default function ConsoleView({ sessions = [] }) {
             type="button"
             onClick={handleClearLogs}
             className="btn-neya btn-neya-ghost"
-            style={{ padding: '6px 14px', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px', color: '#ff4b2b' }}
+            style={{ padding: '7px 16px', fontSize: '12.5px', display: 'flex', alignItems: 'center', gap: '6px', color: '#f43f5e' }}
           >
             <Trash2 size={13} /> Xóa Log
           </button>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#9ba4b5', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#94a3b8', cursor: 'pointer' }}>
             <input 
               type="checkbox" 
               checked={autoScroll} 
@@ -126,15 +126,21 @@ export default function ConsoleView({ sessions = [] }) {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="glass-panel" style={{ padding: '12px 18px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span style={{ fontSize: '12px', color: '#848e9f', fontWeight: 600 }}>Lọc loại sự kiện:</span>
+      <div className="glass-panel" style={{ padding: '14px 20px', borderRadius: '14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <span style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 600 }}>Lọc loại sự kiện:</span>
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
             style={{
-              background: '#0a0d14', color: '#fff', border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: '6px', padding: '5px 10px', fontSize: '12px', outline: 'none'
+              background: 'rgba(10, 16, 28, 0.85)',
+              color: '#f8fafc',
+              border: '1px solid rgba(56, 189, 248, 0.25)',
+              borderRadius: '8px',
+              padding: '6px 12px',
+              fontSize: '12.5px',
+              outline: 'none',
+              cursor: 'pointer'
             }}
           >
             <option value="all">Tất cả sự kiện</option>
@@ -148,14 +154,20 @@ export default function ConsoleView({ sessions = [] }) {
         </div>
 
         {sessions.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span style={{ fontSize: '12px', color: '#848e9f', fontWeight: 600 }}>Lọc theo Session:</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <span style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 600 }}>Lọc theo Session:</span>
             <select
               value={selectedSession}
               onChange={(e) => setSelectedSession(e.target.value)}
               style={{
-                background: '#0a0d14', color: '#fff', border: '1px solid rgba(255,255,255,0.1)',
-                borderRadius: '6px', padding: '5px 10px', fontSize: '12px', outline: 'none'
+                background: 'rgba(10, 16, 28, 0.85)',
+                color: '#f8fafc',
+                border: '1px solid rgba(56, 189, 248, 0.25)',
+                borderRadius: '8px',
+                padding: '6px 12px',
+                fontSize: '12.5px',
+                outline: 'none',
+                cursor: 'pointer'
               }}
             >
               <option value="all">Tất cả Token</option>
@@ -170,47 +182,75 @@ export default function ConsoleView({ sessions = [] }) {
       {/* Terminal Display */}
       <div 
         style={{
-          background: 'rgba(5, 7, 11, 0.95)',
-          border: '1px solid rgba(0, 242, 254, 0.2)',
-          borderRadius: '10px',
-          boxShadow: '0 12px 40px rgba(0, 0, 0, 0.7)',
-          padding: '16px',
-          height: '520px',
-          overflowY: 'auto',
-          fontFamily: 'Consolas, "Fira Code", monospace',
-          fontSize: '12px',
-          lineHeight: '1.7'
+          background: 'rgba(6, 10, 18, 0.85)',
+          border: '1px solid rgba(56, 189, 248, 0.2)',
+          borderRadius: '16px',
+          boxShadow: '0 16px 45px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255,255,255,0.06)',
+          backdropFilter: 'blur(24px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(24px) saturate(180%)',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column'
         }}
       >
-        {filteredLogs.length === 0 ? (
-          <div style={{ color: '#4d5666', textAlign: 'center', marginTop: '200px' }}>
-            Chưa có dòng log nào phát sinh. Hãy khởi chạy một session để xem nhật ký!
+        {/* Terminal Title Bar */}
+        <div style={{
+          padding: '10px 16px',
+          background: 'rgba(15, 23, 42, 0.65)',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#f43f5e', display: 'inline-block' }} />
+            <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#fbbf24', display: 'inline-block' }} />
+            <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#10b981', display: 'inline-block' }} />
+            <span style={{ fontSize: '11px', color: '#64748b', marginLeft: '10px', fontFamily: 'var(--font-mono)' }}>console://tdintasked.telemetry</span>
           </div>
-        ) : (
-          filteredLogs.map(l => (
-            <div 
-              key={l.id} 
-              style={{ 
-                display: 'flex', 
-                alignItems: 'baseline', 
-                gap: '10px', 
-                padding: '3px 0', 
-                borderBottom: '1px solid rgba(255,255,255,0.02)' 
-              }}
-            >
-              <span style={{ color: '#556075', fontSize: '11px', flexShrink: 0 }}>[{l.timeFormatted}]</span>
-              <span style={{ flexShrink: 0 }}>{getTypeBadge(l.type)}</span>
-              <span style={{ color: '#9ba4b5', fontWeight: 600, flexShrink: 0 }}>[{l.sessionLabel}]:</span>
-              <span style={{ 
-                color: l.level === 'error' ? '#ff4b2b' : l.level === 'warning' ? '#ffb703' : l.level === 'success' ? '#e2e8f0' : '#848e9f',
-                wordBreak: 'break-all'
-              }}>
-                {l.text}
-              </span>
+          <span style={{ fontSize: '11px', color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
+            {filteredLogs.length} events
+          </span>
+        </div>
+
+        <div style={{
+          padding: '16px 20px',
+          height: '520px',
+          overflowY: 'auto',
+          fontFamily: 'var(--font-mono)',
+          fontSize: '12px',
+          lineHeight: '1.75'
+        }}>
+          {filteredLogs.length === 0 ? (
+            <div style={{ color: '#475569', textAlign: 'center', marginTop: '200px' }}>
+              Chưa có dòng log nào phát sinh. Hãy khởi chạy một session để xem nhật ký!
             </div>
-          ))
-        )}
-        <div ref={terminalEndRef} />
+          ) : (
+            filteredLogs.map(l => (
+              <div 
+                key={l.id} 
+                style={{ 
+                  display: 'flex', 
+                  alignItems: 'baseline', 
+                  gap: '10px', 
+                  padding: '4px 0', 
+                  borderBottom: '1px solid rgba(255,255,255,0.02)' 
+                }}
+              >
+                <span style={{ color: '#475569', fontSize: '11px', flexShrink: 0 }}>[{l.timeFormatted}]</span>
+                <span style={{ flexShrink: 0 }}>{getTypeBadge(l.type)}</span>
+                <span style={{ color: '#94a3b8', fontWeight: 600, flexShrink: 0 }}>[{l.sessionLabel}]:</span>
+                <span style={{ 
+                  color: l.level === 'error' ? '#f43f5e' : l.level === 'warning' ? '#fbbf24' : l.level === 'success' ? '#e2e8f0' : '#94a3b8',
+                  wordBreak: 'break-all'
+                }}>
+                  {l.text}
+                </span>
+              </div>
+            ))
+          )}
+          <div ref={terminalEndRef} />
+        </div>
       </div>
     </div>
   );

@@ -317,19 +317,19 @@ export default function AdminView({ user, onRefreshUser }) {
   }
 
   return (
-    <div style={{ maxWidth: '1280px', margin: '0 auto', paddingBottom: '60px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%', paddingBottom: '40px' }}>
       {/* Header */}
-      <div style={{ marginBottom: '22px' }}>
+      <div>
         <div className="pill-badge active" style={{ marginBottom: '8px' }}>
-          <ShieldCheck size={12} color="#00f2fe" /> ADMIN ROOT CONTROL PANEL
+          <ShieldCheck size={12} color="#38bdf8" /> ADMIN ROOT CONTROL PANEL
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
           <div>
-            <h2 style={{ fontSize: '24px', fontWeight: 800, color: '#f5f7fc', letterSpacing: '-0.02em', marginBottom: '4px' }}>
+            <h2 style={{ fontSize: '24px', fontWeight: 800, color: '#f8fafc', letterSpacing: '-0.02em', marginBottom: '4px' }}>
               Bảng Quản Trị Hệ Thống (Master Admin)
             </h2>
-            <p style={{ fontSize: '13px', color: '#848e9f' }}>
-              Đặc quyền Super Owner: <code className="mono" style={{ color: '#00f2fe' }}>1511259341532041368</code> &amp; <code className="mono" style={{ color: '#00f2fe' }}>917844743369658418</code>
+            <p style={{ fontSize: '13px', color: '#94a3b8' }}>
+              Đặc quyền Super Owner: <code className="mono" style={{ color: '#38bdf8' }}>1511259341532041368</code> &amp; <code className="mono" style={{ color: '#38bdf8' }}>917844743369658418</code>
             </p>
           </div>
 
@@ -339,12 +339,12 @@ export default function AdminView({ user, onRefreshUser }) {
               alignItems: 'center',
               gap: '6px',
               padding: '6px 12px',
-              borderRadius: '6px',
-              background: isSuperOwner ? 'rgba(0, 242, 254, 0.12)' : 'rgba(179, 136, 255, 0.12)',
-              border: isSuperOwner ? '1px solid rgba(0, 242, 254, 0.35)' : '1px solid rgba(179, 136, 255, 0.35)',
+              borderRadius: '8px',
+              background: isSuperOwner ? 'rgba(56, 189, 248, 0.12)' : 'rgba(168, 85, 247, 0.12)',
+              border: isSuperOwner ? '1px solid rgba(56, 189, 248, 0.35)' : '1px solid rgba(168, 85, 247, 0.35)',
               fontSize: '11px',
               fontWeight: 800,
-              color: isSuperOwner ? '#00f2fe' : '#b388ff',
+              color: isSuperOwner ? '#38bdf8' : '#a855f7',
               letterSpacing: '0.06em',
               textTransform: 'uppercase'
             }}>
@@ -355,33 +355,33 @@ export default function AdminView({ user, onRefreshUser }) {
       </div>
 
       {statusMsg && (
-        <div style={{ padding: '12px 16px', borderRadius: '8px', background: 'rgba(56, 239, 125, 0.12)', border: '1px solid rgba(56, 239, 125, 0.35)', color: '#38ef7d', fontSize: '13px', fontWeight: 700, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <CheckCircle2 size={16} color="#38ef7d" /> {statusMsg}
+        <div style={{ padding: '12px 18px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.35)', color: '#10b981', fontSize: '13px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <CheckCircle2 size={16} color="#10b981" /> {statusMsg}
         </div>
       )}
 
       {errorMsg && (
-        <div style={{ padding: '12px 16px', borderRadius: '8px', background: 'rgba(255, 75, 75, 0.12)', border: '1px solid rgba(255, 75, 75, 0.35)', color: '#ff4b4b', fontSize: '13px', fontWeight: 600, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ padding: '12px 18px', borderRadius: '10px', background: 'rgba(244, 63, 94, 0.12)', border: '1px solid rgba(244, 63, 94, 0.35)', color: '#f43f5e', fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
           <AlertCircle size={16} /> {errorMsg}
         </div>
       )}
 
       {/* Stats Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '22px' }}>
-        <div className="glass-panel" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: '#848e9f', textTransform: 'uppercase', fontWeight: 700, marginBottom: '4px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
+        <div className="glass-panel" style={{ padding: '16px 20px', borderRadius: '14px' }}>
+          <div style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, marginBottom: '4px' }}>
             Tổng Người Dùng
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: '#f5f7fc' }}>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: '#f8fafc', fontFamily: 'var(--font-mono)' }}>
             {stats?.totalUsers ?? usersList.length}
           </div>
         </div>
 
-        <div className="glass-panel" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: '#848e9f', textTransform: 'uppercase', fontWeight: 700, marginBottom: '4px' }}>
+        <div className="glass-panel" style={{ padding: '16px 20px', borderRadius: '14px' }}>
+          <div style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, marginBottom: '4px' }}>
             Token Đang Hoạt Động
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: '#00f2fe' }}>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
             {stats?.activeSessions ?? 0}
           </div>
         </div>
@@ -755,10 +755,10 @@ export default function AdminView({ user, onRefreshUser }) {
           4. SUPER OWNER: ADMIN IDS MANAGEMENT
          ======================================================== */}
       {isSuperOwner && (
-        <div className="glass-panel" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="glass-panel" style={{ padding: '20px', borderRadius: '16px', marginBottom: '24px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-            <Cpu size={16} color="#00f2fe" />
-            <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#f5f7fc' }}>
+            <Cpu size={16} color="#38bdf8" />
+            <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#f8fafc' }}>
               Quản Lý Danh Sách Admin (Extensible Discord IDs)
             </h3>
           </div>
@@ -771,7 +771,7 @@ export default function AdminView({ user, onRefreshUser }) {
               placeholder="Nhập Discord ID người dùng cần thăng cấp Admin..."
               style={{ flex: 1, fontSize: '13px' }}
             />
-            <button type="submit" className="btn-neya btn-neya-cyan glow-effect" style={{ padding: '8px 16px', fontSize: '12px', whiteSpace: 'nowrap' }}>
+            <button type="submit" className="btn-neya btn-neya-primary" style={{ padding: '8px 16px', fontSize: '12px', whiteSpace: 'nowrap' }}>
               <Plus size={14} /> Thêm Admin
             </button>
           </form>
@@ -783,13 +783,13 @@ export default function AdminView({ user, onRefreshUser }) {
                 alignItems: 'center',
                 gap: '8px',
                 padding: '6px 12px',
-                background: 'rgba(0, 242, 254, 0.08)',
-                border: '1px solid rgba(0, 242, 254, 0.3)',
-                borderRadius: '6px',
+                background: 'rgba(56, 189, 248, 0.08)',
+                border: '1px solid rgba(56, 189, 248, 0.3)',
+                borderRadius: '8px',
                 fontSize: '12px'
               }}>
-                <span className="mono" style={{ color: '#00f2fe', fontWeight: 700 }}>{id}</span>
-                <span style={{ fontSize: '9px', fontWeight: 800, padding: '2px 5px', borderRadius: '4px', background: 'rgba(0, 242, 254, 0.2)', color: '#00f2fe' }}>
+                <span className="mono" style={{ color: '#38bdf8', fontWeight: 700 }}>{id}</span>
+                <span style={{ fontSize: '9px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', background: 'rgba(56, 189, 248, 0.2)', color: '#38bdf8' }}>
                   SUPER OWNER (GỐC)
                 </span>
               </div>
@@ -801,19 +801,19 @@ export default function AdminView({ user, onRefreshUser }) {
                 alignItems: 'center',
                 gap: '8px',
                 padding: '6px 12px',
-                background: 'rgba(179, 136, 255, 0.08)',
-                border: '1px solid rgba(179, 136, 255, 0.3)',
-                borderRadius: '6px',
+                background: 'rgba(168, 85, 247, 0.08)',
+                border: '1px solid rgba(168, 85, 247, 0.3)',
+                borderRadius: '8px',
                 fontSize: '12px'
               }}>
-                <span className="mono" style={{ color: '#b388ff', fontWeight: 700 }}>{id}</span>
-                <span style={{ fontSize: '9px', fontWeight: 800, padding: '2px 5px', borderRadius: '4px', background: 'rgba(179, 136, 255, 0.2)', color: '#b388ff' }}>
+                <span className="mono" style={{ color: '#c084fc', fontWeight: 700 }}>{id}</span>
+                <span style={{ fontSize: '9px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', background: 'rgba(168, 85, 247, 0.2)', color: '#c084fc' }}>
                   ADMIN
                 </span>
                 <button
                   type="button"
                   onClick={() => handleRemoveAdmin(id)}
-                  style={{ background: 'none', border: 'none', color: '#ff4b4b', cursor: 'pointer', display: 'flex', padding: '2px' }}
+                  style={{ background: 'none', border: 'none', color: '#f43f5e', cursor: 'pointer', display: 'flex', padding: '2px' }}
                   title="Tước quyền admin"
                 >
                   <Trash2 size={13} />
@@ -827,15 +827,15 @@ export default function AdminView({ user, onRefreshUser }) {
       {/* ========================================================
           5. USERS TABLE
          ======================================================== */}
-      <div className="glass-panel" style={{ padding: '20px' }}>
+      <div className="glass-panel" style={{ padding: '20px', borderRadius: '16px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Users size={16} color="#00f2fe" />
-            <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#f5f7fc' }}>
+            <Users size={16} color="#38bdf8" />
+            <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#f8fafc' }}>
               Danh Sách Khách Hàng &amp; Phân Quyền
             </h3>
           </div>
-          <span style={{ fontSize: '12px', color: '#848e9f' }}>
+          <span style={{ fontSize: '12px', color: '#94a3b8' }}>
             Tổng số: {usersList.length} tài khoản
           </span>
         </div>
@@ -843,7 +843,7 @@ export default function AdminView({ user, onRefreshUser }) {
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '12px' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)', color: '#848e9f' }}>
+              <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.1)', color: '#94a3b8' }}>
                 <th style={{ padding: '10px 12px' }}>Khách Hàng</th>
                 <th style={{ padding: '10px 12px' }}>Discord ID</th>
                 <th style={{ padding: '10px 12px' }}>Vai Trò</th>
@@ -866,11 +866,11 @@ export default function AdminView({ user, onRefreshUser }) {
                           style={{ width: '28px', height: '28px', borderRadius: '50%' }}
                         />
                         <div>
-                          <div style={{ fontWeight: 700, color: '#f5f7fc' }}>
+                          <div style={{ fontWeight: 700, color: '#f8fafc' }}>
                             {u.customNick || u.username}
                           </div>
                           {u.contact && (
-                            <div style={{ fontSize: '10px', color: '#00f2fe' }}>
+                            <div style={{ fontSize: '10px', color: '#38bdf8' }}>
                               LH: {u.contact}
                             </div>
                           )}
@@ -879,27 +879,27 @@ export default function AdminView({ user, onRefreshUser }) {
                     </td>
 
                     <td style={{ padding: '10px 12px' }}>
-                      <span className="mono" style={{ color: '#848e9f' }}>{u.id}</span>
+                      <span className="mono" style={{ color: '#94a3b8' }}>{u.id}</span>
                     </td>
 
                     <td style={{ padding: '10px 12px' }}>
                       {role === 'super_owner' ? (
-                        <span style={{ fontSize: '10px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', background: 'rgba(0, 242, 254, 0.15)', color: '#00f2fe' }}>
+                        <span style={{ fontSize: '10px', fontWeight: 800, padding: '2px 8px', borderRadius: '6px', background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8' }}>
                           SUPER OWNER
                         </span>
                       ) : role === 'admin' ? (
-                        <span style={{ fontSize: '10px', fontWeight: 800, padding: '2px 6px', borderRadius: '4px', background: 'rgba(179, 136, 255, 0.15)', color: '#b388ff' }}>
+                        <span style={{ fontSize: '10px', fontWeight: 800, padding: '2px 8px', borderRadius: '6px', background: 'rgba(168, 85, 247, 0.15)', color: '#c084fc' }}>
                           ADMIN
                         </span>
                       ) : (
-                        <span style={{ fontSize: '10px', color: '#848e9f' }}>
+                        <span style={{ fontSize: '10px', color: '#94a3b8' }}>
                           Thành viên
                         </span>
                       )}
                     </td>
 
                     <td style={{ padding: '10px 12px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 800, color: isUserAdmin ? '#00f2fe' : '#38ef7d' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 800, color: isUserAdmin ? '#38bdf8' : '#10b981' }}>
                         <Coins size={12} />
                         <span>{isUserAdmin ? '999,999,999 (Vô hạn)' : (u.credits ?? 0).toLocaleString()}</span>
                       </div>
@@ -920,7 +920,7 @@ export default function AdminView({ user, onRefreshUser }) {
                             type="button"
                             onClick={() => handleAddCredits(u.id, 5000)}
                             className="btn-neya btn-neya-ghost"
-                            style={{ padding: '4px 8px', fontSize: '11px', color: '#00f2fe' }}
+                            style={{ padding: '4px 8px', fontSize: '11px', color: '#38bdf8' }}
                           >
                             +5,000
                           </button>
@@ -933,7 +933,7 @@ export default function AdminView({ user, onRefreshUser }) {
                               }
                             }}
                             className="btn-neya btn-neya-ghost"
-                            style={{ padding: '4px 8px', fontSize: '11px', color: '#38ef7d' }}
+                            style={{ padding: '4px 8px', fontSize: '11px', color: '#10b981' }}
                           >
                             Đặt Số
                           </button>

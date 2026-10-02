@@ -133,15 +133,15 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
   };
 
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', paddingBottom: '60px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%', paddingBottom: '40px' }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h2 style={{ fontSize: '24px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Bot size={26} color="#00f2fe" />
+          <h2 style={{ fontSize: '24px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '10px', color: '#f8fafc' }}>
+            <Bot size={26} color="#38bdf8" />
             Tự Động Hóa & Tương Tác Discord
           </h2>
-          <p style={{ color: '#848e9f', fontSize: '13px', margin: '4px 0 0' }}>
+          <p style={{ color: '#94a3b8', fontSize: '13px', margin: '4px 0 0' }}>
             Auto Reply (AFK Responder), Auto Typing liên tục, Auto Reactions emoji và Hỗ trợ cày Discord Quests.
           </p>
         </div>
@@ -149,19 +149,21 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
         {/* Session Selector */}
         {sessions.length > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '12px', color: '#9ba4b5', fontWeight: 600 }}>Chọn Token:</span>
+            <span style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 600 }}>Chọn Token:</span>
             <select
               value={selectedSessionId || activeSession.id}
               onChange={(e) => handleSessionChange(e.target.value)}
               style={{
-                background: '#0a0d14',
-                color: '#fff',
-                border: '1px solid rgba(0, 242, 254, 0.3)',
-                borderRadius: '8px',
+                background: 'rgba(10, 16, 28, 0.85)',
+                color: '#f8fafc',
+                border: '1px solid rgba(56, 189, 248, 0.35)',
+                borderRadius: '10px',
                 padding: '8px 14px',
                 fontSize: '13px',
                 fontWeight: 600,
-                outline: 'none'
+                outline: 'none',
+                boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
+                cursor: 'pointer'
               }}
             >
               {sessions.map(s => (
@@ -176,17 +178,16 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
 
       {statusMsg.text && (
         <div style={{
-          padding: '12px 16px',
-          borderRadius: '8px',
-          marginBottom: '20px',
+          padding: '12px 18px',
+          borderRadius: '12px',
           fontSize: '13px',
           fontWeight: 600,
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          background: statusMsg.type === 'success' ? 'rgba(56, 239, 125, 0.15)' : 'rgba(255, 75, 43, 0.15)',
-          border: `1px solid ${statusMsg.type === 'success' ? '#38ef7d' : '#ff4b2b'}`,
-          color: statusMsg.type === 'success' ? '#38ef7d' : '#ff4b2b'
+          background: statusMsg.type === 'success' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(244, 63, 94, 0.12)',
+          border: `1px solid ${statusMsg.type === 'success' ? 'rgba(16, 185, 129, 0.35)' : 'rgba(244, 63, 94, 0.35)'}`,
+          color: statusMsg.type === 'success' ? '#10b981' : '#f43f5e'
         }}>
           {statusMsg.type === 'success' ? <Check size={16} /> : <AlertCircle size={16} />}
           {statusMsg.text}
@@ -194,18 +195,18 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
       )}
 
       {/* Grid of Automation Features */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(480px, 1fr))', gap: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))', gap: '20px' }}>
         
         {/* Module 1: Auto Reply / AFK */}
-        <div className="glass-panel" style={{ padding: '24px' }}>
+        <div className="glass-panel" style={{ padding: '24px', borderRadius: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ padding: '8px', borderRadius: '8px', background: 'rgba(0, 242, 254, 0.1)', color: '#00f2fe' }}>
+              <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(56, 189, 248, 0.12)', color: '#38bdf8' }}>
                 <MessageSquare size={20} />
               </div>
               <div>
-                <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>Auto Reply (AFK Responder)</h3>
-                <span style={{ fontSize: '12px', color: '#848e9f' }}>Tự động trả lời khi có tin nhắn DM hoặc Tag</span>
+                <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: '#f8fafc' }}>Auto Reply (AFK Responder)</h3>
+                <span style={{ fontSize: '12px', color: '#94a3b8' }}>Tự động trả lời khi có tin nhắn DM hoặc Tag</span>
               </div>
             </div>
             <label style={{ position: 'relative', display: 'inline-block', width: '46px', height: '24px', cursor: 'pointer' }}>
@@ -217,9 +218,9 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
               />
               <span style={{
                 position: 'absolute', inset: 0, borderRadius: '24px',
-                background: autoReplyEnabled ? '#00f2fe' : 'rgba(255,255,255,0.1)',
+                background: autoReplyEnabled ? '#38bdf8' : 'rgba(255,255,255,0.1)',
                 transition: '0.2s ease',
-                boxShadow: autoReplyEnabled ? '0 0 12px rgba(0,242,254,0.5)' : 'none'
+                boxShadow: autoReplyEnabled ? '0 0 14px rgba(56,189,248,0.5)' : 'none'
               }}>
                 <span style={{
                   position: 'absolute', height: '18px', width: '18px', left: autoReplyEnabled ? '24px' : '3px', bottom: '3px',
@@ -231,7 +232,7 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <label style={{ fontSize: '12px', color: '#9ba4b5', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
                 Nội dung tin nhắn tự động rep:
               </label>
               <textarea 
@@ -241,20 +242,21 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
                 placeholder="Ví dụ: Hiện tại mình đang AFK / bận học, có gì nhắn lại sau nhé! (tdintasked auto)"
                 style={{
                   width: '100%',
-                  background: 'rgba(0,0,0,0.4)',
-                  border: '1px solid rgba(255,255,255,0.08)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  padding: '10px 12px',
+                  background: 'rgba(5, 8, 16, 0.65)',
+                  border: '1px solid rgba(255,255,255,0.1)',
+                  borderRadius: '10px',
+                  color: '#f8fafc',
+                  padding: '10px 14px',
                   fontSize: '13px',
                   resize: 'vertical',
-                  outline: 'none'
+                  outline: 'none',
+                  transition: 'border-color 0.2s ease'
                 }}
               />
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#c9d1d9', cursor: 'pointer' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#cbd5e1', cursor: 'pointer' }}>
                 <input 
                   type="checkbox" 
                   checked={autoReplyDmOnly} 
@@ -263,7 +265,7 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
                 Chỉ trả lời Tin nhắn riêng (DM)
               </label>
 
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#c9d1d9', cursor: 'pointer' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#cbd5e1', cursor: 'pointer' }}>
                 <input 
                   type="checkbox" 
                   checked={autoReplyMentionsOnly} 
@@ -274,8 +276,8 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <Clock size={16} color="#848e9f" />
-              <span style={{ fontSize: '12px', color: '#9ba4b5' }}>Thời gian chờ rep cùng 1 người (Cooldown):</span>
+              <Clock size={16} color="#94a3b8" />
+              <span style={{ fontSize: '12px', color: '#94a3b8' }}>Thời gian chờ rep cùng 1 người (Cooldown):</span>
               <input 
                 type="number"
                 min="3"
@@ -283,32 +285,33 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
                 value={autoReplyCooldown}
                 onChange={(e) => setAutoReplyCooldown(e.target.value)}
                 style={{
-                  width: '70px',
-                  background: 'rgba(0,0,0,0.4)',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  borderRadius: '6px',
-                  color: '#00f2fe',
-                  padding: '4px 8px',
+                  width: '74px',
+                  background: 'rgba(5, 8, 16, 0.65)',
+                  border: '1px solid rgba(56, 189, 248, 0.3)',
+                  borderRadius: '8px',
+                  color: '#38bdf8',
+                  padding: '5px 8px',
                   fontSize: '13px',
                   fontWeight: 700,
-                  textAlign: 'center'
+                  textAlign: 'center',
+                  fontFamily: 'var(--font-mono)'
                 }}
               />
-              <span style={{ fontSize: '12px', color: '#848e9f' }}>giây</span>
+              <span style={{ fontSize: '12px', color: '#94a3b8' }}>giây</span>
             </div>
           </div>
         </div>
 
         {/* Module 2: Auto Typing & Activity */}
-        <div className="glass-panel" style={{ padding: '24px' }}>
+        <div className="glass-panel" style={{ padding: '24px', borderRadius: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ padding: '8px', borderRadius: '8px', background: 'rgba(157, 78, 221, 0.1)', color: '#9d4edd' }}>
+              <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(168, 85, 247, 0.12)', color: '#a855f7' }}>
                 <Keyboard size={20} />
               </div>
               <div>
-                <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>Auto Typing (Giữ trạng thái gõ phím)</h3>
-                <span style={{ fontSize: '12px', color: '#848e9f' }}>Treo trạng thái "... đang gõ" liên tục</span>
+                <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: '#f8fafc' }}>Auto Typing (Giữ trạng thái gõ phím)</h3>
+                <span style={{ fontSize: '12px', color: '#94a3b8' }}>Treo trạng thái "... đang gõ" liên tục</span>
               </div>
             </div>
             <label style={{ position: 'relative', display: 'inline-block', width: '46px', height: '24px', cursor: 'pointer' }}>
@@ -320,9 +323,9 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
               />
               <span style={{
                 position: 'absolute', inset: 0, borderRadius: '24px',
-                background: autoTypingEnabled ? '#9d4edd' : 'rgba(255,255,255,0.1)',
+                background: autoTypingEnabled ? '#a855f7' : 'rgba(255,255,255,0.1)',
                 transition: '0.2s ease',
-                boxShadow: autoTypingEnabled ? '0 0 12px rgba(157,78,221,0.5)' : 'none'
+                boxShadow: autoTypingEnabled ? '0 0 14px rgba(168,85,247,0.5)' : 'none'
               }}>
                 <span style={{
                   position: 'absolute', height: '18px', width: '18px', left: autoTypingEnabled ? '24px' : '3px', bottom: '3px',
@@ -334,7 +337,7 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
-              <label style={{ fontSize: '12px', color: '#9ba4b5', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
                 ID Kênh Discord cần treo Typing:
               </label>
               <input 
@@ -344,16 +347,17 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
                 placeholder="Ví dụ: 123456789012345678"
                 style={{
                   width: '100%',
-                  background: 'rgba(0,0,0,0.4)',
-                  border: '1px solid rgba(255,255,255,0.08)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  padding: '10px 12px',
+                  background: 'rgba(5, 8, 16, 0.65)',
+                  border: '1px solid rgba(255,255,255,0.1)',
+                  borderRadius: '10px',
+                  color: '#f8fafc',
+                  padding: '10px 14px',
                   fontSize: '13px',
-                  outline: 'none'
+                  outline: 'none',
+                  fontFamily: 'var(--font-mono)'
                 }}
               />
-              <span style={{ fontSize: '11px', color: '#616a7d', marginTop: '4px', display: 'block' }}>
+              <span style={{ fontSize: '11px', color: '#64748b', marginTop: '6px', display: 'block' }}>
                 Mẹo: Bật Developer Mode trong Discord, chuột phải vào kênh text channel và chọn "Copy Channel ID".
               </span>
             </div>
@@ -361,15 +365,15 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
         </div>
 
         {/* Module 3: Auto Reactions */}
-        <div className="glass-panel" style={{ padding: '24px' }}>
+        <div className="glass-panel" style={{ padding: '24px', borderRadius: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{ padding: '8px', borderRadius: '8px', background: 'rgba(255, 183, 3, 0.1)', color: '#ffb703' }}>
+              <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(251, 191, 36, 0.12)', color: '#fbbf24' }}>
                 <Smile size={20} />
               </div>
               <div>
-                <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>Auto Reactions (Thả cảm xúc)</h3>
-                <span style={{ fontSize: '12px', color: '#848e9f' }}>Tự động react icon vào tin nhắn mới</span>
+                <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: '#f8fafc' }}>Auto Reactions (Thả cảm xúc)</h3>
+                <span style={{ fontSize: '12px', color: '#94a3b8' }}>Tự động react icon vào tin nhắn mới</span>
               </div>
             </div>
             <label style={{ position: 'relative', display: 'inline-block', width: '46px', height: '24px', cursor: 'pointer' }}>
@@ -381,9 +385,9 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
               />
               <span style={{
                 position: 'absolute', inset: 0, borderRadius: '24px',
-                background: autoReactEnabled ? '#ffb703' : 'rgba(255,255,255,0.1)',
+                background: autoReactEnabled ? '#fbbf24' : 'rgba(255,255,255,0.1)',
                 transition: '0.2s ease',
-                boxShadow: autoReactEnabled ? '0 0 12px rgba(255,183,3,0.5)' : 'none'
+                boxShadow: autoReactEnabled ? '0 0 14px rgba(251,191,36,0.5)' : 'none'
               }}>
                 <span style={{
                   position: 'absolute', height: '18px', width: '18px', left: autoReactEnabled ? '24px' : '3px', bottom: '3px',
@@ -396,7 +400,7 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: '12px' }}>
               <div>
-                <label style={{ fontSize: '12px', color: '#9ba4b5', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
                   Emoji thả:
                 </label>
                 <input 
@@ -406,10 +410,10 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
                   placeholder="❤️"
                   style={{
                     width: '100%',
-                    background: 'rgba(0,0,0,0.4)',
-                    border: '1px solid rgba(255,255,255,0.08)',
-                    borderRadius: '8px',
-                    color: '#fff',
+                    background: 'rgba(5, 8, 16, 0.65)',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    borderRadius: '10px',
+                    color: '#f8fafc',
                     padding: '10px 12px',
                     fontSize: '15px',
                     textAlign: 'center',
@@ -419,7 +423,7 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
               </div>
 
               <div>
-                <label style={{ fontSize: '12px', color: '#9ba4b5', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
+                <label style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
                   ID Kênh chỉ định (Để trống nếu mọi kênh):
                 </label>
                 <input 
@@ -429,20 +433,21 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
                   placeholder="ID Channel (Tùy chọn)"
                   style={{
                     width: '100%',
-                    background: 'rgba(0,0,0,0.4)',
-                    border: '1px solid rgba(255,255,255,0.08)',
-                    borderRadius: '8px',
-                    color: '#fff',
-                    padding: '10px 12px',
+                    background: 'rgba(5, 8, 16, 0.65)',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    borderRadius: '10px',
+                    color: '#f8fafc',
+                    padding: '10px 14px',
                     fontSize: '13px',
-                    outline: 'none'
+                    outline: 'none',
+                    fontFamily: 'var(--font-mono)'
                   }}
                 />
               </div>
             </div>
 
             <div>
-              <label style={{ fontSize: '12px', color: '#9ba4b5', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
+              <label style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 600, display: 'block', marginBottom: '6px' }}>
                 Chỉ thả react theo User ID (Ví dụ: crush hoặc bạn bè):
               </label>
               <input 
@@ -452,13 +457,14 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
                 placeholder="ID Người dùng (Để trống nếu thả cho mọi người)"
                 style={{
                   width: '100%',
-                  background: 'rgba(0,0,0,0.4)',
-                  border: '1px solid rgba(255,255,255,0.08)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  padding: '10px 12px',
+                  background: 'rgba(5, 8, 16, 0.65)',
+                  border: '1px solid rgba(255,255,255,0.1)',
+                  borderRadius: '10px',
+                  color: '#f8fafc',
+                  padding: '10px 14px',
                   fontSize: '13px',
-                  outline: 'none'
+                  outline: 'none',
+                  fontFamily: 'var(--font-mono)'
                 }}
               />
             </div>
@@ -466,45 +472,47 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
         </div>
 
         {/* Module 4: Discord Quests Assistant */}
-        <div className="glass-panel" style={{ padding: '24px' }}>
+        <div className="glass-panel" style={{ padding: '24px', borderRadius: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-            <div style={{ padding: '8px', borderRadius: '8px', background: 'rgba(56, 239, 125, 0.1)', color: '#38ef7d' }}>
+            <div style={{ padding: '8px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.12)', color: '#10b981' }}>
               <Gamepad2 size={20} />
             </div>
             <div>
-              <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>Hỗ Trợ Cày Discord Quests</h3>
-              <span style={{ fontSize: '12px', color: '#848e9f' }}>Giả lập chơi game 15 phút để hoàn thành Quest nhận quà</span>
+              <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: '#f8fafc' }}>Hỗ Trợ Cày Discord Quests</h3>
+              <span style={{ fontSize: '12px', color: '#94a3b8' }}>Giả lập chơi game 15 phút để hoàn thành Quest nhận quà</span>
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
             {QUEST_PRESETS.map((p, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => handleApplyQuest(p)}
                 style={{
-                  background: 'rgba(255,255,255,0.03)',
+                  background: 'rgba(255,255,255,0.04)',
                   border: '1px solid rgba(255,255,255,0.08)',
-                  borderRadius: '8px',
-                  padding: '10px',
+                  borderRadius: '12px',
+                  padding: '12px 10px',
                   textAlign: 'left',
                   cursor: 'pointer',
-                  color: '#fff',
-                  transition: 'all 0.15s ease'
+                  color: '#f8fafc',
+                  transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
                 }}
                 onMouseOver={(e) => {
-                  e.currentTarget.style.borderColor = '#00f2fe';
-                  e.currentTarget.style.background = 'rgba(0,242,254,0.08)';
+                  e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+                  e.currentTarget.style.background = 'rgba(56, 189, 248, 0.1)';
+                  e.currentTarget.style.transform = 'translateY(-2px)';
                 }}
                 onMouseOut={(e) => {
                   e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)';
-                  e.currentTarget.style.background = 'rgba(255,255,255,0.03)';
+                  e.currentTarget.style.background = 'rgba(255,255,255,0.04)';
+                  e.currentTarget.style.transform = 'translateY(0)';
                 }}
               >
-                <div style={{ fontSize: '18px', marginBottom: '4px' }}>{p.icon}</div>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: '#f3f5fa' }}>{p.name}</div>
-                <div style={{ fontSize: '10px', color: '#848e9f' }}>Kích hoạt Quest</div>
+                <div style={{ fontSize: '20px', marginBottom: '6px' }}>{p.icon}</div>
+                <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#f8fafc' }}>{p.name}</div>
+                <div style={{ fontSize: '10.5px', color: '#94a3b8', marginTop: '2px' }}>Kích hoạt Quest</div>
               </button>
             ))}
           </div>
@@ -513,7 +521,7 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
       </div>
 
       {/* Save Button Bar */}
-      <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'flex-end' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
         <button
           type="button"
           onClick={handleSave}

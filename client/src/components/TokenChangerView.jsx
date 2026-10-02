@@ -212,7 +212,7 @@ export default function TokenChangerView({ sessions = [], onRefresh }) {
       }}>
         <div>
           <div className="pill-badge active" style={{ marginBottom: '6px' }}>
-            <RefreshCw size={12} color="#00f2fe" /> TOKEN SUITE &amp; PROFILE CUSTOMIZER
+            <RefreshCw size={12} color="#38bdf8" /> TOKEN SUITE &amp; PROFILE CUSTOMIZER
           </div>
           <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#f5f7fc' }}>
             Token Changer (Đổi Tên, Đổi Avatar &amp; Tái Tạo Chuỗi Token)
@@ -497,12 +497,12 @@ export default function TokenChangerView({ sessions = [], onRefresh }) {
       {activeTab === 'regen' && (
         <>
           {statusMsg && (
-            <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(56, 239, 125, 0.12)', border: '1px solid rgba(56, 239, 125, 0.35)', color: '#38ef7d', fontSize: '12px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <CheckCircle2 size={14} color="#38ef7d" /> {statusMsg}
+            <div style={{ padding: '10px 14px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.35)', color: '#10b981', fontSize: '12.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <CheckCircle2 size={14} color="#10b981" /> {statusMsg}
             </div>
           )}
 
-          <div className="glass-panel" style={{ padding: '24px' }}>
+          <div className="glass-panel" style={{ padding: '24px', borderRadius: '18px' }}>
             <div style={{ display: 'flex', gap: '12px', marginBottom: '20px' }}>
               <button
                 type="button"
@@ -527,7 +527,7 @@ export default function TokenChangerView({ sessions = [], onRefresh }) {
               <div style={{ marginBottom: '20px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <label className="neya-label">Danh sách Token Discord (Mỗi dòng 1 token)</label>
-                  <label style={{ fontSize: '12px', color: '#00f2fe', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <label style={{ fontSize: '12px', color: '#38bdf8', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <UploadCloud size={13} /> Tải file .txt
                     <input type="file" accept=".txt" onChange={handleFileUpload} style={{ display: 'none' }} />
                   </label>
@@ -549,7 +549,7 @@ export default function TokenChangerView({ sessions = [], onRefresh }) {
                   type="checkbox"
                   checked={autoApply}
                   onChange={(e) => setAutoApply(e.target.checked)}
-                  style={{ width: '16px', height: '16px', accentColor: '#00f2fe' }}
+                  style={{ width: '16px', height: '16px', accentColor: '#38bdf8' }}
                 />
                 Tự động thay thế Token mới vào các phiên treo voice / status hiện có
               </label>

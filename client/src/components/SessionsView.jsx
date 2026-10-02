@@ -103,14 +103,14 @@ export default function SessionsView({ sessions, onRefresh }) {
           <div className="pill-badge active" style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
             <Layers size={12} /> tổng: {sessions?.length || 0}
           </div>
-          <div className="pill-badge" style={{ color: '#38ef7d', borderColor: 'rgba(56, 239, 125, 0.3)', display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <Radio size={12} color="#38ef7d" /> online: {onlineCount}
+          <div className="pill-badge" style={{ color: '#10b981', borderColor: 'rgba(16, 185, 129, 0.3)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <Radio size={12} color="#10b981" /> online: {onlineCount}
           </div>
-          <div className="pill-badge" style={{ color: '#00f2fe', borderColor: 'rgba(0, 242, 254, 0.3)', display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <Volume2 size={12} color="#00f2fe" /> voice: {voiceCount}
+          <div className="pill-badge" style={{ color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.3)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <Volume2 size={12} color="#38bdf8" /> voice: {voiceCount}
           </div>
-          <div className="pill-badge" style={{ color: '#ff4b2b', borderColor: 'rgba(255, 75, 43, 0.3)', display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <MessageSquare size={12} color="#ff4b2b" /> spam: {spamCount}
+          <div className="pill-badge" style={{ color: '#f43f5e', borderColor: 'rgba(244, 63, 94, 0.3)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+            <MessageSquare size={12} color="#f43f5e" /> spam: {spamCount}
           </div>
         </div>
 
@@ -125,7 +125,7 @@ export default function SessionsView({ sessions, onRefresh }) {
           <button 
             onClick={handleStopAll} 
             className="btn-neya btn-neya-ghost" 
-            style={{ padding: '8px 16px', fontSize: '12px', color: '#ff4b2b', borderColor: 'rgba(255, 75, 43, 0.3)', display: 'flex', alignItems: 'center', gap: '6px' }}
+            style={{ padding: '8px 16px', fontSize: '12px', color: '#f43f5e', borderColor: 'rgba(244, 63, 94, 0.3)', display: 'flex', alignItems: 'center', gap: '6px' }}
           >
             <Square size={13} fill="currentColor" /> Dừng tất cả
           </button>
@@ -133,23 +133,23 @@ export default function SessionsView({ sessions, onRefresh }) {
       </div>
 
       {!sessions || sessions.length === 0 ? (
-        <div className="glass-panel" style={{ padding: '48px', textAlign: 'center', color: '#8b95a5' }}>
+        <div className="glass-panel" style={{ padding: '48px', textAlign: 'center', color: '#94a3b8', borderRadius: '18px' }}>
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
-            <Layers size={36} color="#00f2fe" style={{ opacity: 0.8 }} />
+            <Layers size={36} color="#38bdf8" style={{ opacity: 0.8 }} />
           </div>
           <div style={{ fontSize: '16px', fontWeight: 700, color: '#ffffff', marginBottom: '6px' }}>Chưa có session nào</div>
-          <p style={{ fontSize: '13px', color: '#8b95a5' }}>
+          <p style={{ fontSize: '13px', color: '#94a3b8' }}>
             Nhấn vào mục "Thêm token" ở thanh menu bên trái để paste token và khởi tạo tài khoản.
           </p>
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px' }}>
           {sessions.map(s => (
-            <div key={s.id} className="glass-panel" style={{ padding: '20px' }}>
+            <div key={s.id} className="glass-panel" style={{ padding: '20px', borderRadius: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                 <div>
-                  <div style={{ fontSize: '16px', fontWeight: 800 }}>{s.label}</div>
-                  <div className="mono" style={{ fontSize: '11px', color: '#8b95a5', marginTop: '2px' }}>
+                  <div style={{ fontSize: '16px', fontWeight: 800, color: '#f8fafc' }}>{s.label}</div>
+                  <div className="mono" style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>
                     {s.device} · {s.tokenPreview}
                   </div>
                 </div>
@@ -157,24 +157,24 @@ export default function SessionsView({ sessions, onRefresh }) {
                 <div 
                   className={`pill-badge ${s.state === 'online' ? 'active' : ''}`}
                   style={{ 
-                    color: s.state === 'online' ? '#38ef7d' : s.state === 'error' ? '#ff4b2b' : '#8b95a5',
-                    borderColor: s.state === 'online' ? 'rgba(56, 239, 125, 0.3)' : 'rgba(255,255,255,0.1)'
+                    color: s.state === 'online' ? '#10b981' : s.state === 'error' ? '#f43f5e' : '#94a3b8',
+                    borderColor: s.state === 'online' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(255,255,255,0.1)'
                   }}
                 >
                   ● {s.state}
                 </div>
               </div>
 
-              <div style={{ fontSize: '13px', color: '#8b95a5', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+              <div style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '5px' }}>
                 <User size={13} /> {s.username || 'Chưa đăng nhập'} {s.lastMessage ? `· ${s.lastMessage}` : ''}
               </div>
 
-              <div style={{ display: 'flex', gap: '14px', fontSize: '12px', color: '#5c6575', marginBottom: '16px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: '14px', fontSize: '12px', color: '#64748b', marginBottom: '16px', flexWrap: 'wrap' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <Volume2 size={12} /> Voice: <b style={{ color: s.voiceState === 'connected' ? '#38ef7d' : '#8b95a5' }}>{s.voiceState}</b>
+                  <Volume2 size={12} /> Voice: <b style={{ color: s.voiceState === 'connected' ? '#10b981' : '#94a3b8' }}>{s.voiceState}</b>
                 </span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <MessageSquare size={12} /> Spam: <b style={{ color: s.spamming ? '#38ef7d' : '#8b95a5' }}>{s.spamming ? 'Bật' : 'Tắt'}</b>
+                  <MessageSquare size={12} /> Spam: <b style={{ color: s.spamming ? '#10b981' : '#94a3b8' }}>{s.spamming ? 'Bật' : 'Tắt'}</b>
                 </span>
               </div>
 
@@ -195,15 +195,15 @@ export default function SessionsView({ sessions, onRefresh }) {
                   disabled={changingId === s.id}
                   title="Tái tạo token mới an toàn qua Discord Handoff"
                   className="btn-neya btn-neya-ghost"
-                  style={{ padding: '8px 12px', fontSize: '12px', color: '#00f2fe', borderColor: 'rgba(0, 242, 254, 0.3)', display: 'flex', alignItems: 'center', gap: '5px' }}
+                  style={{ padding: '8px 12px', fontSize: '12px', color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.3)', display: 'flex', alignItems: 'center', gap: '5px' }}
                 >
-                  <RefreshCw size={12} className={changingId === s.id ? "spin-icon" : ""} />
+                  <RefreshCw size={12} className={changingId === s.id ? "spinning" : ""} />
                   {changingId === s.id ? 'Đang đổi...' : 'Đổi token'}
                 </button>
                 <button 
                   onClick={() => handleDelete(s.id)}
                   className="btn-neya btn-neya-ghost"
-                  style={{ padding: '8px 12px', fontSize: '12px', color: '#ff4b2b', borderColor: 'rgba(255, 75, 43, 0.3)', display: 'flex', alignItems: 'center', gap: '4px' }}
+                  style={{ padding: '8px 12px', fontSize: '12px', color: '#f43f5e', borderColor: 'rgba(244, 63, 94, 0.3)', display: 'flex', alignItems: 'center', gap: '4px' }}
                 >
                   <Trash2 size={12} /> Xóa
                 </button>

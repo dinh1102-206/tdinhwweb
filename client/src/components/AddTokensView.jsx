@@ -89,14 +89,14 @@ export default function AddTokensView({ onDone }) {
   };
 
   return (
-    <div className="glass-panel" style={{ padding: '32px', maxWidth: '950px', margin: '0 auto' }}>
+    <div className="glass-panel" style={{ padding: '32px', width: '100%', borderRadius: '20px' }}>
       <div className="pill-badge active" style={{ marginBottom: '10px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
         <PlusCircle size={13} /> THÊM TÀI KHOẢN MỚI
       </div>
-      <h3 style={{ fontSize: '24px', fontWeight: 800, marginBottom: '6px' }} className="lc">
-        khởi tạo session đa token
+      <h3 style={{ fontSize: '24px', fontWeight: 800, marginBottom: '6px', color: '#f8fafc' }}>
+        Khởi Tạo Session Đa Token
       </h3>
-      <p style={{ fontSize: '13px', color: '#8b95a5', marginBottom: '28px' }}>
+      <p style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '28px' }}>
         Paste danh sách token (mỗi dòng 1 token hoặc định dạng email:pass:token). Toàn bộ token sẽ được khởi tạo tự động.
       </p>
 
@@ -289,7 +289,7 @@ export default function AddTokensView({ onDone }) {
           </div>
 
           <div>
-            <label className="neya-label" style={{ color: '#00f2fe' }}>
+            <label className="neya-label" style={{ color: '#38bdf8' }}>
               {formData.spamType === 'tru' 
                 ? 'nội dung tin nhắn trụ (xuống dòng thoải mái, hệ thống gửi nguyên khối 1 tin nhắn)' 
                 : 'danh sách câu ngôn (mỗi dòng 1 câu riêng biệt, gửi xoay vòng từng dòng)'}

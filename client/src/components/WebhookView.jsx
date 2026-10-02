@@ -80,31 +80,30 @@ export default function WebhookView({ sessions = [], onRefreshSessions }) {
   };
 
   return (
-    <div style={{ maxWidth: '960px', margin: '0 auto', paddingBottom: '60px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%', paddingBottom: '40px' }}>
       {/* Header */}
-      <div style={{ marginBottom: '24px' }}>
-        <h2 style={{ fontSize: '24px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <Bell size={26} color="#00f2fe" />
+      <div>
+        <h2 style={{ fontSize: '24px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '10px', color: '#f8fafc' }}>
+          <Bell size={26} color="#38bdf8" />
           Discord Webhook & Cảnh Báo Sự Cố
         </h2>
-        <p style={{ color: '#848e9f', fontSize: '13px', margin: '4px 0 0' }}>
+        <p style={{ color: '#94a3b8', fontSize: '13px', margin: '4px 0 0' }}>
           Nhận thông báo tức thời về server Discord cá nhân khi token bị văng voice, lỗi token hoặc ngắt kết nối.
         </p>
       </div>
 
       {statusMsg.text && (
         <div style={{
-          padding: '12px 16px',
-          borderRadius: '8px',
-          marginBottom: '20px',
+          padding: '12px 18px',
+          borderRadius: '12px',
           fontSize: '13px',
           fontWeight: 600,
           display: 'flex',
           alignItems: 'center',
           gap: '8px',
-          background: statusMsg.type === 'success' ? 'rgba(56, 239, 125, 0.15)' : 'rgba(255, 75, 43, 0.15)',
-          border: `1px solid ${statusMsg.type === 'success' ? '#38ef7d' : '#ff4b2b'}`,
-          color: statusMsg.type === 'success' ? '#38ef7d' : '#ff4b2b'
+          background: statusMsg.type === 'success' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(244, 63, 94, 0.12)',
+          border: `1px solid ${statusMsg.type === 'success' ? 'rgba(16, 185, 129, 0.35)' : 'rgba(244, 63, 94, 0.35)'}`,
+          color: statusMsg.type === 'success' ? '#10b981' : '#f43f5e'
         }}>
           {statusMsg.type === 'success' ? <Check size={16} /> : <AlertCircle size={16} />}
           {statusMsg.text}
@@ -112,13 +111,13 @@ export default function WebhookView({ sessions = [], onRefreshSessions }) {
       )}
 
       {/* Webhook Configuration Card */}
-      <div className="glass-panel" style={{ padding: '24px', marginBottom: '20px' }}>
-        <h3 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Radio size={18} color="#00f2fe" /> Cấu hình Webhook nhận thông báo
+      <div className="glass-panel" style={{ padding: '24px', borderRadius: '18px' }}>
+        <h3 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 14px', display: 'flex', alignItems: 'center', gap: '8px', color: '#f8fafc' }}>
+          <Radio size={18} color="#38bdf8" /> Cấu hình Webhook nhận thông báo
         </h3>
 
-        <div style={{ marginBottom: '16px' }}>
-          <label style={{ fontSize: '12px', fontWeight: 700, color: '#9ba4b5', display: 'block', marginBottom: '6px' }}>
+        <div style={{ marginBottom: '18px' }}>
+          <label style={{ fontSize: '12px', fontWeight: 700, color: '#94a3b8', display: 'block', marginBottom: '8px' }}>
             Discord Webhook URL:
           </label>
           <input
@@ -128,16 +127,18 @@ export default function WebhookView({ sessions = [], onRefreshSessions }) {
             placeholder="https://discord.com/api/webhooks/123456789.../abcdef..."
             style={{
               width: '100%',
-              background: 'rgba(0,0,0,0.4)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              borderRadius: '8px',
-              color: '#fff',
-              padding: '10px 14px',
+              background: 'rgba(5, 8, 16, 0.65)',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              borderRadius: '10px',
+              color: '#f8fafc',
+              padding: '11px 14px',
               fontSize: '13px',
-              outline: 'none'
+              outline: 'none',
+              fontFamily: 'var(--font-mono)',
+              transition: 'border-color 0.2s ease'
             }}
           />
-          <span style={{ fontSize: '11px', color: '#616a7d', marginTop: '6px', display: 'block' }}>
+          <span style={{ fontSize: '11.5px', color: '#64748b', marginTop: '6px', display: 'block' }}>
             Cách lấy Webhook: Vào Discord Server của bạn $\rightarrow$ Server Settings $\rightarrow$ Integrations $\rightarrow$ Webhooks $\rightarrow$ Create Webhook $\rightarrow$ Copy Webhook URL.
           </span>
         </div>
@@ -148,7 +149,7 @@ export default function WebhookView({ sessions = [], onRefreshSessions }) {
             onClick={handleApplyToAllSessions}
             disabled={savingAll || !webhookUrl}
             className="btn-neya btn-neya-primary"
-            style={{ padding: '10px 20px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px' }}
+            style={{ padding: '10px 22px', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px' }}
           >
             <Layers size={14} />
             {savingAll ? 'Đang liên kết…' : `Liên kết cho toàn bộ ${sessions.length} token`}
@@ -157,14 +158,14 @@ export default function WebhookView({ sessions = [], onRefreshSessions }) {
       </div>
 
       {/* Test Sender Card */}
-      <div className="glass-panel" style={{ padding: '24px' }}>
-        <h3 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Send size={18} color="#00f2fe" /> Bắn thông báo thử nghiệm
+      <div className="glass-panel" style={{ padding: '24px', borderRadius: '18px' }}>
+        <h3 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 14px', display: 'flex', alignItems: 'center', gap: '8px', color: '#f8fafc' }}>
+          <Send size={18} color="#38bdf8" /> Bắn thông báo thử nghiệm
         </h3>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div>
-            <label style={{ fontSize: '12px', fontWeight: 700, color: '#9ba4b5', display: 'block', marginBottom: '6px' }}>
+            <label style={{ fontSize: '12px', fontWeight: 700, color: '#94a3b8', display: 'block', marginBottom: '8px' }}>
               Tiêu đề Embed:
             </label>
             <input
@@ -173,19 +174,20 @@ export default function WebhookView({ sessions = [], onRefreshSessions }) {
               onChange={(e) => setTestTitle(e.target.value)}
               style={{
                 width: '100%',
-                background: 'rgba(0,0,0,0.4)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                borderRadius: '8px',
-                color: '#fff',
-                padding: '10px 14px',
+                background: 'rgba(5, 8, 16, 0.65)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                borderRadius: '10px',
+                color: '#f8fafc',
+                padding: '11px 14px',
                 fontSize: '13px',
-                outline: 'none'
+                outline: 'none',
+                transition: 'border-color 0.2s ease'
               }}
             />
           </div>
 
           <div>
-            <label style={{ fontSize: '12px', fontWeight: 700, color: '#9ba4b5', display: 'block', marginBottom: '6px' }}>
+            <label style={{ fontSize: '12px', fontWeight: 700, color: '#94a3b8', display: 'block', marginBottom: '8px' }}>
               Nội dung mô tả:
             </label>
             <textarea
@@ -194,14 +196,15 @@ export default function WebhookView({ sessions = [], onRefreshSessions }) {
               onChange={(e) => setTestDesc(e.target.value)}
               style={{
                 width: '100%',
-                background: 'rgba(0,0,0,0.4)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                borderRadius: '8px',
-                color: '#fff',
-                padding: '10px 14px',
+                background: 'rgba(5, 8, 16, 0.65)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                borderRadius: '10px',
+                color: '#f8fafc',
+                padding: '11px 14px',
                 fontSize: '13px',
                 outline: 'none',
-                resize: 'vertical'
+                resize: 'vertical',
+                transition: 'border-color 0.2s ease'
               }}
             />
           </div>

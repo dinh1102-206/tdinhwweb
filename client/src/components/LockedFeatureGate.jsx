@@ -140,17 +140,16 @@ export default function LockedFeatureGate({
   };
 
   return (
-    <div style={{ maxWidth: '960px', margin: '0 auto', padding: '16px' }}>
-      {/* Banner Khóa Tính Năng */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '100%' }}>
+      {/* Banner Khóa Tính Năng - Cyber Vault */}
       <div 
         className="glass-panel" 
         style={{ 
-          padding: '36px 30px', 
-          borderRadius: '16px', 
-          border: '1px solid rgba(255, 183, 3, 0.3)',
-          background: 'radial-gradient(ellipse at 50% 0%, rgba(255, 183, 3, 0.08) 0%, rgba(14, 18, 27, 0.85) 80%)',
+          padding: '38px 28px', 
+          borderRadius: '20px', 
+          border: '1px solid rgba(56, 189, 248, 0.25)',
+          background: 'radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.12) 0%, rgba(10, 16, 28, 0.82) 75%)',
           textAlign: 'center',
-          marginBottom: '24px',
           position: 'relative',
           overflow: 'hidden'
         }}
@@ -162,46 +161,46 @@ export default function LockedFeatureGate({
           width: '64px',
           height: '64px',
           borderRadius: '18px',
-          background: 'rgba(255, 183, 3, 0.12)',
-          border: '1px solid rgba(255, 183, 3, 0.35)',
-          color: '#ffb703',
+          background: 'rgba(56, 189, 248, 0.12)',
+          border: '1px solid rgba(56, 189, 248, 0.35)',
+          color: '#38bdf8',
           marginBottom: '16px',
-          boxShadow: '0 0 25px rgba(255, 183, 3, 0.25)'
+          boxShadow: '0 0 25px rgba(56, 189, 248, 0.25)'
         }}>
           <Lock size={32} />
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '10px' }}>
           <span style={{ 
             fontSize: '11px', 
             fontWeight: 800, 
             letterSpacing: '0.08em', 
             textTransform: 'uppercase', 
-            color: '#ffb703', 
-            padding: '3px 10px', 
+            color: '#38bdf8', 
+            padding: '3px 12px', 
             borderRadius: '20px', 
-            background: 'rgba(255, 183, 3, 0.15)',
-            border: '1px solid rgba(255, 183, 3, 0.3)'
+            background: 'rgba(56, 189, 248, 0.12)',
+            border: '1px solid rgba(56, 189, 248, 0.3)'
           }}>
             TÍNH NĂNG BỊ KHÓA
           </span>
           <span style={{
             fontSize: '11px', 
             fontWeight: 700, 
-            color: '#38ef7d', 
-            padding: '3px 10px', 
+            color: '#10b981', 
+            padding: '3px 12px', 
             borderRadius: '20px', 
-            background: 'rgba(56, 239, 125, 0.1)',
-            border: '1px solid rgba(56, 239, 125, 0.25)'
+            background: 'rgba(16, 185, 129, 0.12)',
+            border: '1px solid rgba(16, 185, 129, 0.3)'
           }}>
             Treo Voice 24/7 Hoàn Toàn Free
           </span>
         </div>
 
-        <h1 style={{ fontSize: '26px', fontWeight: 800, color: '#f5f7fc', marginBottom: '10px' }}>
+        <h1 style={{ fontSize: '26px', fontWeight: 800, color: '#f8fafc', marginBottom: '10px' }}>
           Mở Khóa: {currentFeature.name}
         </h1>
-        <p style={{ fontSize: '14px', color: '#9ba4b5', maxWidth: '620px', margin: '0 auto 20px', lineHeight: 1.6 }}>
+        <p style={{ fontSize: '14px', color: '#94a3b8', maxWidth: '640px', margin: '0 auto 20px', lineHeight: 1.6 }}>
           {currentFeature.description}
         </p>
 
@@ -211,21 +210,22 @@ export default function LockedFeatureGate({
           flexWrap: 'wrap', 
           alignItems: 'center', 
           justifyContent: 'center', 
-          gap: '10px',
+          gap: '12px',
           margin: '18px 0 10px' 
         }}>
           <div style={{
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            padding: '8px 16px',
-            borderRadius: '8px',
-            background: 'rgba(255, 255, 255, 0.04)',
-            border: '1px solid rgba(255, 255, 255, 0.09)'
+            padding: '9px 18px',
+            borderRadius: '12px',
+            background: 'rgba(255, 255, 255, 0.05)',
+            border: '1px solid rgba(255, 255, 255, 0.12)',
+            backdropFilter: 'blur(12px)'
           }}>
             <Coins size={16} color="#fbbf24" />
-            <span style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 500 }}>Số dư của bạn:</span>
-            <span style={{ fontSize: '15px', fontWeight: 700, color: '#38bdf8' }}>
+            <span style={{ fontSize: '12.5px', color: '#94a3b8', fontWeight: 500 }}>Số dư của bạn:</span>
+            <span style={{ fontSize: '15px', fontWeight: 700, color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
               💎 {userPoints} Points
             </span>
           </div>
@@ -235,7 +235,7 @@ export default function LockedFeatureGate({
             onClick={handleGenerateLink4M}
             disabled={loadingLink}
             className="btn-neya btn-neya-primary"
-            style={{ padding: '9px 18px', fontSize: '13px' }}
+            style={{ padding: '9px 20px', fontSize: '13px' }}
           >
             {loadingLink ? (
               <RefreshCw size={14} className="spinning" />
@@ -255,10 +255,11 @@ export default function LockedFeatureGate({
                 padding: '9px 18px',
                 fontSize: '13px',
                 fontWeight: 600,
-                background: '#10b981',
+                background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
                 color: '#ffffff',
                 border: '1px solid rgba(16, 185, 129, 0.5)',
-                boxShadow: '0 2px 10px rgba(16, 185, 129, 0.25)'
+                boxShadow: '0 4px 18px rgba(16, 185, 129, 0.35)',
+                borderRadius: '10px'
               }}
             >
               {claimingToken ? <RefreshCw size={14} className="spinning" /> : <Gift size={14} />}
@@ -270,7 +271,7 @@ export default function LockedFeatureGate({
             type="button"
             onClick={handleManualCheck}
             className="btn-neya btn-neya-ghost"
-            style={{ padding: '9px 15px', fontSize: '12.5px' }}
+            style={{ padding: '9px 16px', fontSize: '12.5px' }}
             title="Kiểm tra lại số dư sau khi vượt link"
           >
             <RefreshCw size={13} /> Kiểm tra Points
@@ -282,11 +283,11 @@ export default function LockedFeatureGate({
           <div style={{ 
             marginTop: '16px', 
             padding: '12px 18px', 
-            borderRadius: '10px', 
-            background: 'rgba(0, 242, 254, 0.1)', 
-            border: '1px solid rgba(0, 242, 254, 0.3)',
+            borderRadius: '12px', 
+            background: 'rgba(56, 189, 248, 0.1)', 
+            border: '1px solid rgba(56, 189, 248, 0.3)',
             fontSize: '13px',
-            color: '#00f2fe',
+            color: '#38bdf8',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px'
@@ -297,14 +298,14 @@ export default function LockedFeatureGate({
         )}
 
         {/* Nút mở rộng nhập token thủ công */}
-        <div style={{ marginTop: '12px' }}>
+        <div style={{ marginTop: '14px' }}>
           <button 
             type="button"
             onClick={() => setShowManualInput(!showManualInput)}
             style={{ 
               background: 'none', 
               border: 'none', 
-              color: '#828ca0', 
+              color: '#94a3b8', 
               fontSize: '12px', 
               textDecoration: 'underline', 
               cursor: 'pointer' 
@@ -334,7 +335,7 @@ export default function LockedFeatureGate({
                 type="button"
                 onClick={() => handleClaimToken(manualTokenInput)}
                 disabled={claimingToken || !manualTokenInput.trim()}
-                className="btn-neya btn-neya-cyan"
+                className="btn-neya btn-neya-primary"
                 style={{ fontSize: '12px', padding: '8px 16px', whiteSpace: 'nowrap' }}
               >
                 {claimingToken ? 'Đang nhận...' : 'Xác nhận'}
@@ -347,10 +348,10 @@ export default function LockedFeatureGate({
           <div style={{
             marginTop: '14px',
             padding: '10px 16px',
-            borderRadius: '8px',
-            background: 'rgba(56, 239, 125, 0.15)',
-            border: '1px solid rgba(56, 239, 125, 0.4)',
-            color: '#38ef7d',
+            borderRadius: '10px',
+            background: 'rgba(16, 185, 129, 0.12)',
+            border: '1px solid rgba(16, 185, 129, 0.35)',
+            color: '#10b981',
             fontSize: '13px',
             display: 'flex',
             alignItems: 'center',
@@ -365,10 +366,10 @@ export default function LockedFeatureGate({
           <div style={{
             marginTop: '14px',
             padding: '10px 16px',
-            borderRadius: '8px',
-            background: 'rgba(239, 68, 68, 0.15)',
-            border: '1px solid rgba(239, 68, 68, 0.4)',
-            color: '#ff5252',
+            borderRadius: '10px',
+            background: 'rgba(244, 63, 94, 0.12)',
+            border: '1px solid rgba(244, 63, 94, 0.35)',
+            color: '#f43f5e',
             fontSize: '13px',
             display: 'flex',
             alignItems: 'center',
@@ -381,7 +382,7 @@ export default function LockedFeatureGate({
       </div>
 
       {/* Danh sách các gói mở khóa tính năng này */}
-      <div style={{ marginBottom: '24px' }}>
+      <div>
         <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#f8fafc', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Clock size={16} color="#38bdf8" />
           Chọn Thời Gian Mở Khóa ({currentFeature.name})
@@ -389,8 +390,8 @@ export default function LockedFeatureGate({
 
         <div style={{ 
           display: 'grid', 
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', 
-          gap: '14px' 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', 
+          gap: '16px' 
         }}>
           {currentFeature.plans && Object.entries(currentFeature.plans).map(([key, plan]) => {
             const hasEnough = userPoints >= plan.cost;
@@ -401,35 +402,38 @@ export default function LockedFeatureGate({
                 key={key} 
                 className="glass-panel" 
                 style={{ 
-                  padding: '18px', 
-                  borderRadius: '10px',
-                  border: hasEnough ? '1px solid rgba(56, 189, 248, 0.25)' : '1px solid rgba(255, 255, 255, 0.08)',
+                  padding: '22px', 
+                  borderRadius: '16px',
+                  border: hasEnough ? '1px solid rgba(56, 189, 248, 0.35)' : '1px solid rgba(255, 255, 255, 0.08)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  transition: 'all 0.18s ease',
-                  background: 'rgba(15, 20, 30, 0.7)'
+                  transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                  background: hasEnough ? 'rgba(12, 18, 32, 0.72)' : 'rgba(10, 14, 24, 0.65)',
+                  boxShadow: hasEnough ? '0 12px 30px -8px rgba(56, 189, 248, 0.12)' : 'none'
                 }}
               >
                 <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                    <span style={{ fontSize: '14px', fontWeight: 700, color: '#f8fafc' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                    <span style={{ fontSize: '15px', fontWeight: 700, color: '#f8fafc' }}>
                       {plan.label}
                     </span>
                     <span style={{ 
                       fontSize: '11px', 
                       fontWeight: 600, 
-                      padding: '2px 8px', 
-                      borderRadius: '5px', 
-                      background: 'rgba(56, 189, 248, 0.08)', 
-                      color: '#38bdf8' 
+                      padding: '3px 10px', 
+                      borderRadius: '8px', 
+                      background: 'rgba(56, 189, 248, 0.12)', 
+                      color: '#38bdf8',
+                      border: '1px solid rgba(56, 189, 248, 0.25)',
+                      fontFamily: 'var(--font-mono)'
                     }}>
                       {plan.hours} Giờ
                     </span>
                   </div>
 
-                  <div style={{ marginBottom: '14px' }}>
-                    <span style={{ fontSize: '24px', fontWeight: 800, color: '#38bdf8' }}>
+                  <div style={{ marginBottom: '16px' }}>
+                    <span style={{ fontSize: '28px', fontWeight: 800, color: hasEnough ? '#38bdf8' : '#e2e8f0', fontFamily: 'var(--font-mono)' }}>
                       {plan.cost}
                     </span>
                     <span style={{ fontSize: '12px', color: '#94a3b8', marginLeft: '6px', fontWeight: 500 }}>
@@ -445,7 +449,7 @@ export default function LockedFeatureGate({
                   className={`btn-neya ${hasEnough ? 'btn-neya-primary' : 'btn-neya-ghost'}`}
                   style={{ 
                     width: '100%', 
-                    padding: '10px', 
+                    padding: '11px', 
                     fontSize: '13px',
                     fontWeight: 700,
                     opacity: isUnlocking ? 0.7 : 1
