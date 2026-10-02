@@ -635,27 +635,43 @@ app.get('/api/sessions', requireAuth, (req, res) => {
 });
 
 app.post('/api/sessions', requireAuth, (req, res) => {
-  const body = req.body || {};
-  const shared = parseSessionBody(body);
-  const raw = String(body.tokens || body.token || '').trim();
-  const tokens = raw.split(/\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
-  if (!tokens.length) return res.status(400).json({ error: 'tokens required' });
-  const created = sessionManager.addMany(req.session.discordId, { ...shared, isBot: body.isBot || body.tokenType === 'bot' }, tokens);
-  res.json({ count: created.length, sessions: created.map((s) => s.toJSON()) });
+  try {
+    const body = req.body || {};
+    const shared = parseSessionBody(body);
+    const raw = String(body.tokens || body.token || '').trim();
+    const tokens = raw.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+    if (!tokens.length) return res.status(400).json({ error: 'Vui lòng nhập ít nhất 1 token hợp lệ.' });
+    const isBot = Boolean(body.isBot || body.tokenType === 'bot');
+    const created = sessionManager.addMany(req.session.discordId, tokens, { ...shared, isBot });
+    res.json({ count: created.length, sessions: created.map((s) => s.toJSON()) });
+  } catch (err) {
+    console.error('Lỗi khi nạp sessions:', err);
+    res.status(500).json({ error: err.message || 'Lỗi khi lưu token' });
+  }
 });
 
 app.post('/api/sessions/:id/start', requireAuth, (req, res) => {
-  const s = sessionManager.get(req.params.id, req.session.discordId);
-  if (!s) return res.status(404).json({ error: 'not found' });
-  s.start();
-  res.json(s.toJSON());
+  try {
+    const s = sessionManager.get(req.params.id, req.session.discordId);
+    if (!s) return res.status(404).json({ error: 'Không tìm thấy session' });
+    s.start();
+    res.json(s.toJSON());
+  } catch (err) {
+    console.error('Lỗi khởi động session:', err);
+    res.status(500).json({ error: err.message || 'Lỗi khởi động session' });
+  }
 });
 
 app.post('/api/sessions/:id/stop', requireAuth, (req, res) => {
-  const s = sessionManager.get(req.params.id, req.session.discordId);
-  if (!s) return res.status(404).json({ error: 'not found' });
-  s.stop();
-  res.json(s.toJSON());
+  try {
+    const s = sessionManager.get(req.params.id, req.session.discordId);
+    if (!s) return res.status(404).json({ error: 'Không tìm thấy session' });
+    s.stop();
+    res.json(s.toJSON());
+  } catch (err) {
+    console.error('Lỗi dừng session:', err);
+    res.status(500).json({ error: err.message || 'Lỗi dừng session' });
+  }
 });
 
 app.post('/api/sessions/:id/update', requireAuth, (req, res) => {
@@ -708,22 +724,34 @@ app.post('/api/sessions/:id/spam', requireAuth, (req, res) => {
 });
 
 app.delete('/api/sessions/:id', requireAuth, (req, res) => {
-  const ok = sessionManager.remove(req.params.id, req.session.discordId);
-  if (!ok) return res.status(404).json({ error: 'not found' });
-  res.json({ ok: true });
+  try {
+    const ok = sessionManager.remove(req.params.id, req.session.discordId);
+    if (!ok) return res.status(404).json({ error: 'Không tìm thấy session cần xóa' });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Lỗi khi xóa session' });
+  }
 });
 
 // Batch operations
 app.post('/api/sessions/start-all', requireAuth, (req, res) => {
-  const isSuper = db.isSuperOwner(req.session.discordId);
-  const count = sessionManager.startAll(req.session.discordId, isSuper);
-  res.json({ ok: true, count });
+  try {
+    const isSuper = db.isSuperOwner(req.session.discordId);
+    const count = sessionManager.startAll(req.session.discordId, isSuper);
+    res.json({ ok: true, count });
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Lỗi khởi động tất cả session' });
+  }
 });
 
 app.post('/api/sessions/stop-all', requireAuth, (req, res) => {
-  const isSuper = db.isSuperOwner(req.session.discordId);
-  const count = sessionManager.stopAll(req.session.discordId, isSuper);
-  res.json({ ok: true, count });
+  try {
+    const isSuper = db.isSuperOwner(req.session.discordId);
+    const count = sessionManager.stopAll(req.session.discordId, isSuper);
+    res.json({ ok: true, count });
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Lỗi dừng tất cả session' });
+  }
 });
 
 app.post('/api/sessions/clear-rpc', requireAuth, (req, res) => {
@@ -1906,6 +1934,21 @@ app.all('/api/*', (req, res) => {
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api/') || req.path.startsWith('/auth/')) return next();
   serveReactApp(req, res);
+});
+
+// Global error handling middleware - always returns JSON for /api/*
+app.use((err, req, res, next) => {
+  console.error('Unhandled server error:', err);
+  if (res.headersSent) {
+    return next(err);
+  }
+  if (req.path && req.path.startsWith('/api/')) {
+    return res.status(err.status || 500).json({
+      error: err.message || 'Lỗi xử lý yêu cầu trên máy chủ',
+      ok: false
+    });
+  }
+  res.status(err.status || 500).send('500 Internal Server Error');
 });
 
 app.listen(PORT, () => {

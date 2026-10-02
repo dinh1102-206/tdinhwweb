@@ -33,6 +33,11 @@ window.fetch = async function (url, options = {}) {
         if (res.status === 404) {
           throw new Error(`Đường dẫn API không tồn tại (404): ${typeof url === 'string' ? url : targetUrl}`);
         }
+        const preMatch = text.match(/<pre>([\s\S]*?)<\/pre>/i);
+        if (preMatch && preMatch[1]) {
+          const rawErr = preMatch[1].split('<br>')[0].replace(/<[^>]+>/g, '').trim();
+          if (rawErr) throw new Error(rawErr);
+        }
         if (res.status >= 500) {
           throw new Error('Máy chủ đang khởi động lại hoặc gặp sự cố tạm thời (502/503). Vui lòng thử lại sau vài giây!');
         }

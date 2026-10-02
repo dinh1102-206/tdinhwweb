@@ -97,16 +97,34 @@ class SessionManager {
     return session;
   }
 
-  addMany(ownerId, tokens, shared) {
+  addMany(ownerId, tokens, shared = {}) {
+    // Defensively handle swapped arguments if caller passes (ownerId, shared, tokens)
+    if (tokens && !Array.isArray(tokens) && (Array.isArray(shared) || typeof shared === 'string')) {
+      const temp = tokens;
+      tokens = shared;
+      shared = temp || {};
+    }
+
+    let tokenList = [];
+    if (Array.isArray(tokens)) {
+      tokenList = tokens;
+    } else if (typeof tokens === 'string') {
+      tokenList = tokens.split(/\r?\n/);
+    }
+
     const out = [];
-    const cleaned = tokens.map((t) => String(t).trim()).filter((t) => t && !t.startsWith('#'));
+    const cleaned = tokenList
+      .map((t) => String(t).trim())
+      .filter((t) => t && !t.startsWith('#'));
+
     cleaned.forEach((raw, i) => {
       let token = raw;
       if (token.split(':').length >= 3 && token.split(':').pop().length > 50) {
         token = token.split(':').pop().trim();
       }
+      token = token.replace(/^["']|["']$/g, '').trim();
       const label = cleaned.length > 1 ? `${shared.label || 'tok'}-${i + 1}` : (shared.label || 'tok');
-      out.push(this.add(ownerId, { ...shared, token, label, isBot: shared.isBot }));
+      out.push(this.add(ownerId, { ...shared, token, label, isBot: Boolean(shared.isBot) }));
     });
     return out;
   }

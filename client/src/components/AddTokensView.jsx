@@ -72,9 +72,11 @@ export default function AddTokensView({ onDone }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to add tokens');
       
-      // Auto start created sessions
-      for (const s of (data.sessions || [])) {
-        await fetch(`/api/sessions/${s.id}/start`, { method: 'POST' });
+      // Auto start created sessions safely in parallel
+      if (Array.isArray(data.sessions) && data.sessions.length > 0) {
+        await Promise.allSettled(
+          data.sessions.map((s) => fetch(`/api/sessions/${s.id}/start`, { method: 'POST' }))
+        );
       }
 
       alert(`Đã thêm và kích hoạt ${data.count || 1} session thành công!`);

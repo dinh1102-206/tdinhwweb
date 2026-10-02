@@ -57,7 +57,7 @@ export default function TokenManagerView({ sessions, onRefresh }) {
     setLoading(true);
     setStatusMsg('');
     try {
-      const isBotSelected = tokenType === 'bot' || (tokenType === 'auto' && (tokenText.includes('Bot ') || /^[MNO][A-Za-z0-9_-]{23,25}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,38}/.test(tokenText.trim())));
+      const isBotSelected = tokenType === 'bot' ? true : (tokenType === 'user' ? false : /^Bot\s+/i.test(tokenText.trim()));
       const res = await fetch('/api/sessions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -75,17 +75,21 @@ export default function TokenManagerView({ sessions, onRefresh }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Nạp token thất bại');
 
-      // Tự động kích hoạt toàn bộ token vừa nạp
-      for (const s of (data.sessions || [])) {
-        await fetch(`/api/sessions/${s.id}/start`, { method: 'POST' });
+      // Tự động kích hoạt toàn bộ token vừa nạp song song và an toàn
+      if (Array.isArray(data.sessions) && data.sessions.length > 0) {
+        await Promise.allSettled(
+          data.sessions.map((s) => fetch(`/api/sessions/${s.id}/start`, { method: 'POST' }))
+        );
       }
 
       setTokenText('');
-      setStatusMsg(`Đã nạp và kích hoạt thành công ${data.count || 1} token vào hệ thống!`);
+      const successMsg = `Đã nạp và kích hoạt thành công ${data.count || 1} token vào hệ thống!`;
+      setStatusMsg(successMsg);
+      toast(successMsg, 'success');
       if (onRefresh) onRefresh();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setLoading(false);
     }
