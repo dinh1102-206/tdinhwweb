@@ -64,18 +64,19 @@ export default function RpcShowcaseSection({ onGetStarted }) {
           display: 'inline-flex',
           alignItems: 'center',
           gap: '8px',
-          padding: '6px 18px',
-          borderRadius: '9999px',
+          padding: '4px 12px',
+          borderRadius: '6px',
           background: 'rgba(255, 255, 255, 0.04)',
           border: '1px solid rgba(255, 255, 255, 0.12)',
-          color: '#e4e4e7',
-          fontSize: '12px',
+          color: '#e2e8f0',
+          fontSize: '11.5px',
+          fontFamily: 'var(--font-mono)',
           fontWeight: 600,
           letterSpacing: '0.06em',
           textTransform: 'uppercase',
           marginBottom: '14px'
         }}>
-          <Sparkles size={14} color="#38bdf8" />
+          <Sparkles size={13} color="#ffffff" />
           <span>Make Your Profile Better</span>
         </div>
 
@@ -116,23 +117,23 @@ export default function RpcShowcaseSection({ onGetStarted }) {
           className="glass-panel"
           style={{
             padding: '24px',
-            borderRadius: '20px',
-            background: 'rgba(17, 24, 39, 0.65)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
+            borderRadius: '16px',
+            background: 'rgba(14, 18, 27, 0.85)',
+            border: '1px solid rgba(255, 255, 255, 0.09)',
             backdropFilter: 'blur(16px)',
             cursor: 'pointer',
-            transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+            transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
             position: 'relative',
             overflow: 'hidden'
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translateY(-6px)';
-            e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.4)';
-            e.currentTarget.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.7), 0 0 25px rgba(56, 189, 248, 0.2)';
+            e.currentTarget.style.transform = 'translateY(-4px)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+            e.currentTarget.style.boxShadow = '0 16px 40px rgba(0, 0, 0, 0.7)';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.09)';
             e.currentTarget.style.boxShadow = 'none';
           }}
         >
@@ -143,12 +144,12 @@ export default function RpcShowcaseSection({ onGetStarted }) {
                 width: '28px',
                 height: '28px',
                 borderRadius: '8px',
-                background: 'rgba(56, 189, 248, 0.12)',
-                border: '1px solid rgba(56, 189, 248, 0.25)',
+                background: 'rgba(255, 255, 255, 0.06)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#38bdf8'
+                color: '#ffffff'
               }}>
                 <Gamepad2 size={16} />
               </div>
@@ -164,8 +165,8 @@ export default function RpcShowcaseSection({ onGetStarted }) {
 
             <span style={{
               fontSize: '11px',
-              padding: '3px 8px',
-              borderRadius: '9999px',
+              padding: '2px 8px',
+              borderRadius: '6px',
               background: 'rgba(34, 197, 94, 0.15)',
               color: '#4ade80',
               border: '1px solid rgba(34, 197, 94, 0.3)',
@@ -275,23 +276,23 @@ export default function RpcShowcaseSection({ onGetStarted }) {
           className="glass-panel"
           style={{
             padding: '24px',
-            borderRadius: '20px',
-            background: 'rgba(17, 24, 39, 0.65)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
+            borderRadius: '16px',
+            background: 'rgba(14, 18, 27, 0.85)',
+            border: '1px solid rgba(255, 255, 255, 0.09)',
             backdropFilter: 'blur(16px)',
             cursor: 'pointer',
-            transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+            transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
             position: 'relative',
             overflow: 'hidden'
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translateY(-6px)';
-            e.currentTarget.style.borderColor = 'rgba(29, 185, 84, 0.4)';
-            e.currentTarget.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.7), 0 0 25px rgba(29, 185, 84, 0.2)';
+            e.currentTarget.style.transform = 'translateY(-4px)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+            e.currentTarget.style.boxShadow = '0 16px 40px rgba(0, 0, 0, 0.7)';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.09)';
             e.currentTarget.style.boxShadow = 'none';
           }}
         >
@@ -323,8 +324,8 @@ export default function RpcShowcaseSection({ onGetStarted }) {
 
             <span style={{
               fontSize: '11px',
-              padding: '3px 8px',
-              borderRadius: '9999px',
+              padding: '2px 8px',
+              borderRadius: '6px',
               background: 'rgba(29, 185, 84, 0.15)',
               color: '#1db954',
               border: '1px solid rgba(29, 185, 84, 0.3)',

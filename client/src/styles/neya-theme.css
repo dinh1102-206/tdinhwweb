@@ -5,34 +5,30 @@
    ========================================================================== */
 
 :root {
-  --bg-app: #06080d;
-  --bg-header: rgba(8, 11, 18, 0.75);
-  --bg-sidebar: rgba(9, 13, 22, 0.78);
-  --bg-card: rgba(17, 24, 39, 0.7);
-  --bg-card-hover: rgba(22, 30, 48, 0.85);
-  --bg-input: rgba(10, 14, 23, 0.7);
+  --bg-app: #060709;
+  --bg-surface: #0b0d13;
+  --bg-card: rgba(14, 17, 24, 0.72);
+  --bg-card-hover: rgba(20, 24, 34, 0.88);
+  --bg-header: rgba(8, 10, 14, 0.82);
+  --bg-sidebar: rgba(9, 11, 16, 0.85);
+  --bg-input: rgba(12, 15, 22, 0.8);
   
-  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.07);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --border-accent: rgba(56, 189, 248, 0.4);
+  --border-focus: rgba(255, 255, 255, 0.35);
   
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-tertiary: #64748b;
+  --text-primary: #ffffff;
+  --text-secondary: #9ca3af;
+  --text-tertiary: #6b7280;
+  --text-muted: #4b5563;
   
-  --accent-blue: #38bdf8;
-  --accent-purple: #a855f7;
+  --accent-titanium: #ffffff;
   --accent-emerald: #10b981;
-  --accent-amber: #f59e0b;
   --accent-rose: #f43f5e;
-  --accent-indigo: #6366f1;
+  --accent-discord: #5865F2;
   
-  --glow-blue: 0 0 20px rgba(56, 189, 248, 0.35);
-  --glow-purple: 0 0 20px rgba(168, 85, 247, 0.35);
-  --glow-emerald: 0 0 20px rgba(16, 185, 129, 0.35);
-  
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   
   --header-height: 56px;
@@ -64,21 +60,21 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   position: relative;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Ambient Radial Glow Spots (Afterlife / Neya.bar space depth) */
+/* Subtle Micro-Dot Technical Grid & Top Spotlight (True Luxury Stealth) */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
-  background: 
-    radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
-    radial-gradient(circle at 88% 22%, rgba(168, 85, 247, 0.09) 0%, transparent 42%),
-    radial-gradient(circle at 50% 80%, rgba(16, 185, 129, 0.06) 0%, transparent 50%),
-    radial-gradient(circle at 80% 85%, rgba(236, 72, 153, 0.05) 0%, transparent 45%);
+  background-image: 
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255, 255, 255, 0.08) 0%, transparent 65%),
+    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px;
+  background-position: 0 0, 0 0;
   pointer-events: none;
   z-index: -1;
 }
@@ -264,18 +260,18 @@ h1, h2, h3, h4, h5, h6 {
   transition: all 0.2s ease;
 }
 
-/* Clean Badges & Pills */
+/* Clean Badges & Micro-tags (Squircle Modern) */
 .pill-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 9999px;
+  padding: 3px 8px;
+  border-radius: 6px;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   color: var(--text-secondary);
 }
 
@@ -341,13 +337,15 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-/* Professional & Pill Button System */
+/* ==========================================================================
+   TITANIUM STEALTH BUTTON SYSTEM (Clean, Sharp, High-End Luxury)
+   ========================================================================== */
 .btn-neya {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 9px 18px;
   border-radius: 10px;
   font-family: var(--font-sans);
   font-size: 13px;
@@ -364,70 +362,95 @@ h1, h2, h3, h4, h5, h6 {
   transform: scale(0.98);
 }
 
-/* Pill / Rounded-Full Buttons */
+/* Modern Squircle Shape (No more ugly sausage pills) */
 .btn-pill {
-  border-radius: 9999px !important;
-  padding: 10px 22px;
+  border-radius: 9px !important;
+  padding: 8px 16px;
 }
 
-/* Primary Button: Glowing Cyan/Blue Neon */
-.btn-neya-primary, .btn-glow-primary {
-  background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
-  color: #ffffff;
+@keyframes soundwave {
+  0%, 100% { height: 6px; }
+  50% { height: 26px; }
+}
+
+/* Primary Button: Pure Crisp Titanium White (Linear / Raycast standard) */
+.btn-neya-primary, .btn-glow-primary, .btn-titanium {
+  background: #ffffff !important;
+  color: #060709 !important;
   font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.38);
+  border: 1px solid #ffffff !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 255, 255, 0.2) !important;
 }
 
-.btn-neya-primary:hover, .btn-glow-primary:hover {
-  background: linear-gradient(135deg, #0ea5e9 0%, #1d4ed8 100%);
-  box-shadow: 0 0 28px rgba(56, 189, 248, 0.55), 0 0 10px rgba(255, 255, 255, 0.3);
+.btn-neya-primary:hover, .btn-glow-primary:hover, .btn-titanium:hover {
+  background: #e4e4e7 !important;
+  border-color: #e4e4e7 !important;
+  color: #000000 !important;
+  box-shadow: 0 4px 24px rgba(255, 255, 255, 0.35) !important;
   transform: translateY(-1px);
 }
 
-/* Secondary Button: Frosted Glass Ghost */
-.btn-neya-ghost, .btn-glow-ghost {
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+/* Secondary Button: Deep Obsidian Glass (Stealth Luxury) */
+.btn-neya-ghost, .btn-glow-ghost, .btn-ghost {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #e4e4e7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
-.btn-neya-ghost:hover, .btn-glow-ghost:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: var(--border-strong);
-  box-shadow: 0 0 15px rgba(255, 255, 255, 0.08);
+.btn-neya-ghost:hover, .btn-glow-ghost:hover, .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5) !important;
   transform: translateY(-1px);
+}
+
+/* Metallic Brushed Button */
+.btn-metallic {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.btn-metallic:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 16px rgba(0, 0, 0, 0.6);
 }
 
 /* Discord Signature Button */
-.btn-neya-discord {
-  background: #5865F2;
-  color: #ffffff;
+.btn-neya-discord, .btn-discord {
+  background: #5865F2 !important;
+  color: #ffffff !important;
   font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 0 18px rgba(88, 101, 242, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 0 4px 14px rgba(88, 101, 242, 0.35) !important;
 }
 
-.btn-neya-discord:hover {
-  background: #4752c4;
-  box-shadow: 0 0 26px rgba(88, 101, 242, 0.6);
+.btn-neya-discord:hover, .btn-discord:hover {
+  background: #4752c4 !important;
+  box-shadow: 0 6px 22px rgba(88, 101, 242, 0.55) !important;
   transform: translateY(-1px);
 }
 
-/* Danger Button */
-.btn-neya-danger {
-  background: rgba(244, 63, 94, 0.1);
-  color: #fb7185;
-  border: 1px solid rgba(244, 63, 94, 0.25);
+/* Danger Button: Frosted Glass Red */
+.btn-neya-danger, .btn-danger {
+  background: rgba(244, 63, 94, 0.1) !important;
+  color: #fb7185 !important;
+  border: 1px solid rgba(244, 63, 94, 0.25) !important;
 }
 
-.btn-neya-danger:hover {
-  background: rgba(244, 63, 94, 0.2);
-  border-color: #f43f5e;
-  color: #ffffff;
-  box-shadow: 0 0 16px rgba(244, 63, 94, 0.35);
+.btn-neya-danger:hover, .btn-danger:hover {
+  background: #f43f5e !important;
+  border-color: #f43f5e !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(244, 63, 94, 0.4) !important;
+  transform: translateY(-1px);
 }
 
 /* Developer Inputs & Textareas */

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Layers, 
   Volume2, 
@@ -10,173 +10,684 @@ import {
   Bell, 
   ArrowRight,
   Shield,
-  Zap
+  Zap,
+  Server,
+  Activity,
+  Key,
+  Radio,
+  Lock,
+  Headphones
 } from 'lucide-react';
 
 export default function Features({ onNavigate }) {
-  const steps = [
-    {
-      num: '01',
-      title: 'Đăng nhập & Nạp Token',
-      desc: 'Đăng nhập Discord hoặc trải nghiệm Demo tức thì. Nạp token không giới hạn số lượng để treo Voice 24/7 hoàn toàn miễn phí.'
-    },
-    {
-      num: '02',
-      title: 'Tích Lũy Link4M Points',
-      desc: 'Mỗi lượt vượt link rút gọn Link4M cộng ngay +10 Points. Điểm dùng để mở khóa các tiện ích nâng cao trong thời hạn linh hoạt.'
-    },
-    {
-      num: '03',
-      title: 'Tự Động Hóa Cloud 24/7',
-      desc: 'Hệ thống vận hành ngầm trên máy chủ Cloud. Bạn tắt máy, đi học, đi làm — tài khoản vẫn giữ kết nối voice và Rich Presence ổn định.'
-    }
-  ];
-
-  const features = [
-    { id: 'voice', icon: <Volume2 size={18} color="#10b981" />, badge: '100% FREE', badgeColor: '#10b981', title: 'Treo Voice 24/7 Vĩnh Viễn', desc: 'Giữ tài khoản trong voice channel, tự động kết nối lại khi rớt mạng, chống kick và sáng đèn mic vĩnh viễn.' },
-    { id: 'tokens', icon: <Layers size={18} color="#38bdf8" />, badge: 'FREE', badgeColor: '#38bdf8', title: 'Kho Quản Trị Đa Token', desc: 'Quản lý hàng chục tài khoản Discord song song, kiểm tra trạng thái live và thao tác bật/tắt toàn bộ chỉ với 1 click.' },
-    { id: 'status', icon: <Sparkles size={18} color="#a855f7" />, badge: 'POINTS', badgeColor: '#f59e0b', title: 'Rich Presence & VR Oculus', desc: 'Thiết lập trạng thái Meta Quest VR, Claude Fable 5, VS Code và tính năng đổi ảnh luân phiên 5 giây độc quyền.' },
-    { id: 'ngon', icon: <Repeat size={18} color="#f43f5e" />, badge: 'POINTS', badgeColor: '#f59e0b', title: 'Treo Trụ & Treo Ngôn', desc: 'Chế độ Treo Trụ (1 tin nhắn giữ nguyên xuống dòng liên tục) và Treo Ngôn (xoay vòng câu thoại không bị trùng).' },
-    { id: 'autobot', icon: <Bot size={18} color="#38bdf8" />, badge: 'POINTS', badgeColor: '#f59e0b', title: 'AutoBot & Tương Tác', desc: 'Tự động phản hồi tin nhắn riêng khi AFK, duy trì trạng thái gõ phím typing và thả cảm xúc tin nhắn tự động.' },
-    { id: 'checker', icon: <ShieldCheck size={18} color="#10b981" />, badge: 'POINTS', badgeColor: '#f59e0b', title: 'Token Checker Pro', desc: 'Kiểm tra thần tốc danh sách token: Live / Dead, gói Nitro, số điện thoại, bảo mật 2FA và trích xuất file .txt.' },
-    { id: 'obfuscator', icon: <Shield size={18} color="#38bdf8" />, badge: 'POINTS', badgeColor: '#f59e0b', title: 'Python Code Obfuscator', desc: 'Mã hóa và bảo vệ mã nguồn Python chống reverse-engineer, decompile và bảo toàn bản quyền công cụ.' },
-    { id: 'webhook', icon: <Bell size={18} color="#fbbf24" />, badge: 'POINTS', badgeColor: '#f59e0b', title: 'Discord Webhook Alert', desc: 'Bắn tin nhắn thông báo tức thời về server riêng khi token bị văng voice, mất kết nối hoặc phát hiện lỗi.' }
-  ];
+  // Soundwave heights randomized for natural audio pulsation
+  const waveHeights = [14, 22, 10, 26, 18, 8, 24, 16, 28, 12, 20, 15, 25, 9, 21, 14];
 
   return (
-    <section style={{ padding: '60px 6% 100px', maxWidth: '1440px', margin: '0 auto' }}>
-      {/* Section Header: 3 Steps */}
-      <div style={{ textAlign: 'center', marginBottom: '44px' }}>
-        <div className="pill-badge" style={{ marginBottom: '14px', padding: '4px 14px' }}>
-          QUY TRÌNH TINH GỌN
+    <section className="fade-in-section is-visible" style={{
+      padding: '50px 6% 90px',
+      maxWidth: '1440px',
+      margin: '0 auto',
+      position: 'relative'
+    }}>
+      {/* High-Tech Section Header */}
+      <div style={{ textAlign: 'center', marginBottom: '48px' }}>
+        <div style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '8px',
+          padding: '4px 12px',
+          borderRadius: '6px',
+          background: 'rgba(255, 255, 255, 0.04)',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          color: '#e2e8f0',
+          fontSize: '11px',
+          fontFamily: 'var(--font-mono)',
+          fontWeight: 600,
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          marginBottom: '16px'
+        }}>
+          <Radio size={12} color="#10b981" />
+          <span>CAPABILITIES & ARCHITECTURE</span>
         </div>
-        <h2 style={{ fontSize: 'clamp(28px, 3.2vw, 44px)', fontWeight: 800, color: '#ffffff' }}>
-          Ba bước khởi tạo — Vận hành ngay lập tức
+
+        <h2 style={{
+          fontSize: 'clamp(28px, 3.4vw, 42px)',
+          fontWeight: 800,
+          letterSpacing: '-0.03em',
+          color: '#ffffff',
+          marginBottom: '12px',
+          lineHeight: 1.15
+        }}>
+          Hạ tầng tự động hóa Discord chuyên sâu
         </h2>
-        <p style={{ color: '#94a3b8', fontSize: '15px', marginTop: '8px', maxWidth: '600px', margin: '8px auto 0' }}>
-          Từ thêm token đến hệ thống vận hành độc lập trên Cloud chỉ trong chưa đầy 2 phút.
+
+        <p style={{
+          color: '#9ca3af',
+          fontSize: '15px',
+          maxWidth: '680px',
+          margin: '0 auto',
+          lineHeight: 1.6
+        }}>
+          Được thiết kế theo tiêu chuẩn kỹ thuật tối tân: Giữ kết nối Voice 24/7 vĩnh cửu trên Cloud, giả lập trạng thái hoạt động độc quyền và bộ công cụ khai thác server toàn diện.
         </p>
       </div>
 
+      {/* Titanium Bento Grid */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-        gap: '20px',
-        marginBottom: '80px'
-      }}>
-        {steps.map((s, i) => (
-          <div 
-            key={i} 
-            className="glass-panel" 
-            style={{ 
-              padding: '28px 24px',
-              position: 'relative',
-              overflow: 'hidden'
-            }}
-          >
-            <div 
-              className="mono" 
-              style={{ 
-                fontSize: '12px', 
-                color: '#38bdf8', 
-                fontWeight: 800, 
-                marginBottom: '14px',
-                letterSpacing: '0.08em'
-              }}
-            >
-              PHASE // {s.num}
-            </div>
-            <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '10px', color: '#f8fafc' }}>
-              {s.title}
-            </h3>
-            <p style={{ fontSize: '13.5px', color: '#94a3b8', lineHeight: 1.65, margin: 0 }}>
-              {s.desc}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      {/* Feature Grid Header */}
-      <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-        <div className="pill-badge active" style={{ marginBottom: '14px', padding: '4px 14px' }}>
-          HỆ SINH THÁI TÍNH NĂNG
-        </div>
-        <h2 style={{ fontSize: 'clamp(26px, 3vw, 38px)', fontWeight: 800, color: '#ffffff' }}>
-          Treo Voice Miễn Phí &amp; Bộ Tiện Ích Đỉnh Cao
-        </h2>
-        <p style={{ color: '#94a3b8', fontSize: '14.5px', marginTop: '6px' }}>
-          Nhấn vào bất kỳ tính năng nào để chuyển nhanh vào Bảng điều khiển
-        </p>
-      </div>
-
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+        gridTemplateColumns: 'repeat(12, 1fr)',
         gap: '20px'
       }}>
-        {features.map((f, i) => (
-          <div 
-            key={i} 
-            className="glass-panel" 
-            style={{ 
-              padding: '22px', 
-              cursor: 'pointer',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              gap: '14px'
-            }}
-            onClick={() => onNavigate('dashboard', f.id)}
-          >
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+
+        {/* ========================================================
+            BENTO CARD 1: 24/7 Persistent Voice Engine (Hero - 8 cols)
+           ======================================================== */}
+        <div 
+          onClick={() => onNavigate('dashboard', 'voice')}
+          className="glass-panel"
+          style={{
+            gridColumn: 'span 8',
+            padding: '30px',
+            borderRadius: '16px',
+            background: 'linear-gradient(180deg, rgba(14, 18, 27, 0.85) 0%, rgba(9, 11, 17, 0.95) 100%)',
+            border: '1px solid rgba(255, 255, 255, 0.09)',
+            cursor: 'pointer',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            position: 'relative',
+            overflow: 'hidden',
+            minHeight: '320px',
+            transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+            e.currentTarget.style.transform = 'translateY(-3px)';
+            e.currentTarget.style.boxShadow = '0 16px 40px rgba(0, 0, 0, 0.7), 0 0 30px rgba(16, 185, 129, 0.08)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.09)';
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = 'none';
+          }}
+        >
+          {/* Header Info */}
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '10px',
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '9px',
+                  background: 'rgba(16, 185, 129, 0.1)',
+                  border: '1px solid rgba(16, 185, 129, 0.25)',
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center'
+                  justifyContent: 'center',
+                  color: '#10b981'
                 }}>
-                  {f.icon}
+                  <Volume2 size={18} />
                 </div>
-                <span style={{
-                  fontSize: '10.5px',
-                  fontWeight: 700,
-                  padding: '3px 10px',
-                  borderRadius: '9999px',
-                  background: f.badge === '100% FREE' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-                  color: f.badgeColor,
-                  border: `1px solid ${f.badgeColor}40`,
-                  letterSpacing: '0.04em'
-                }}>
-                  {f.badge}
-                </span>
+                <div>
+                  <span style={{
+                    fontSize: '10.5px',
+                    fontFamily: 'var(--font-mono)',
+                    color: '#6b7280',
+                    fontWeight: 700,
+                    letterSpacing: '0.06em',
+                    textTransform: 'uppercase'
+                  }}>
+                    CORE VOICE ENGINE
+                  </span>
+                  <h3 style={{ fontSize: '19px', fontWeight: 700, color: '#ffffff', margin: 0 }}>
+                    Treo Voice 24/7 Vĩnh Viễn &amp; Chống Rớt Mạng
+                  </h3>
+                </div>
               </div>
-              <h4 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 6px 0', color: '#f8fafc' }}>
-                {f.title}
-              </h4>
-              <p style={{ fontSize: '13px', color: '#94a3b8', lineHeight: 1.55, margin: 0 }}>
-                {f.desc}
-              </p>
+
+              <div style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '3px 10px',
+                borderRadius: '6px',
+                background: 'rgba(16, 185, 129, 0.1)',
+                border: '1px solid rgba(16, 185, 129, 0.25)',
+                color: '#10b981',
+                fontSize: '11px',
+                fontWeight: 700,
+                fontFamily: 'var(--font-mono)'
+              }}>
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981', animation: 'livePulse 1.8s infinite' }} />
+                100% FREE
+              </div>
             </div>
 
+            <p style={{ color: '#9ca3af', fontSize: '14px', lineHeight: 1.6, maxWidth: '620px', margin: 0 }}>
+              Hạ tầng máy chủ duy trì gói tin voice RTP độc lập. Tự động kết nối lại (auto-reconnect) khi Discord Gateway bảo trì hoặc rớt kết nối, giữ sáng mic và không bao giờ bị văng channel ngay cả khi bạn tắt máy tính.
+            </p>
+          </div>
+
+          {/* Interactive Visual Waveform & Telemetry Box */}
+          <div style={{
+            marginTop: '24px',
+            background: 'rgba(0, 0, 0, 0.35)',
+            border: '1px solid rgba(255, 255, 255, 0.06)',
+            borderRadius: '12px',
+            padding: '16px 20px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '14px'
+          }}>
+            {/* Audio Wave Visualizer */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '3px', height: '28px' }}>
+                {waveHeights.map((h, idx) => (
+                  <div 
+                    key={idx}
+                    style={{
+                      width: '3px',
+                      height: `${h}px`,
+                      background: '#10b981',
+                      borderRadius: '2px',
+                      opacity: 0.85,
+                      animation: `soundwave 1.2s ease-in-out infinite alternate`,
+                      animationDelay: `${(idx * 0.08).toFixed(2)}s`
+                    }}
+                  />
+                ))}
+              </div>
+              <div style={{ fontSize: '12px', fontFamily: 'var(--font-mono)' }}>
+                <div style={{ color: '#ffffff', fontWeight: 600 }}>🔊 #voice-chill-lounge</div>
+                <div style={{ color: '#6b7280', fontSize: '11px' }}>Bitrate: 64kbps · Opus Codec</div>
+              </div>
+            </div>
+
+            {/* Live Telemetry Chips */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{
+                padding: '4px 10px',
+                borderRadius: '6px',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                fontSize: '11.5px',
+                fontFamily: 'var(--font-mono)',
+                color: '#d1d5db'
+              }}>
+                <span style={{ color: '#10b981', fontWeight: 700 }}>● 38ms</span> Gateway v10
+              </div>
+              <div style={{
+                padding: '4px 10px',
+                borderRadius: '6px',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                fontSize: '11.5px',
+                fontFamily: 'var(--font-mono)',
+                color: '#9ca3af'
+              }}>
+                Uptime 99.98%
+              </div>
+            </div>
+          </div>
+
+          {/* Action Footer */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginTop: '20px',
+            paddingTop: '14px',
+            borderTop: '1px solid rgba(255, 255, 255, 0.06)'
+          }}>
+            <span style={{ fontSize: '12px', color: '#6b7280' }}>Không giới hạn số lượng token voice</span>
             <div style={{
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              fontSize: '12px',
+              fontSize: '12.5px',
               fontWeight: 600,
-              color: '#38bdf8',
-              paddingTop: '10px',
-              borderTop: '1px solid rgba(255, 255, 255, 0.04)'
+              color: '#ffffff'
             }}>
-              Mở tính năng <ArrowRight size={12} />
+              Khám phá cấu hình <ArrowRight size={13} />
             </div>
           </div>
-        ))}
+        </div>
+
+        {/* ========================================================
+            BENTO CARD 2: Multi-Token Management Matrix (4 cols)
+           ======================================================== */}
+        <div 
+          onClick={() => onNavigate('dashboard', 'tokens')}
+          className="glass-panel"
+          style={{
+            gridColumn: 'span 4',
+            padding: '26px',
+            borderRadius: '16px',
+            background: 'linear-gradient(180deg, rgba(14, 18, 27, 0.85) 0%, rgba(9, 11, 17, 0.95) 100%)',
+            border: '1px solid rgba(255, 255, 255, 0.09)',
+            cursor: 'pointer',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            minHeight: '320px',
+            transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+            e.currentTarget.style.transform = 'translateY(-3px)';
+            e.currentTarget.style.boxShadow = '0 16px 40px rgba(0, 0, 0, 0.7)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.09)';
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = 'none';
+          }}
+        >
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <div style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '9px',
+                background: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#ffffff'
+              }}>
+                <Layers size={18} />
+              </div>
+              <span style={{
+                fontSize: '11px',
+                fontFamily: 'var(--font-mono)',
+                color: '#9ca3af',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                padding: '2px 8px',
+                borderRadius: '6px'
+              }}>
+                CONCURRENCY
+              </span>
+            </div>
+
+            <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#ffffff', marginBottom: '8px' }}>
+              Kho Token Song Song
+            </h3>
+            <p style={{ color: '#9ca3af', fontSize: '13.5px', lineHeight: 1.55, margin: 0 }}>
+              Quản trị hàng chục tài khoản Discord cùng lúc. Kiểm tra trạng thái Live/Dead, nạp/xóa tức thời và bật/tắt toàn bộ bằng 1 click.
+            </p>
+
+            {/* Token Slot Mini Stack */}
+            <div style={{ marginTop: '18px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '6px 10px',
+                borderRadius: '8px',
+                background: 'rgba(0, 0, 0, 0.4)',
+                border: '1px solid rgba(255, 255, 255, 0.05)',
+                fontSize: '11px',
+                fontFamily: 'var(--font-mono)'
+              }}>
+                <span style={{ color: '#ffffff' }}>● Token #01 (tdinh_prime)</span>
+                <span style={{ color: '#10b981', fontWeight: 600 }}>ONLINE</span>
+              </div>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '6px 10px',
+                borderRadius: '8px',
+                background: 'rgba(0, 0, 0, 0.4)',
+                border: '1px solid rgba(255, 255, 255, 0.05)',
+                fontSize: '11px',
+                fontFamily: 'var(--font-mono)'
+              }}>
+                <span style={{ color: '#ffffff' }}>● Token #02 (sniper_bot)</span>
+                <span style={{ color: '#10b981', fontWeight: 600 }}>ONLINE</span>
+              </div>
+            </div>
+          </div>
+
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingTop: '14px',
+            borderTop: '1px solid rgba(255, 255, 255, 0.06)'
+          }}>
+            <span style={{ fontSize: '12px', color: '#6b7280' }}>Quản trị token</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 600, color: '#ffffff' }}>
+              Mở kho token <ArrowRight size={13} />
+            </div>
+          </div>
+        </div>
+
+        {/* ========================================================
+            BENTO CARD 3: Rich Presence & VR Meta Quest (4 cols)
+           ======================================================== */}
+        <div 
+          onClick={() => onNavigate('dashboard', 'status')}
+          className="glass-panel"
+          style={{
+            gridColumn: 'span 4',
+            padding: '26px',
+            borderRadius: '16px',
+            background: 'linear-gradient(180deg, rgba(14, 18, 27, 0.85) 0%, rgba(9, 11, 17, 0.95) 100%)',
+            border: '1px solid rgba(255, 255, 255, 0.09)',
+            cursor: 'pointer',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            minHeight: '260px',
+            transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+            e.currentTarget.style.transform = 'translateY(-3px)';
+            e.currentTarget.style.boxShadow = '0 16px 40px rgba(0, 0, 0, 0.7)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.09)';
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = 'none';
+          }}
+        >
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <div style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '9px',
+                background: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#ffffff'
+              }}>
+                <Sparkles size={18} />
+              </div>
+              <span style={{
+                fontSize: '11px',
+                fontFamily: 'var(--font-mono)',
+                color: '#9ca3af',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                padding: '2px 8px',
+                borderRadius: '6px'
+              }}>
+                CUSTOM RPC
+              </span>
+            </div>
+
+            <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#ffffff', marginBottom: '8px' }}>
+              Rich Presence &amp; Meta Quest VR
+            </h3>
+            <p style={{ color: '#9ca3af', fontSize: '13.5px', lineHeight: 1.55, margin: 0 }}>
+              Giả lập trạng thái chơi game ảo, kính VR Meta Quest, VS Code và tính năng đổi ảnh luân phiên 5 giây độc quyền.
+            </p>
+          </div>
+
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingTop: '14px',
+            borderTop: '1px solid rgba(255, 255, 255, 0.06)'
+          }}>
+            <span style={{ fontSize: '12px', color: '#6b7280' }}>Tùy biến hiển thị</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 600, color: '#ffffff' }}>
+              Cấu hình RPC <ArrowRight size={13} />
+            </div>
+          </div>
+        </div>
+
+        {/* ========================================================
+            BENTO CARD 4: Server Scraper Pro (4 cols)
+           ======================================================== */}
+        <div 
+          onClick={() => onNavigate('dashboard', 'scraper')}
+          className="glass-panel"
+          style={{
+            gridColumn: 'span 4',
+            padding: '26px',
+            borderRadius: '16px',
+            background: 'linear-gradient(180deg, rgba(14, 18, 27, 0.85) 0%, rgba(9, 11, 17, 0.95) 100%)',
+            border: '1px solid rgba(255, 255, 255, 0.09)',
+            cursor: 'pointer',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            minHeight: '260px',
+            transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+            e.currentTarget.style.transform = 'translateY(-3px)';
+            e.currentTarget.style.boxShadow = '0 16px 40px rgba(0, 0, 0, 0.7)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.09)';
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = 'none';
+          }}
+        >
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <div style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '9px',
+                background: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#ffffff'
+              }}>
+                <Server size={18} />
+              </div>
+              <span style={{
+                fontSize: '11px',
+                fontFamily: 'var(--font-mono)',
+                color: '#9ca3af',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                padding: '2px 8px',
+                borderRadius: '6px'
+              }}>
+                EXTRACTOR
+              </span>
+            </div>
+
+            <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#ffffff', marginBottom: '8px' }}>
+              Server Scraper Toàn Diện
+            </h3>
+            <p style={{ color: '#9ca3af', fontSize: '13.5px', lineHeight: 1.55, margin: 0 }}>
+              Nhập Token và Guild ID, trích xuất tức thời cây thư mục kênh (Category, Voice, Text) và toàn bộ phân cấp Role đúng thứ tự chuẩn JSON.
+            </p>
+          </div>
+
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingTop: '14px',
+            borderTop: '1px solid rgba(255, 255, 255, 0.06)'
+          }}>
+            <span style={{ fontSize: '12px', color: '#6b7280' }}>Xuất JSON chuẩn</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 600, color: '#ffffff' }}>
+              Mở công cụ <ArrowRight size={13} />
+            </div>
+          </div>
+        </div>
+
+        {/* ========================================================
+            BENTO CARD 5: Treo Trụ & Treo Ngôn Engine (4 cols)
+           ======================================================== */}
+        <div 
+          onClick={() => onNavigate('dashboard', 'ngon')}
+          className="glass-panel"
+          style={{
+            gridColumn: 'span 4',
+            padding: '26px',
+            borderRadius: '16px',
+            background: 'linear-gradient(180deg, rgba(14, 18, 27, 0.85) 0%, rgba(9, 11, 17, 0.95) 100%)',
+            border: '1px solid rgba(255, 255, 255, 0.09)',
+            cursor: 'pointer',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            minHeight: '260px',
+            transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+            e.currentTarget.style.transform = 'translateY(-3px)';
+            e.currentTarget.style.boxShadow = '0 16px 40px rgba(0, 0, 0, 0.7)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.09)';
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = 'none';
+          }}
+        >
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <div style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '9px',
+                background: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#ffffff'
+              }}>
+                <Repeat size={18} />
+              </div>
+              <span style={{
+                fontSize: '11px',
+                fontFamily: 'var(--font-mono)',
+                color: '#9ca3af',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                padding: '2px 8px',
+                borderRadius: '6px'
+              }}>
+                AUTO LOOP
+              </span>
+            </div>
+
+            <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#ffffff', marginBottom: '8px' }}>
+              Treo Trụ &amp; Treo Ngôn
+            </h3>
+            <p style={{ color: '#9ca3af', fontSize: '13.5px', lineHeight: 1.55, margin: 0 }}>
+              Cơ chế Treo Trụ giữ nguyên tin nhắn xuống dòng và Treo Ngôn xoay vòng danh mục câu thoại thông minh, kiểm soát tốc độ gửi an toàn.
+            </p>
+          </div>
+
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingTop: '14px',
+            borderTop: '1px solid rgba(255, 255, 255, 0.06)'
+          }}>
+            <span style={{ fontSize: '12px', color: '#6b7280' }}>Kiểm soát rate-limit</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 600, color: '#ffffff' }}>
+              Mở tính năng <ArrowRight size={13} />
+            </div>
+          </div>
+        </div>
+
+        {/* ========================================================
+            BENTO CARD 6: Security, Token Checker & Obfuscator (12 cols)
+           ======================================================== */}
+        <div 
+          onClick={() => onNavigate('dashboard', 'checker')}
+          className="glass-panel"
+          style={{
+            gridColumn: 'span 12',
+            padding: '26px 30px',
+            borderRadius: '16px',
+            background: 'linear-gradient(180deg, rgba(14, 18, 27, 0.85) 0%, rgba(9, 11, 17, 0.95) 100%)',
+            border: '1px solid rgba(255, 255, 255, 0.09)',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '20px',
+            transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+            e.currentTarget.style.transform = 'translateY(-2px)';
+            e.currentTarget.style.boxShadow = '0 16px 40px rgba(0, 0, 0, 0.7)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.09)';
+            e.currentTarget.style.transform = 'translateY(0)';
+            e.currentTarget.style.boxShadow = 'none';
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', maxWidth: '780px' }}>
+            <div style={{
+              width: '42px',
+              height: '42px',
+              borderRadius: '10px',
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#ffffff',
+              flexShrink: 0
+            }}>
+              <ShieldCheck size={22} />
+            </div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: '#6b7280', fontWeight: 700, letterSpacing: '0.06em' }}>
+                  SECURITY &amp; TELEMETRY
+                </span>
+                <span style={{ fontSize: '10.5px', color: '#10b981', fontFamily: 'var(--font-mono)' }}>● HARDENED</span>
+              </div>
+              <h4 style={{ fontSize: '17px', fontWeight: 700, color: '#ffffff', margin: '0 0 4px 0' }}>
+                Token Checker Pro, Mã Hóa Python &amp; Webhook Giám Sát
+              </h4>
+              <p style={{ color: '#9ca3af', fontSize: '13px', margin: 0, lineHeight: 1.5 }}>
+                Bảo vệ mã nguồn chống dịch ngược, rà soát số lượng lớn token (Nitro, 2FA, phone) và cảnh báo tức thời về máy chủ riêng qua Webhook.
+              </p>
+            </div>
+          </div>
+
+          <div style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '9px 18px',
+            borderRadius: '9px',
+            background: '#ffffff',
+            color: '#060709',
+            fontSize: '12.5px',
+            fontWeight: 700,
+            boxShadow: '0 2px 10px rgba(255, 255, 255, 0.2)'
+          }}>
+            <span>Mở Bảng Điều Khiển</span>
+            <ArrowRight size={13} />
+          </div>
+        </div>
+
       </div>
     </section>
   );

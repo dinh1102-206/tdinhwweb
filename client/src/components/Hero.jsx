@@ -147,122 +147,97 @@ export default function Hero({ onGetStarted }) {
           Lưu trữ nhiều tài khoản Discord trong voice channel và thiết lập Rich Presence tùy chỉnh — tất cả hoạt động 24/7 trên đám mây, tự động hóa cao cấp không cần treo máy.
         </p>
 
-        {/* Action Buttons: Tone màu xám / Dark Zinc với hiệu ứng Hover mượt mà */}
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '34px' }}>
+        {/* Action Buttons: Titanium White & Obsidian Glass */}
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '36px' }}>
           <button 
             type="button"
             onClick={onGetStarted}
-            className="btn-neya btn-pill"
+            className="btn-titanium"
             style={{ 
-              padding: '12px 30px', 
-              fontSize: '14px', 
-              fontWeight: 700,
-              background: 'linear-gradient(135deg, #3f3f46 0%, #27272a 60%, #18181b 100%)',
-              color: '#fafafa',
-              border: '1px solid rgba(255, 255, 255, 0.22)',
-              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
-              cursor: 'pointer',
-              transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-2px) scale(1.02)';
-              e.currentTarget.style.boxShadow = '0 8px 30px rgba(255, 255, 255, 0.15), 0 4px 20px rgba(0, 0, 0, 0.8)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0) scale(1)';
-              e.currentTarget.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15)';
+              padding: '12px 28px', 
+              fontSize: '13.5px', 
+              fontWeight: 600,
+              borderRadius: '10px'
             }}
           >
-            Bắt đầu miễn phí
+            <span>Bắt đầu ngay</span>
+            <ArrowRight size={14} />
           </button>
 
           <button 
             type="button"
             onClick={onGetStarted}
-            className="btn-neya btn-pill btn-glow-ghost"
+            className="btn-ghost"
             style={{ 
-              padding: '12px 24px', 
-              fontSize: '14px', 
-              fontWeight: 600,
-              color: '#d4d4d8',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
-              background: 'rgba(255, 255, 255, 0.04)',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-2px)';
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.3)';
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.12)';
-              e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
+              padding: '12px 22px', 
+              fontSize: '13.5px', 
+              fontWeight: 500,
+              borderRadius: '10px'
             }}
           >
-            Vào Bảng Điều Khiển <ArrowRight size={14} />
+            <span>Bảng Điều Khiển</span>
           </button>
 
           <a 
             href={resolveBackendUrl('/auth/discord')} 
-            className="btn-neya btn-pill btn-neya-discord"
+            className="btn-discord"
             style={{ 
-              padding: '12px 20px', 
+              padding: '12px 22px', 
               fontSize: '13.5px',
-              transition: 'all 0.2s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-2px)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
+              borderRadius: '10px'
             }}
           >
             <svg width="15" height="12" viewBox="0 0 127.14 96.36" fill="currentColor">
               <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,45.91,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,45.91,96.12,53,91.08,65.69,84.69,65.69Z"/>
             </svg>
-            Login Discord
+            <span>Login Discord</span>
           </a>
         </div>
 
-        {/* THÔNG SỐ THẬT (REAL PUBLIC STATS FROM BACKEND API) */}
+        {/* Minimalist Live Telemetry Bar */}
         <div style={{
           display: 'flex',
           alignItems: 'center',
           gap: '20px',
           paddingTop: '20px',
           borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          fontSize: '12.5px',
+          fontSize: '12px',
           color: '#71717a',
           flexWrap: 'wrap'
         }}>
-          <div>
-            <strong style={{ color: '#f4f4f5', fontSize: '15px', fontWeight: 800 }}>
-              {stats.totalUsers}
-            </strong>{' '}
-            <span style={{ fontSize: '10.5px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>NGƯỜI DÙNG</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 10px #10b981' }} />
+            <strong style={{ color: '#ffffff', fontSize: '14px', fontWeight: 700 }}>
+              {stats.onlineTokens || 0}
+            </strong>
+            <span style={{ color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '10.5px' }}>Live Tokens</span>
           </div>
-          <span style={{ color: 'rgba(255, 255, 255, 0.12)' }}>|</span>
-          <div>
-            <strong style={{ color: '#22c55e', fontSize: '15px', fontWeight: 800 }}>
-              {stats.onlineTokens}
-            </strong>{' '}
-            <span style={{ fontSize: '10.5px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>TOKEN LIVE ONLINE</span>
+
+          <span style={{ color: 'rgba(255, 255, 255, 0.12)' }}>•</span>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <strong style={{ color: '#ffffff', fontSize: '14px', fontWeight: 700 }}>
+              {stats.totalTokens || 0}
+            </strong>
+            <span style={{ color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '10.5px' }}>Kho Tokens</span>
           </div>
-          <span style={{ color: 'rgba(255, 255, 255, 0.12)' }}>|</span>
-          <div>
-            <strong style={{ color: '#38bdf8', fontSize: '15px', fontWeight: 800 }}>
-              {stats.activeVoiceSessions}
-            </strong>{' '}
-            <span style={{ fontSize: '10.5px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>VOICE ACTIVE</span>
+
+          <span style={{ color: 'rgba(255, 255, 255, 0.12)' }}>•</span>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <strong style={{ color: '#ffffff', fontSize: '14px', fontWeight: 700 }}>
+              {stats.activeVoiceSessions || 0}
+            </strong>
+            <span style={{ color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '10.5px' }}>Voice 24/7</span>
           </div>
-          <span style={{ color: 'rgba(255, 255, 255, 0.12)' }}>|</span>
-          <div>
-            <strong style={{ color: '#d4d4d8', fontSize: '15px', fontWeight: 800 }}>
-              {stats.totalTokens}
-            </strong>{' '}
-            <span style={{ fontSize: '10.5px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>TỔNG TOKEN QUẢN LÝ</span>
+
+          <span style={{ color: 'rgba(255, 255, 255, 0.12)' }}>•</span>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <strong style={{ color: '#ffffff', fontSize: '14px', fontWeight: 700 }}>
+              {stats.totalUsers || 1}
+            </strong>
+            <span style={{ color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '10.5px' }}>Thành Viên</span>
           </div>
         </div>
       </div>

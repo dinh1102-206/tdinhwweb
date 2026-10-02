@@ -77,18 +77,19 @@ export default function PartnerServersSection({ onNavigateAdmin }) {
           display: 'inline-flex',
           alignItems: 'center',
           gap: '8px',
-          padding: '5px 16px',
-          borderRadius: '9999px',
+          padding: '4px 12px',
+          borderRadius: '6px',
           background: 'rgba(255, 255, 255, 0.04)',
           border: '1px solid rgba(255, 255, 255, 0.12)',
           color: '#e4e4e7',
-          fontSize: '11.5px',
+          fontSize: '11px',
+          fontFamily: 'var(--font-mono)',
           fontWeight: 600,
-          letterSpacing: '0.06em',
+          letterSpacing: '0.08em',
           textTransform: 'uppercase',
           marginBottom: '12px'
         }}>
-          <Users size={13} color="#a1a1aa" />
+          <Users size={13} color="#ffffff" />
           <span>Mạng Lưới Máy Chủ Đối Tác</span>
         </div>
 
@@ -99,7 +100,7 @@ export default function PartnerServersSection({ onNavigateAdmin }) {
           color: '#f4f4f5',
           marginBottom: '10px'
         }}>
-          Cộng đồng liên kết & Server đối tác chính thức
+          Cộng đồng liên kết &amp; Server đối tác chính thức
         </h2>
 
         <p style={{
@@ -145,8 +146,8 @@ export default function PartnerServersSection({ onNavigateAdmin }) {
                 width: '320px',
                 flexShrink: 0,
                 borderRadius: '16px',
-                background: '#11141c',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                background: 'rgba(14, 18, 27, 0.88)',
+                border: '1px solid rgba(255, 255, 255, 0.09)',
                 overflow: 'hidden',
                 boxShadow: '0 12px 30px rgba(0, 0, 0, 0.6)',
                 transition: 'all 0.25s ease',
@@ -154,9 +155,9 @@ export default function PartnerServersSection({ onNavigateAdmin }) {
                 flexDirection: 'column'
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-6px)';
-                e.currentTarget.style.borderColor = 'rgba(88, 101, 242, 0.5)';
-                e.currentTarget.style.boxShadow = '0 18px 40px rgba(0, 0, 0, 0.8), 0 0 20px rgba(88, 101, 242, 0.25)';
+                e.currentTarget.style.transform = 'translateY(-4px)';
+                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+                e.currentTarget.style.boxShadow = '0 18px 40px rgba(0, 0, 0, 0.8)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'translateY(0)';
