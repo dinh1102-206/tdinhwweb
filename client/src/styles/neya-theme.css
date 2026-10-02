@@ -617,9 +617,9 @@ h1, h2, h3, h4, h5, h6 {
   animation: floatProfile1 6s ease-in-out infinite 1.5s;
 }
 
-.profiles-deck-container:hover .float-profile-card-0,
-.profiles-deck-container:hover .float-profile-card-1 {
-  animation-play-state: paused;
+.profiles-deck-container.is-hovering .float-profile-card-0,
+.profiles-deck-container.is-hovering .float-profile-card-1 {
+  animation: none !important;
 }
 
 /* ==========================================================================

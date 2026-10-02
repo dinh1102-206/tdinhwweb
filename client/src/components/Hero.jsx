@@ -269,7 +269,7 @@ export default function Hero({ onGetStarted }) {
 
       {/* RIGHT COLUMN: 3D Overlapping Discord Profiles Deck (Nhún chuyển động nhẹ, không có chữ "Ví dụ") */}
       <div 
-        className="profiles-deck-container"
+        className={`profiles-deck-container ${hoveredCard !== null ? 'is-hovering' : ''}`}
         style={{
           flex: '1 1 540px',
           maxWidth: '680px',
@@ -311,7 +311,7 @@ export default function Hero({ onGetStarted }) {
         }}>
           {/* ========================================================
               CARD 0 (BÊN TRÁI): td!102 (VR Oculus Presence)
-              Nhún chuyển động nhẹ nhàng bằng class float-profile-card-0
+              Nhún chuyển động nhẹ nhàng khi không hover
              ======================================================== */}
           <div
             className="float-profile-card-0"
@@ -326,43 +326,32 @@ export default function Hero({ onGetStarted }) {
               borderRadius: '18px',
               overflow: 'hidden',
               background: '#0a0d14',
-              border: hoveredCard === 0 ? '2px solid rgba(255, 255, 255, 0.5)' : '1px solid rgba(255, 255, 255, 0.12)',
+              animation: hoveredCard !== null ? 'none' : undefined,
+              border: hoveredCard === 0 ? '2px solid rgba(168, 85, 247, 0.8)' : '1px solid rgba(255, 255, 255, 0.12)',
               boxShadow: hoveredCard === 0
-                ? '0 30px 70px rgba(0, 0, 0, 0.95), 0 0 30px rgba(255, 255, 255, 0.15)'
+                ? '0 30px 70px rgba(0, 0, 0, 0.95), 0 0 35px rgba(168, 85, 247, 0.45)'
                 : '0 16px 45px rgba(0, 0, 0, 0.8)',
               transform: hoveredCard === 0
-                ? 'scale(1.06) translateY(-14px) rotate(0deg)'
-                : hoveredCard !== null
-                  ? 'scale(0.95) rotate(-6deg) translateY(18px)'
+                ? 'scale(1.08) translateY(-16px) rotate(0deg)'
+                : hoveredCard === 1
+                  ? 'scale(0.92) rotate(-6deg) translateY(18px)'
                   : undefined,
-              zIndex: hoveredCard === 0 ? 30 : 10,
-              opacity: hoveredCard !== null && hoveredCard !== 0 ? 0.45 : 1,
-              filter: hoveredCard !== null && hoveredCard !== 0 ? 'blur(2.5px) brightness(0.65)' : 'none',
-              transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)'
+              zIndex: hoveredCard === 0 ? 50 : 10,
+              opacity: hoveredCard === 1 ? 0.38 : 1,
+              filter: hoveredCard === 1 ? 'blur(3.5px) brightness(0.55)' : 'none',
+              transition: 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, filter 0.35s ease, box-shadow 0.35s ease, border 0.35s ease'
             }}
           >
-            {/* Clean Header - NO "Ví dụ" */}
-            <div style={{ 
-              padding: '8px 12px', 
-              background: 'rgba(18, 20, 26, 0.85)', 
-              display: 'flex', 
-              justifyContent: 'space-between', 
-              alignItems: 'center', 
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)' 
-            }}>
-              <span style={{ fontSize: '11px', color: '#e4e4e7', fontWeight: 600 }}>VR Oculus Presence</span>
-              <span style={{ fontSize: '9px', padding: '1px 5px', borderRadius: '4px', background: 'rgba(34, 197, 94, 0.2)', color: '#22c55e', fontWeight: 700 }}>LIVE</span>
-            </div>
             <img 
               src="/showcase/td102_vr_profile.png" 
               alt="Profile td!102 VR Oculus"
-              style={{ width: '100%', height: 'auto', display: 'block', maxHeight: '380px', objectFit: 'cover' }}
+              style={{ width: '100%', height: 'auto', display: 'block', maxHeight: '420px', objectFit: 'cover' }}
             />
           </div>
 
           {/* ========================================================
               CARD 1 (BÊN PHẢI): M A V (Portal DND / Spider Web)
-              Nhún chuyển động nhẹ nhàng bằng class float-profile-card-1
+              Nhún chuyển động nhẹ nhàng khi không hover
              ======================================================== */}
           <div
             className="float-profile-card-1"
@@ -377,37 +366,26 @@ export default function Hero({ onGetStarted }) {
               borderRadius: '18px',
               overflow: 'hidden',
               background: '#090b10',
-              border: hoveredCard === 1 ? '2px solid rgba(255, 255, 255, 0.5)' : '1px solid rgba(255, 255, 255, 0.12)',
+              animation: hoveredCard !== null ? 'none' : undefined,
+              border: hoveredCard === 1 ? '2px solid rgba(168, 85, 247, 0.8)' : '1px solid rgba(255, 255, 255, 0.12)',
               boxShadow: hoveredCard === 1
-                ? '0 30px 70px rgba(0, 0, 0, 0.95), 0 0 30px rgba(255, 255, 255, 0.15)'
+                ? '0 30px 70px rgba(0, 0, 0, 0.95), 0 0 35px rgba(168, 85, 247, 0.45)'
                 : '0 16px 45px rgba(0, 0, 0, 0.8)',
               transform: hoveredCard === 1
-                ? 'scale(1.06) translateY(-14px) rotate(0deg)'
-                : hoveredCard !== null
-                  ? 'scale(0.95) rotate(6deg) translateY(18px)'
+                ? 'scale(1.08) translateY(-16px) rotate(0deg)'
+                : hoveredCard === 0
+                  ? 'scale(0.92) rotate(6deg) translateY(18px)'
                   : undefined,
-              zIndex: hoveredCard === 1 ? 30 : 15,
-              opacity: hoveredCard !== null && hoveredCard !== 1 ? 0.45 : 1,
-              filter: hoveredCard !== null && hoveredCard !== 1 ? 'blur(2.5px) brightness(0.65)' : 'none',
-              transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)'
+              zIndex: hoveredCard === 1 ? 50 : 15,
+              opacity: hoveredCard === 0 ? 0.38 : 1,
+              filter: hoveredCard === 0 ? 'blur(3.5px) brightness(0.55)' : 'none',
+              transition: 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, filter 0.35s ease, box-shadow 0.35s ease, border 0.35s ease'
             }}
           >
-            {/* Clean Header - NO "Ví dụ" */}
-            <div style={{ 
-              padding: '8px 12px', 
-              background: 'rgba(18, 20, 26, 0.85)', 
-              display: 'flex', 
-              justifyContent: 'space-between', 
-              alignItems: 'center', 
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)' 
-            }}>
-              <span style={{ fontSize: '11px', color: '#e4e4e7', fontWeight: 600 }}>Custom Rich Presence & Bio</span>
-              <span style={{ fontSize: '9px', padding: '1px 5px', borderRadius: '4px', background: 'rgba(239, 68, 68, 0.2)', color: '#f87171', fontWeight: 700 }}>DND</span>
-            </div>
             <img 
               src="/showcase/mav_dnd_profile.png" 
               alt="Profile M A V DND"
-              style={{ width: '100%', height: 'auto', display: 'block', maxHeight: '380px', objectFit: 'cover' }}
+              style={{ width: '100%', height: 'auto', display: 'block', maxHeight: '420px', objectFit: 'cover' }}
             />
           </div>
         </div>

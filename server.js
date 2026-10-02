@@ -1896,6 +1896,11 @@ app.post('/api/admin/settings', requireAdmin, (req, res) => {
   }
 });
 
+// Handle 404 for unhandled API endpoints with JSON instead of HTML
+app.all('/api/*', (req, res) => {
+  res.status(404).json({ error: `API endpoint không tồn tại: ${req.method} ${req.originalUrl}` });
+});
+
 // Catch-all SPA route
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api/') || req.path.startsWith('/auth/')) return next();
