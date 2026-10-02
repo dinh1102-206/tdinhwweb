@@ -140,61 +140,71 @@ export default function NgonView({ sessions, onRefresh }) {
   const totalTokens = sessions?.length || 0;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* Header Info */}
       <div className="glass-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
         <div>
-          <div className="pill-badge active" style={{ marginBottom: '6px' }}>
-            <MessageSquare size={12} color="#00f2fe" /> HỆ THỐNG SPAM: TREO TRỤ &amp; TREO NGÔN
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#38bdf8', boxShadow: '0 0 10px #38bdf8' }} />
+            <span style={{ fontSize: '11px', fontWeight: 700, color: '#38bdf8', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+              High-Frequency Dispatch Engine
+            </span>
           </div>
-          <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#f5f7fc' }}>
+          <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#f8fafc' }}>
             Điều Khiển Treo Trụ &amp; Treo Ngôn Tập Trung
           </h3>
-          <p style={{ fontSize: '13px', color: '#9ba4b5', marginTop: '2px' }}>
+          <p style={{ fontSize: '13px', color: '#94a3b8', marginTop: '3px' }}>
             Mỗi thao tác bắt đầu sẽ tự động chạy đồng loạt trên <strong>tất cả {totalTokens} token</strong> trong kho.
           </p>
         </div>
 
-        <div className={`pill-badge ${activeSpamCount > 0 ? 'active' : ''}`}>
-          <Radio size={12} color={activeSpamCount > 0 ? '#38ef7d' : '#9ba4b5'} />
-          Đang chạy spam: <strong style={{ color: activeSpamCount > 0 ? '#38ef7d' : '#9ba4b5' }}>{activeSpamCount} / {totalTokens} token</strong>
+        <div className="telemetry-stat-chip" style={{ 
+          fontSize: '12.5px', 
+          padding: '6px 14px', 
+          borderColor: activeSpamCount > 0 ? 'rgba(244, 63, 94, 0.35)' : 'rgba(255, 255, 255, 0.08)',
+          background: activeSpamCount > 0 ? 'rgba(244, 63, 94, 0.12)' : 'rgba(255, 255, 255, 0.04)',
+          color: activeSpamCount > 0 ? '#f43f5e' : '#94a3b8'
+        }}>
+          <Radio size={14} color={activeSpamCount > 0 ? '#f43f5e' : '#94a3b8'} />
+          Đang chạy spam: <strong style={{ color: activeSpamCount > 0 ? '#f43f5e' : '#f8fafc' }}>{activeSpamCount} / {totalTokens} token</strong>
         </div>
       </div>
 
       {statusMsg && (
-        <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(56, 239, 125, 0.12)', border: '1px solid rgba(56, 239, 125, 0.35)', color: '#38ef7d', fontSize: '12px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <CheckCircle2 size={14} color="#38ef7d" /> {statusMsg}
+        <div style={{ padding: '10px 14px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.35)', color: '#10b981', fontSize: '12px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <CheckCircle2 size={14} color="#10b981" /> {statusMsg}
         </div>
       )}
 
       {/* Control Box: Áp dụng cho toàn bộ token */}
-      <div className="glass-panel" style={{ padding: '24px' }}>
+      <div className="glass-panel" style={{ padding: '22px' }}>
         {/* Mode Selector Tabs */}
         <div style={{ marginBottom: '20px' }}>
           <label className="neya-label" style={{ marginBottom: '8px' }}>
-            Chọn hình thức spam
+            Chọn hình thức hoạt động
           </label>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
             {/* Mode 1: Treo Trụ */}
             <div 
               onClick={() => setSpamType('tru')}
               style={{
-                padding: '14px 18px',
-                borderRadius: '10px',
+                padding: '16px 20px',
+                borderRadius: '12px',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease',
-                background: spamType === 'tru' ? 'rgba(0, 242, 254, 0.12)' : 'rgba(255, 255, 255, 0.02)',
-                border: spamType === 'tru' ? '1px solid rgba(0, 242, 254, 0.45)' : '1px solid rgba(255, 255, 255, 0.08)'
+                background: spamType === 'tru' ? 'rgba(56, 189, 248, 0.12)' : 'rgba(255, 255, 255, 0.03)',
+                border: spamType === 'tru' ? '1px solid rgba(56, 189, 248, 0.45)' : '1px solid rgba(255, 255, 255, 0.08)',
+                boxShadow: spamType === 'tru' ? '0 0 20px rgba(56, 189, 248, 0.15)' : 'none'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                <Pin size={16} color={spamType === 'tru' ? '#00f2fe' : '#9ba4b5'} />
-                <span style={{ fontSize: '15px', fontWeight: 800, color: spamType === 'tru' ? '#00f2fe' : '#f5f7fc' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                <Pin size={16} color={spamType === 'tru' ? '#38bdf8' : '#94a3b8'} />
+                <span style={{ fontSize: '15px', fontWeight: 800, color: spamType === 'tru' ? '#38bdf8' : '#f8fafc' }}>
                   1. Treo Trụ
                 </span>
                 {spamType === 'tru' && <span className="pill-badge active" style={{ fontSize: '9px', padding: '1px 6px' }}>ĐANG CHỌN</span>}
               </div>
-              <p style={{ fontSize: '12px', color: '#9ba4b5', lineHeight: 1.5 }}>
+              <p style={{ fontSize: '12px', color: '#94a3b8', lineHeight: 1.5 }}>
                 Spam <strong>1 tin nhắn cố định</strong> lặp lại. Các đoạn xuống dòng vẫn được gộp lại gửi thành <strong>1 tin nhắn duy nhất</strong>.
               </p>
             </div>
@@ -203,22 +213,23 @@ export default function NgonView({ sessions, onRefresh }) {
             <div 
               onClick={() => setSpamType('ngon')}
               style={{
-                padding: '14px 18px',
-                borderRadius: '10px',
+                padding: '16px 20px',
+                borderRadius: '12px',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease',
-                background: spamType === 'ngon' ? 'rgba(0, 242, 254, 0.12)' : 'rgba(255, 255, 255, 0.02)',
-                border: spamType === 'ngon' ? '1px solid rgba(0, 242, 254, 0.45)' : '1px solid rgba(255, 255, 255, 0.08)'
+                background: spamType === 'ngon' ? 'rgba(56, 189, 248, 0.12)' : 'rgba(255, 255, 255, 0.03)',
+                border: spamType === 'ngon' ? '1px solid rgba(56, 189, 248, 0.45)' : '1px solid rgba(255, 255, 255, 0.08)',
+                boxShadow: spamType === 'ngon' ? '0 0 20px rgba(56, 189, 248, 0.15)' : 'none'
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                <Repeat size={16} color={spamType === 'ngon' ? '#00f2fe' : '#9ba4b5'} />
-                <span style={{ fontSize: '15px', fontWeight: 800, color: spamType === 'ngon' ? '#00f2fe' : '#f5f7fc' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                <Repeat size={16} color={spamType === 'ngon' ? '#38bdf8' : '#94a3b8'} />
+                <span style={{ fontSize: '15px', fontWeight: 800, color: spamType === 'ngon' ? '#38bdf8' : '#f8fafc' }}>
                   2. Treo Ngôn
                 </span>
                 {spamType === 'ngon' && <span className="pill-badge active" style={{ fontSize: '9px', padding: '1px 6px' }}>ĐANG CHỌN</span>}
               </div>
-              <p style={{ fontSize: '12px', color: '#9ba4b5', lineHeight: 1.5 }}>
+              <p style={{ fontSize: '12px', color: '#94a3b8', lineHeight: 1.5 }}>
                 Lấy danh sách <strong>theo từng dòng</strong>, mỗi chu kỳ gửi một <strong>câu khác nhau</strong> xoay vòng lần lượt.
               </p>
             </div>
@@ -262,15 +273,15 @@ export default function NgonView({ sessions, onRefresh }) {
         {/* Textarea Content */}
         <div style={{ marginBottom: '18px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-            <label className="neya-label" style={{ margin: 0, color: '#00f2fe' }}>
+            <label className="neya-label" style={{ margin: 0, color: '#38bdf8' }}>
               {spamType === 'tru' 
                 ? 'Nội dung tin nhắn Trụ (Xuống dòng vẫn tính là 1 tin nhắn duy nhất) *' 
                 : 'Danh sách câu Ngôn (Mỗi dòng 1 câu riêng biệt, xoay vòng) *'}
             </label>
 
             {spamType === 'ngon' && (
-              <label className="btn-neya btn-neya-ghost" style={{ padding: '4px 10px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                <UploadCloud size={12} color="#00f2fe" /> Nạp file ngôn (.txt)
+              <label className="btn-neya btn-glow-ghost" style={{ padding: '4px 12px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', borderRadius: '8px' }}>
+                <UploadCloud size={12} color="#38bdf8" /> Nạp file ngôn (.txt)
                 <input 
                   type="file" 
                   accept=".txt,text/plain" 
@@ -293,13 +304,13 @@ export default function NgonView({ sessions, onRefresh }) {
             style={{ fontSize: '12px' }}
           />
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: '#616a7d', marginTop: '4px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
             <span>
               {spamType === 'tru' 
                 ? `Độ dài: ${messageContent.length}/2000 ký tự (Gửi nguyên khối)` 
                 : `Đã nhập: ${messageContent.split('\n').filter(Boolean).length} câu (Xoay vòng từng dòng)`}
             </span>
-            <span>Tự động thêm tiền tố <code style={{ color: '#00f2fe' }}># &gt;</code> và gắn tag cuối câu</span>
+            <span>Tự động thêm tiền tố <code style={{ color: '#38bdf8' }}># &gt;</code> và gắn tag cuối câu</span>
           </div>
         </div>
 
@@ -309,8 +320,8 @@ export default function NgonView({ sessions, onRefresh }) {
             type="button"
             onClick={() => handleToggleSpamAll('start')}
             disabled={loading || totalTokens === 0}
-            className="btn-neya btn-neya-cyan"
-            style={{ padding: '10px 22px', fontSize: '13px' }}
+            className="btn-neya btn-pill btn-glow-primary"
+            style={{ padding: '9px 24px', fontSize: '13px', gap: '8px' }}
           >
             <Play size={14} fill="currentColor" /> {loading ? 'Đang gửi lệnh...' : `Bắt đầu ${spamType === 'tru' ? 'Treo Trụ' : 'Treo Ngôn'} cho TẤT CẢ (${totalTokens} token)`}
           </button>
@@ -320,7 +331,7 @@ export default function NgonView({ sessions, onRefresh }) {
             onClick={() => handleToggleSpamAll('stop')}
             disabled={loading || activeSpamCount === 0}
             className="btn-neya btn-neya-danger"
-            style={{ padding: '10px 20px', fontSize: '13px' }}
+            style={{ padding: '9px 20px', fontSize: '13px', borderRadius: '10px' }}
           >
             <Square size={13} fill="currentColor" /> Dừng spam TẤT CẢ token
           </button>
@@ -329,12 +340,12 @@ export default function NgonView({ sessions, onRefresh }) {
 
       {/* Realtime Status Grid */}
       <div className="glass-panel" style={{ padding: '22px' }}>
-        <h4 style={{ fontSize: '15px', fontWeight: 800, color: '#f5f7fc', marginBottom: '14px' }}>
+        <h4 style={{ fontSize: '15px', fontWeight: 800, color: '#f8fafc', marginBottom: '14px' }}>
           TIẾN TRÌNH SPAM TỪNG TOKEN ({totalTokens})
         </h4>
 
         {totalTokens === 0 ? (
-          <div style={{ padding: '24px', textAlign: 'center', color: '#9ba4b5' }}>
+          <div style={{ padding: '28px', textAlign: 'center', color: '#94a3b8' }}>
             Chưa có token nào. Vui lòng vào mục "Kho Token" để nạp danh sách token trước.
           </div>
         ) : (
@@ -346,24 +357,33 @@ export default function NgonView({ sessions, onRefresh }) {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  padding: '10px 14px',
-                  background: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
-                  borderRadius: '8px'
+                  padding: '12px 14px',
+                  background: 'rgba(11, 16, 28, 0.78)',
+                  backdropFilter: 'blur(16px)',
+                  WebkitBackdropFilter: 'blur(16px)',
+                  border: s.spamming ? '1px solid rgba(244, 63, 94, 0.4)' : '1px solid rgba(255, 255, 255, 0.08)',
+                  borderRadius: '12px',
+                  boxShadow: s.spamming ? '0 4px 18px rgba(244, 63, 94, 0.15)' : 'none',
+                  transition: 'all 0.2s ease'
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span className="mono" style={{ fontSize: '10px', color: '#616a7d' }}>#{idx + 1}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span className="mono" style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>#{idx + 1}</span>
                   <img 
                     src={s.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} 
                     alt="Avatar" 
-                    style={{ width: '24px', height: '24px', borderRadius: '50%' }}
+                    style={{ 
+                      width: '28px', 
+                      height: '28px', 
+                      borderRadius: '8px',
+                      border: s.spamming ? '1px solid rgba(244, 63, 94, 0.5)' : '1px solid rgba(255, 255, 255, 0.12)'
+                    }}
                   />
                   <div>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#f5f7fc' }}>
+                    <div style={{ fontSize: '13px', fontWeight: 700, color: '#f8fafc' }}>
                       {s.username || s.label}
                     </div>
-                    <div style={{ fontSize: '10px', color: '#616a7d', maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div style={{ fontSize: '10.5px', color: '#94a3b8', maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {s.lastMessage || 'Đang chờ…'}
                     </div>
                   </div>
@@ -372,10 +392,13 @@ export default function NgonView({ sessions, onRefresh }) {
                 <span 
                   className="pill-badge" 
                   style={{ 
-                    fontSize: '10px', 
-                    padding: '2px 7px',
-                    color: s.spamming ? '#ff4b4b' : '#9ba4b5',
-                    borderColor: s.spamming ? 'rgba(255, 75, 75, 0.35)' : 'rgba(255,255,255,0.08)'
+                    fontSize: '10.5px', 
+                    padding: '3px 8px',
+                    borderRadius: '7px',
+                    color: s.spamming ? '#f43f5e' : '#94a3b8',
+                    background: s.spamming ? 'rgba(244, 63, 94, 0.12)' : 'rgba(255, 255, 255, 0.04)',
+                    borderColor: s.spamming ? 'rgba(244, 63, 94, 0.35)' : 'rgba(255, 255, 255, 0.08)',
+                    fontWeight: 600
                   }}
                 >
                   {s.spamming ? '● Đang Spam' : '○ Đã Dừng'}

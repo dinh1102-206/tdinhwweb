@@ -378,8 +378,8 @@ export default function TokenManagerView({ sessions, onRefresh }) {
               <button 
                 type="submit" 
                 disabled={loading}
-                className="btn-neya btn-neya-primary"
-                style={{ padding: '7px 16px', fontSize: '12.5px' }}
+                className="btn-neya btn-pill btn-glow-primary"
+                style={{ padding: '8px 20px', fontSize: '12.5px', gap: '8px' }}
               >
                 <Key size={13} /> {loading ? 'Đang nạp...' : 'Lưu & Kích hoạt Kho Token'}
               </button>
@@ -392,10 +392,10 @@ export default function TokenManagerView({ sessions, onRefresh }) {
       <div className="glass-panel" style={{ padding: '18px 20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
           <div>
-            <h4 style={{ fontSize: '14px', fontWeight: 600, color: '#f8fafc' }}>
+            <h4 style={{ fontSize: '14px', fontWeight: 700, color: '#f8fafc' }}>
               Danh Sách Token Đang Quản Lý ({totalTokens})
             </h4>
-            <p style={{ fontSize: '12px', color: '#8b949e', marginTop: '2px' }}>
+            <p style={{ fontSize: '12px', color: '#94a3b8', marginTop: '2px' }}>
               Cấu hình tại các tab Voice, Status, Treo Trụ/Ngôn sẽ tự động đồng bộ cho các token này.
             </p>
           </div>
@@ -405,8 +405,8 @@ export default function TokenManagerView({ sessions, onRefresh }) {
               type="button"
               onClick={handleStartAll}
               disabled={loading || totalTokens === 0}
-              className="btn-neya btn-neya-ghost"
-              style={{ padding: '5px 10px', fontSize: '11.5px' }}
+              className="btn-neya btn-pill btn-glow-ghost"
+              style={{ padding: '6px 12px', fontSize: '11.5px' }}
             >
               <Play size={11} fill="currentColor" /> Bật tất cả
             </button>
@@ -415,8 +415,8 @@ export default function TokenManagerView({ sessions, onRefresh }) {
               type="button"
               onClick={handleStopAll}
               disabled={loading || totalTokens === 0}
-              className="btn-neya btn-neya-ghost"
-              style={{ padding: '5px 10px', fontSize: '11.5px' }}
+              className="btn-neya btn-pill btn-glow-ghost"
+              style={{ padding: '6px 12px', fontSize: '11.5px' }}
             >
               <Square size={11} fill="currentColor" /> Dừng tất cả
             </button>
@@ -431,8 +431,8 @@ export default function TokenManagerView({ sessions, onRefresh }) {
                 setTimeout(() => setStatusMsg(''), 3000);
               }}
               disabled={totalTokens === 0}
-              className="btn-neya btn-neya-ghost"
-              style={{ padding: '5px 10px', fontSize: '11.5px' }}
+              className="btn-neya btn-pill btn-glow-ghost"
+              style={{ padding: '6px 12px', fontSize: '11.5px' }}
             >
               <Copy size={11} /> Sao chép
             </button>
@@ -441,8 +441,8 @@ export default function TokenManagerView({ sessions, onRefresh }) {
               type="button"
               onClick={handleExportTokens}
               disabled={totalTokens === 0}
-              className="btn-neya btn-neya-ghost"
-              style={{ padding: '5px 10px', fontSize: '11.5px' }}
+              className="btn-neya btn-pill btn-glow-ghost"
+              style={{ padding: '6px 12px', fontSize: '11.5px' }}
             >
               <Download size={11} /> Tải .txt
             </button>
@@ -452,7 +452,7 @@ export default function TokenManagerView({ sessions, onRefresh }) {
               onClick={handleClearAll}
               disabled={loading || totalTokens === 0}
               className="btn-neya btn-neya-danger"
-              style={{ padding: '5px 10px', fontSize: '11.5px' }}
+              style={{ padding: '6px 12px', fontSize: '11.5px', borderRadius: '9px' }}
             >
               <Trash2 size={11} /> Xóa toàn bộ
             </button>
@@ -468,7 +468,7 @@ export default function TokenManagerView({ sessions, onRefresh }) {
             </p>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {sessions.map((s, idx) => (
               <div 
                 key={s.id}
@@ -476,84 +476,114 @@ export default function TokenManagerView({ sessions, onRefresh }) {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  padding: '8px 12px',
-                  background: 'rgba(255, 255, 255, 0.02)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: '6px',
+                  padding: '12px 16px',
+                  background: 'rgba(11, 16, 28, 0.78)',
+                  backdropFilter: 'blur(16px)',
+                  WebkitBackdropFilter: 'blur(16px)',
+                  border: '1px solid rgba(56, 189, 248, 0.16)',
+                  borderRadius: '12px',
                   gap: '12px',
-                  flexWrap: 'wrap'
+                  flexWrap: 'wrap',
+                  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04)',
+                  transition: 'all 0.2s ease'
                 }}
               >
                 {/* User & Index */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: '180px' }}>
-                  <span className="mono" style={{ fontSize: '11px', color: '#64748b', width: '20px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: '190px' }}>
+                  <span className="mono" style={{ fontSize: '11px', color: '#64748b', width: '22px', fontWeight: 600 }}>
                     #{idx + 1}
                   </span>
                   <img 
                     src={s.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} 
                     alt="Avatar" 
-                    style={{ width: '24px', height: '24px', borderRadius: '4px' }}
+                    style={{ 
+                      width: '28px', 
+                      height: '28px', 
+                      borderRadius: '8px',
+                      border: s.state === 'online' ? '1px solid rgba(16, 185, 129, 0.5)' : '1px solid rgba(255, 255, 255, 0.12)',
+                      boxShadow: s.state === 'online' ? '0 0 10px rgba(16, 185, 129, 0.35)' : 'none'
+                    }}
                   />
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                      <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#f8fafc', lineHeight: 1.2 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{ fontSize: '13px', fontWeight: 700, color: '#f8fafc', lineHeight: 1.2 }}>
                         {s.username || s.label}
                       </span>
                       {s.isBot && (
-                        <span style={{ fontSize: '9px', padding: '1px 4px', background: '#5865F2', color: '#fff', borderRadius: '3px', fontWeight: 700 }}>
+                        <span style={{ fontSize: '9px', padding: '1px 5px', background: '#5865F2', color: '#fff', borderRadius: '4px', fontWeight: 700, letterSpacing: '0.04em' }}>
                           BOT
                         </span>
                       )}
                       {s.device === 'vr' && (
-                        <span style={{ fontSize: '9px', padding: '1px 4px', background: 'rgba(35, 165, 90, 0.15)', color: '#23a55a', border: '1px solid rgba(35, 165, 90, 0.4)', borderRadius: '3px', fontWeight: 600 }}>
+                        <span style={{ fontSize: '9px', padding: '1px 5px', background: 'rgba(35, 165, 90, 0.15)', color: '#23a55a', border: '1px solid rgba(35, 165, 90, 0.4)', borderRadius: '4px', fontWeight: 600 }}>
                           VR
                         </span>
                       )}
                     </div>
-                    <div className="mono" style={{ fontSize: '10px', color: '#64748b' }}>
+                    <div className="mono" style={{ fontSize: '10.5px', color: '#94a3b8', marginTop: '2px' }}>
                       {s.device} · {s.lastMessage || 'Sẵn sàng'}
                     </div>
                   </div>
                 </div>
 
                 {/* Token Preview */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <code className="mono" style={{ fontSize: '11px', color: '#94a3b8', background: '#07090e', padding: '3px 8px', borderRadius: '4px', border: '1px solid var(--border-subtle)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <code className="mono" style={{ 
+                    fontSize: '11px', 
+                    color: '#cbd5e1', 
+                    background: 'rgba(6, 9, 16, 0.85)', 
+                    padding: '4px 10px', 
+                    borderRadius: '8px', 
+                    border: '1px solid rgba(56, 189, 248, 0.18)',
+                    letterSpacing: '0.02em'
+                  }}>
                     {showFullTokens ? (s.token || s.tokenPreview) : s.tokenPreview}
                   </code>
                   <button 
                     type="button"
                     onClick={() => handleCopy(s.id, s.token || s.tokenPreview)}
                     className="btn-neya btn-neya-ghost"
-                    style={{ padding: '3px 6px', fontSize: '10px' }}
+                    style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '8px' }}
                     title="Copy token"
                   >
-                    {copiedId === s.id ? <Check size={11} color="#10b981" /> : <Copy size={11} />}
+                    {copiedId === s.id ? <Check size={12} color="#10b981" /> : <Copy size={12} />}
                   </button>
                 </div>
 
                 {/* Live Badges */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span 
                     className="pill-badge" 
                     style={{ 
-                      fontSize: '10px', 
-                      color: s.state === 'online' ? '#10b981' : '#8b949e',
-                      borderColor: s.state === 'online' ? 'rgba(16, 185, 129, 0.25)' : 'var(--border-subtle)'
+                      fontSize: '11px', 
+                      padding: '3px 9px',
+                      borderRadius: '8px',
+                      color: s.state === 'online' ? '#10b981' : '#94a3b8',
+                      background: s.state === 'online' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255, 255, 255, 0.04)',
+                      borderColor: s.state === 'online' ? 'rgba(16, 185, 129, 0.35)' : 'rgba(255, 255, 255, 0.08)',
+                      boxShadow: s.state === 'online' ? '0 0 12px rgba(16, 185, 129, 0.2)' : 'none',
+                      fontWeight: 600
                     }}
                   >
-                    ● {s.state}
+                    <span style={{ 
+                      width: '6px', 
+                      height: '6px', 
+                      borderRadius: '50%', 
+                      background: s.state === 'online' ? '#10b981' : '#64748b',
+                      boxShadow: s.state === 'online' ? '0 0 6px #10b981' : 'none'
+                    }} />
+                    {s.state}
                   </span>
 
                   {s.voiceState === 'connected' && (
-                    <span className="pill-badge" style={{ fontSize: '10px', color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.25)' }}>
-                      <Volume2 size={10} color="#38bdf8" /> Voice
+                    <span className="pill-badge" style={{ fontSize: '11px', padding: '3px 9px', borderRadius: '8px', color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.35)', background: 'rgba(56, 189, 248, 0.12)', fontWeight: 600 }}>
+                      <Volume2 size={11} color="#38bdf8" /> Voice
                     </span>
                   )}
 
                   {s.spamming && (
-                    <span className="pill-badge" style={{ fontSize: '10px', color: '#f43f5e', borderColor: 'rgba(244, 63, 94, 0.25)' }}>
-                      <MessageSquare size={10} color="#f43f5e" /> {s.spamType === 'tru' ? 'Trụ' : 'Ngôn'}
+                    <span className="pill-badge" style={{ fontSize: '11px', padding: '3px 9px', borderRadius: '8px', color: '#f43f5e', borderColor: 'rgba(244, 63, 94, 0.35)', background: 'rgba(244, 63, 94, 0.12)', fontWeight: 600 }}>
+                      <MessageSquare size={11} color="#f43f5e" /> {s.spamType === 'tru' ? 'Trụ' : 'Ngôn'}
                     </span>
                   )}
                 </div>
@@ -563,10 +593,10 @@ export default function TokenManagerView({ sessions, onRefresh }) {
                   type="button"
                   onClick={() => handleDeleteSingle(s.id)}
                   className="btn-neya btn-neya-ghost"
-                  style={{ padding: '3px 6px', fontSize: '11px', color: '#f43f5e' }}
+                  style={{ padding: '5px 8px', fontSize: '11px', color: '#f43f5e', borderRadius: '8px' }}
                   title="Xóa token này"
                 >
-                  <Trash2 size={11} />
+                  <Trash2 size={12} />
                 </button>
               </div>
             ))}

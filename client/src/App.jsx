@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { AlertTriangle, X, Server, Check } from 'lucide-react';
 import SecurityGuard from './components/SecurityGuard';
 import Navbar from './components/Navbar';
@@ -22,6 +22,31 @@ export default function App() {
   const [showConfigModal, setShowConfigModal] = useState(false);
   const [backendInput, setBackendInput] = useState(getBackendBase());
   const isPages = isHostedOnPages();
+  const videoRef = useRef(null);
+
+  // Guarantee seamless background video autoplay across all browsers
+  useEffect(() => {
+    const video = videoRef.current;
+    if (video) {
+      video.defaultMuted = true;
+      video.muted = true;
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          // Fallback: trigger playback on user touch/click anywhere on document
+          const handleFirstInteraction = () => {
+            if (videoRef.current) {
+              videoRef.current.play().catch(() => {});
+            }
+            window.removeEventListener('click', handleFirstInteraction);
+            window.removeEventListener('touchstart', handleFirstInteraction);
+          };
+          window.addEventListener('click', handleFirstInteraction, { once: true });
+          window.addEventListener('touchstart', handleFirstInteraction, { once: true });
+        });
+      }
+    }
+  }, []);
 
   const fetchUser = async () => {
     try {
@@ -115,6 +140,7 @@ export default function App() {
       {/* Cinematic Looping Ambient Video Background */}
       <div className="app-bg-video-wrapper">
         <video 
+          ref={videoRef}
           autoPlay 
           loop 
           muted 
@@ -123,10 +149,14 @@ export default function App() {
           poster="/showcase/shiroko_bg_poster.png"
         >
           <source src="/videos/main.mp4" type="video/mp4" />
+          <source src="/main.mp4" type="video/mp4" />
           <source src="/videos/bg_ambient_loop.mp4" type="video/mp4" />
         </video>
         <div className="app-bg-overlay" />
       </div>
+
+      {/* Main App Content (Layered above video & overlay) */}
+      <div className="app-content-container" style={{ position: 'relative', zIndex: 2 }}>
 
       {/* Auth Error Notification Banner */}
       {authError && (
@@ -310,6 +340,7 @@ export default function App() {
           )}
         </>
       )}
+      </div>
     </div>
   );
 }

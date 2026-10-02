@@ -37,7 +37,9 @@ import {
   Zap,
   Target,
   Server,
-  Compass
+  Compass,
+  ChevronRight,
+  Activity
 } from 'lucide-react';
 
 export default function Dashboard({ 
@@ -225,8 +227,31 @@ export default function Dashboard({
     );
   };
 
+  const totalTokens = sessions?.length || 0;
+  const onlineCount = sessions?.filter(s => s.state === 'online').length || 0;
+  const voiceCount = sessions?.filter(s => s.voiceState === 'connected' || s.voiceState === 'joining').length || 0;
+
+  const tabMetaMap = {
+    overview: { label: 'Tổng Quan Hệ Thống', category: 'NAVIGATION' },
+    tokens: { label: 'Kho Quản Lý Token', category: 'CORE SERVICES' },
+    voice: { label: 'Treo Voice 24/7 (Miễn Phí)', category: 'CORE SERVICES' },
+    status: { label: 'Status & Rich Presence', category: 'CORE SERVICES' },
+    ngon: { label: 'Treo Trụ & Treo Ngôn', category: 'CORE SERVICES' },
+    scraper: { label: 'Server Scraper Pro', category: 'AUTOMATION' },
+    autobot: { label: 'AutoBot & Tương Tác', category: 'AUTOMATION' },
+    checker: { label: 'Token Checker Pro', category: 'SECURITY' },
+    sniper: { label: 'Username Sniper Proxy', category: 'SECURITY' },
+    obfuscator: { label: 'Python Obfuscator', category: 'SECURITY' },
+    webhook: { label: 'Discord Webhook Hub', category: 'AUTOMATION' },
+    changer: { label: 'Token Changer Hub', category: 'AUTOMATION' },
+    console: { label: 'Live Console Logs', category: 'SYSTEM & LOGS' },
+    credits: { label: 'Nạp Credit & Điểm Thưởng', category: 'BILLING & POINTS' },
+    profile: { label: 'Hồ Sơ Khách Hàng', category: 'ACCOUNT' },
+    admin: { label: 'Admin Root Control Panel', category: 'ADMINISTRATION' }
+  };
+
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-app)', paddingTop: 'var(--header-height)' }}>
+    <div style={{ minHeight: '100vh', background: 'transparent', paddingTop: 'var(--header-height)' }}>
       {/* Mobile Backdrop */}
       {mobileSidebarOpen && (
         <div 
@@ -309,35 +334,54 @@ export default function Dashboard({
 
         {/* Sidebar Footer Strip */}
         <div style={{
-          padding: '12px',
-          background: 'rgba(255, 255, 255, 0.03)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          borderRadius: '14px',
-          backdropFilter: 'blur(12px)'
+          padding: '12px 14px',
+          background: 'rgba(10, 16, 30, 0.65)',
+          border: '1px solid rgba(56, 189, 248, 0.16)',
+          borderRadius: '16px',
+          backdropFilter: 'blur(20px) saturate(180%)',
+          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
             <div 
               onClick={() => handleSelectTab('profile')}
-              style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', overflow: 'hidden' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', overflow: 'hidden' }}
               title="Xem hồ sơ"
             >
-              <img 
-                src={user?.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} 
-                alt="Avatar" 
-                style={{ width: '26px', height: '26px', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.15)' }}
-              />
-              <span style={{ fontSize: '12px', fontWeight: 600, color: '#f8fafc', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {user?.customNick || user?.username}
-              </span>
+              <div style={{ position: 'relative' }}>
+                <img 
+                  src={user?.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} 
+                  alt="Avatar" 
+                  style={{ width: '30px', height: '30px', borderRadius: '50%', border: '1.5px solid rgba(56, 189, 248, 0.4)' }}
+                />
+                <span style={{
+                  position: 'absolute',
+                  bottom: '0px',
+                  right: '0px',
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  background: '#10b981',
+                  border: '1.5px solid #080d18',
+                  boxShadow: '0 0 6px #10b981'
+                }} />
+              </div>
+              <div style={{ overflow: 'hidden' }}>
+                <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#f8fafc', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {user?.customNick || user?.username}
+                </div>
+                <div style={{ fontSize: '10.5px', color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
+                  💎 {user?.points ?? 0} pts
+                </div>
+              </div>
             </div>
             <button 
               type="button"
               onClick={handleLogout}
               className="btn-neya btn-neya-ghost" 
-              style={{ padding: '4px 7px', fontSize: '11px', color: '#94a3b8', borderRadius: '8px' }}
+              style={{ padding: '5px 8px', fontSize: '11px', color: '#f43f5e', borderRadius: '8px' }}
               title="Đăng xuất"
             >
-              <LogOut size={12} />
+              <LogOut size={13} />
             </button>
           </div>
 
@@ -351,7 +395,7 @@ export default function Dashboard({
               padding: '7px 12px', 
               fontSize: '11.5px', 
               color: '#38bdf8',
-              borderColor: 'rgba(56, 189, 248, 0.3)',
+              borderColor: 'rgba(56, 189, 248, 0.35)',
               background: 'rgba(56, 189, 248, 0.08)'
             }}
           >
@@ -363,6 +407,80 @@ export default function Dashboard({
 
       {/* Main Content Area */}
       <main className="dashboard-main">
+        {/* Cockpit Telemetry HUD Header */}
+        <div className="cockpit-telemetry-hud">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '11px',
+              background: 'rgba(56, 189, 248, 0.12)',
+              border: '1px solid rgba(56, 189, 248, 0.28)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 0 16px rgba(56, 189, 248, 0.2)'
+            }}>
+              <Activity size={18} color="#38bdf8" />
+            </div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ 
+                  fontSize: '10px', 
+                  fontFamily: 'var(--font-mono)', 
+                  fontWeight: 700, 
+                  color: '#38bdf8', 
+                  letterSpacing: '0.08em', 
+                  textTransform: 'uppercase' 
+                }}>
+                  {tabMetaMap[activeTab]?.category || 'DASHBOARD'} // {activeTab.toUpperCase()}
+                </span>
+                <span style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#64748b' }} />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '10px', color: '#10b981', fontWeight: 600 }}>
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 8px #10b981' }} />
+                  CLUSTER ONLINE
+                </span>
+              </div>
+              <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#f8fafc', lineHeight: 1.2, marginTop: '2px' }}>
+                {tabMetaMap[activeTab]?.label || 'Bảng Điều Khiển'}
+              </h2>
+            </div>
+          </div>
+
+          {/* Right Status Clusters */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <div className="telemetry-stat-chip">
+              <span style={{ color: '#10b981' }}>●</span>
+              <span>{onlineCount}/{totalTokens} Live</span>
+            </div>
+            <div className="telemetry-stat-chip">
+              <Volume2 size={12} color="#38bdf8" />
+              <span>{voiceCount} Voice</span>
+            </div>
+            <div className="telemetry-stat-chip" style={{ color: '#fbbf24', borderColor: 'rgba(251, 191, 36, 0.25)', background: 'rgba(251, 191, 36, 0.08)' }}>
+              <Coins size={12} color="#fbbf24" />
+              <span>{user?.credits ?? 0} cr</span>
+            </div>
+            <div className="telemetry-stat-chip" style={{ color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.25)', background: 'rgba(56, 189, 248, 0.08)' }}>
+              <span>💎 {user?.points ?? 0} pts</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                fetchSessions();
+                fetchFeaturesStatus();
+                if (onRefreshUser) onRefreshUser();
+              }}
+              className="btn-neya btn-neya-ghost"
+              style={{ padding: '6px 10px', borderRadius: '9px', fontSize: '11px' }}
+              title="Làm mới trạng thái cluster"
+            >
+              <RefreshCw size={12} className={loading ? 'spinning' : ''} />
+            </button>
+          </div>
+        </div>
+
         {activeTab === 'tokens' && <TokenManagerView sessions={sessions} onRefresh={fetchSessions} />}
         {activeTab === 'voice' && <VoiceView sessions={sessions} onRefresh={fetchSessions} />}
         {activeTab === 'status' && renderLockedOrActiveView('status', <StatusRpcView sessions={sessions} onRefresh={fetchSessions} />)}

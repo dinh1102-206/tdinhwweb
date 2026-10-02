@@ -172,6 +172,9 @@ export default function Hero({ onGetStarted }) {
         }}>
           Biến profile của bạn <br />
           <span style={{
+            display: 'inline-block',
+            paddingRight: '0.25em',
+            paddingBottom: '0.08em',
             background: 'linear-gradient(135deg, #ffffff 0%, #e0f2fe 30%, #38bdf8 70%, #60a5fa 100%)',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',

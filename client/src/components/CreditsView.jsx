@@ -11,7 +11,8 @@ import {
   Lock,
   Unlock,
   RefreshCw,
-  ExternalLink
+  ExternalLink,
+  Key
 } from 'lucide-react';
 
 export default function CreditsView({ user, onRefreshUser }) {

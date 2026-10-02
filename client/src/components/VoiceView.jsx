@@ -105,29 +105,38 @@ export default function VoiceView({ sessions, onRefresh }) {
   const totalTokens = sessions?.length || 0;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* Header Info */}
       <div className="glass-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
         <div>
-          <div className="pill-badge active" style={{ marginBottom: '6px' }}>
-            <Volume2 size={12} color="#38bdf8" /> HỆ THỐNG VOICE HANG 24/7
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 10px #10b981' }} />
+            <span style={{ fontSize: '11px', fontWeight: 700, color: '#10b981', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+              Persistent Voice Hang System
+            </span>
           </div>
-          <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#f8fafc' }}>
-            Tự Động Treo Voice 24/7 Toàn Bộ Token
+          <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#f8fafc' }}>
+            Tự Động Treo Voice 24/7 Toàn Bộ Token (Miễn Phí)
           </h3>
-          <p style={{ fontSize: '13px', color: '#94a3b8', marginTop: '2px' }}>
-            Chỉ cần nhập ID một lần duy nhất — toàn bộ token trong kho sẽ đồng loạt tham gia phòng voice và duy trì kết nối 24/7.
+          <p style={{ fontSize: '13px', color: '#94a3b8', marginTop: '3px' }}>
+            Chỉ cần nhập ID một lần duy nhất — toàn bộ token trong kho sẽ đồng loạt tham gia phòng voice và duy trì kết nối 24/7 vĩnh viễn.
           </p>
         </div>
 
-        <div className={`pill-badge ${connectedCount > 0 ? 'active' : ''}`}>
-          <Radio size={12} color={connectedCount > 0 ? '#10b981' : '#94a3b8'} />
-          Đang trong voice: <strong style={{ color: connectedCount > 0 ? '#10b981' : '#94a3b8' }}>{connectedCount} / {totalTokens} token</strong>
+        <div className="telemetry-stat-chip" style={{ 
+          fontSize: '12.5px', 
+          padding: '6px 14px', 
+          borderColor: connectedCount > 0 ? 'rgba(16, 185, 129, 0.35)' : 'rgba(255, 255, 255, 0.08)',
+          background: connectedCount > 0 ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255, 255, 255, 0.04)',
+          color: connectedCount > 0 ? '#10b981' : '#94a3b8'
+        }}>
+          <Radio size={14} color={connectedCount > 0 ? '#10b981' : '#94a3b8'} />
+          Đang trong voice: <strong style={{ color: connectedCount > 0 ? '#10b981' : '#f8fafc' }}>{connectedCount} / {totalTokens} token</strong>
         </div>
       </div>
 
       {statusMsg && (
-        <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)', color: '#10b981', fontSize: '12px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ padding: '10px 14px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.35)', color: '#10b981', fontSize: '12px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
           <CheckCircle2 size={14} color="#10b981" /> {statusMsg}
         </div>
       )}
@@ -168,8 +177,21 @@ export default function VoiceView({ sessions, onRefresh }) {
           </div>
 
           {/* Tùy chọn Mute / Deafen */}
-          <div style={{ display: 'flex', gap: '20px', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 500, color: '#f8fafc' }}>
+          <div style={{ display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap' }}>
+            <label style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: '9px', 
+              cursor: 'pointer', 
+              fontSize: '13px', 
+              fontWeight: 500, 
+              color: '#f8fafc',
+              padding: '8px 14px',
+              borderRadius: '10px',
+              background: mute ? 'rgba(56, 189, 248, 0.1)' : 'rgba(255, 255, 255, 0.03)',
+              border: mute ? '1px solid rgba(56, 189, 248, 0.3)' : '1px solid rgba(255, 255, 255, 0.08)',
+              transition: 'all 0.18s ease'
+            }}>
               <input 
                 type="checkbox" 
                 checked={mute} 
@@ -180,7 +202,20 @@ export default function VoiceView({ sessions, onRefresh }) {
               Tắt mic (Self Mute)
             </label>
 
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 500, color: '#f8fafc' }}>
+            <label style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: '9px', 
+              cursor: 'pointer', 
+              fontSize: '13px', 
+              fontWeight: 500, 
+              color: '#f8fafc',
+              padding: '8px 14px',
+              borderRadius: '10px',
+              background: deaf ? 'rgba(56, 189, 248, 0.1)' : 'rgba(255, 255, 255, 0.03)',
+              border: deaf ? '1px solid rgba(56, 189, 248, 0.3)' : '1px solid rgba(255, 255, 255, 0.08)',
+              transition: 'all 0.18s ease'
+            }}>
               <input 
                 type="checkbox" 
                 checked={deaf} 
@@ -197,8 +232,8 @@ export default function VoiceView({ sessions, onRefresh }) {
             <button 
               type="submit" 
               disabled={loading || totalTokens === 0}
-              className="btn-neya btn-neya-primary"
-              style={{ padding: '9px 20px', fontSize: '13px' }}
+              className="btn-neya btn-pill btn-glow-primary"
+              style={{ padding: '9px 24px', fontSize: '13px', gap: '8px' }}
             >
               <Play size={13} fill="currentColor" /> {loading ? 'Đang gửi lệnh...' : `Kích hoạt treo Voice cho TẤT CẢ (${totalTokens} token)`}
             </button>
@@ -208,7 +243,7 @@ export default function VoiceView({ sessions, onRefresh }) {
               onClick={handleLeaveAll}
               disabled={loading || connectedCount === 0}
               className="btn-neya btn-neya-danger"
-              style={{ padding: '10px 20px', fontSize: '13px' }}
+              style={{ padding: '9px 20px', fontSize: '13px', borderRadius: '10px' }}
             >
               <Square size={13} fill="currentColor" /> Cho tất cả rời Voice
             </button>
@@ -223,7 +258,7 @@ export default function VoiceView({ sessions, onRefresh }) {
         </h4>
 
         {totalTokens === 0 ? (
-          <div style={{ padding: '24px', textAlign: 'center', color: '#9ba4b5' }}>
+          <div style={{ padding: '28px', textAlign: 'center', color: '#94a3b8' }}>
             Chưa có token nào. Vui lòng vào mục "Kho Token" để nạp danh sách token trước.
           </div>
         ) : (
@@ -237,35 +272,57 @@ export default function VoiceView({ sessions, onRefresh }) {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    padding: '10px 14px',
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
-                    borderRadius: '8px'
+                    padding: '12px 14px',
+                    background: 'rgba(11, 16, 28, 0.78)',
+                    backdropFilter: 'blur(16px)',
+                    WebkitBackdropFilter: 'blur(16px)',
+                    border: isConn ? '1px solid rgba(56, 189, 248, 0.35)' : '1px solid rgba(255, 255, 255, 0.08)',
+                    borderRadius: '12px',
+                    boxShadow: isConn ? '0 4px 18px rgba(56, 189, 248, 0.12)' : 'none',
+                    transition: 'all 0.2s ease'
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span className="mono" style={{ fontSize: '10px', color: '#616a7d' }}>#{idx + 1}</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span className="mono" style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>#{idx + 1}</span>
                     <img 
                       src={s.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} 
                       alt="Avatar" 
-                      style={{ width: '24px', height: '24px', borderRadius: '50%' }}
+                      style={{ 
+                        width: '28px', 
+                        height: '28px', 
+                        borderRadius: '8px',
+                        border: isConn ? '1px solid rgba(56, 189, 248, 0.5)' : '1px solid rgba(255, 255, 255, 0.12)',
+                        boxShadow: isConn ? '0 0 10px rgba(56, 189, 248, 0.35)' : 'none'
+                      }}
                     />
-                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#f5f7fc' }}>
+                    <span style={{ fontSize: '13px', fontWeight: 700, color: '#f8fafc' }}>
                       {s.username || s.label}
                     </span>
                   </div>
 
-                  <span 
-                    className="pill-badge" 
-                    style={{ 
-                      fontSize: '10px', 
-                      padding: '2px 7px',
-                      color: isConn ? '#38ef7d' : '#9ba4b5',
-                      borderColor: isConn ? 'rgba(56, 239, 125, 0.3)' : 'rgba(255,255,255,0.08)'
-                    }}
-                  >
-                    {isConn ? '● Trong Voice' : '○ Rời Voice'}
-                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {isConn && (
+                      <div className="voice-wave-indicator" title="Voice Stream Active">
+                        <span />
+                        <span />
+                        <span />
+                      </div>
+                    )}
+                    <span 
+                      className="pill-badge" 
+                      style={{ 
+                        fontSize: '10.5px', 
+                        padding: '3px 8px',
+                        borderRadius: '7px',
+                        color: isConn ? '#38bdf8' : '#94a3b8',
+                        background: isConn ? 'rgba(56, 189, 248, 0.12)' : 'rgba(255, 255, 255, 0.04)',
+                        borderColor: isConn ? 'rgba(56, 189, 248, 0.35)' : 'rgba(255, 255, 255, 0.08)',
+                        fontWeight: 600
+                      }}
+                    >
+                      {isConn ? '● Trong Voice' : '○ Rời Voice'}
+                    </span>
+                  </div>
                 </div>
               );
             })}
