@@ -23,30 +23,54 @@ export default function App() {
   const [backendInput, setBackendInput] = useState(getBackendBase());
   const isPages = isHostedOnPages();
   const videoRef = useRef(null);
+  const videoDashboardRef = useRef(null);
+
+  const isDashboard = (activeView === 'dashboard' && Boolean(user)) || (loading && initialRoute.view === 'dashboard');
 
   // Guarantee seamless background video autoplay across all browsers
   useEffect(() => {
-    const video = videoRef.current;
-    if (video) {
-      video.defaultMuted = true;
-      video.muted = true;
-      const playPromise = video.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          // Fallback: trigger playback on user touch/click anywhere on document
-          const handleFirstInteraction = () => {
-            if (videoRef.current) {
-              videoRef.current.play().catch(() => {});
-            }
-            window.removeEventListener('click', handleFirstInteraction);
-            window.removeEventListener('touchstart', handleFirstInteraction);
-          };
-          window.addEventListener('click', handleFirstInteraction, { once: true });
-          window.addEventListener('touchstart', handleFirstInteraction, { once: true });
-        });
+    const playBoth = () => {
+      [videoRef.current, videoDashboardRef.current].forEach((v) => {
+        if (v) {
+          v.defaultMuted = true;
+          v.muted = true;
+          const promise = v.play();
+          if (promise !== undefined) {
+            promise.catch(() => {});
+          }
+        }
+      });
+    };
+
+    playBoth();
+
+    // Fallback: trigger playback on user touch/click anywhere on document
+    const handleFirstInteraction = () => {
+      playBoth();
+      window.removeEventListener('click', handleFirstInteraction);
+      window.removeEventListener('touchstart', handleFirstInteraction);
+    };
+    window.addEventListener('click', handleFirstInteraction, { once: true });
+    window.addEventListener('touchstart', handleFirstInteraction, { once: true });
+
+    return () => {
+      window.removeEventListener('click', handleFirstInteraction);
+      window.removeEventListener('touchstart', handleFirstInteraction);
+    };
+  }, []);
+
+  // Ensure active view's video is playing on navigation switch
+  useEffect(() => {
+    if (isDashboard) {
+      if (videoDashboardRef.current) {
+        videoDashboardRef.current.play().catch(() => {});
+      }
+    } else {
+      if (videoRef.current) {
+        videoRef.current.play().catch(() => {});
       }
     }
-  }, []);
+  }, [isDashboard]);
 
   const fetchUser = async () => {
     try {
@@ -139,6 +163,7 @@ export default function App() {
 
       {/* Cinematic Looping Ambient Video Background */}
       <div className="app-bg-video-wrapper">
+        {/* Landing Ambient Video: Shiroko falling from sky */}
         <video 
           ref={videoRef}
           autoPlay 
@@ -147,12 +172,35 @@ export default function App() {
           playsInline 
           className="app-bg-video"
           poster="/showcase/shiroko_bg_poster.png"
+          style={{
+            opacity: isDashboard ? 0 : 0.95,
+            visibility: isDashboard ? 'hidden' : 'visible'
+          }}
         >
           <source src="/videos/main.mp4" type="video/mp4" />
           <source src="/main.mp4" type="video/mp4" />
           <source src="/videos/bg_ambient_loop.mp4" type="video/mp4" />
         </video>
-        <div className="app-bg-overlay" />
+
+        {/* Dashboard Ambient Video: Shiroko in sunset sunflower field */}
+        <video 
+          ref={videoDashboardRef}
+          autoPlay 
+          loop 
+          muted 
+          playsInline 
+          className="app-bg-video app-bg-video-dashboard"
+          poster="/showcase/shiroko_bg_poster.png"
+          style={{
+            opacity: isDashboard ? 0.95 : 0,
+            visibility: isDashboard ? 'visible' : 'hidden'
+          }}
+        >
+          <source src="/videos/main2.mp4" type="video/mp4" />
+          <source src="/main2.mp4" type="video/mp4" />
+        </video>
+
+        <div className={`app-bg-overlay ${isDashboard ? 'dashboard-overlay' : ''}`} />
       </div>
 
       {/* Main App Content (Layered above video & overlay) */}
