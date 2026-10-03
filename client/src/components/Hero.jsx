@@ -174,7 +174,8 @@ export default function Hero({ onGetStarted }) {
         alignItems: 'center',
         gap: '20px',
         position: 'relative',
-        zIndex: 10
+        zIndex: 10,
+        marginTop: '24px'
       }}>
         {/* Floating Action Pill Bar */}
         <div style={{
