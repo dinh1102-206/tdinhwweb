@@ -57,6 +57,8 @@ app.use(
 );
 
 // ---- static assets (React build + public assets) ----
+app.use('/assets', express.static(path.join(__dirname, 'public', 'dist', 'assets')));
+app.use('/dashboard/assets', express.static(path.join(__dirname, 'public', 'dist', 'assets')));
 app.use(express.static(path.join(__dirname, 'public', 'dist')));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/public', express.static(path.join(__dirname, 'public')));
@@ -233,6 +235,7 @@ app.post('/api/logout', handleLogout);
 // DASHBOARD & SPA ROUTES (React UI)
 // ---------------------------------------------------------------------------
 app.get('/dashboard', requireAuth, serveReactApp);
+app.get('/dashboard/*', requireAuth, serveReactApp);
 app.get('/sessions', requireAuth, serveReactApp);
 app.get('/add', requireAuth, serveReactApp);
 app.get('/voice', requireAuth, serveReactApp);
@@ -1933,6 +1936,10 @@ app.all('/api/*', (req, res) => {
 // Catch-all SPA route
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api/') || req.path.startsWith('/auth/')) return next();
+  // Do not serve index.html for missing static files (which causes blank screens on script load failure)
+  if (path.extname(req.path)) {
+    return res.status(404).send('Asset not found');
+  }
   serveReactApp(req, res);
 });
 

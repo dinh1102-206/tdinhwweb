@@ -34,7 +34,9 @@ jobs:
         run: npm ci
 
       - name: Build Vite Production Assets
-        run: npm run build
+        run: |
+          npm run build
+          cp ./public/dist/index.html ./public/dist/404.html
 
       - name: Setup Pages Configuration
         uses: actions/configure-pages@v4
