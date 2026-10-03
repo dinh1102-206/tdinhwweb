@@ -248,7 +248,7 @@ export default function App() {
       {/* View Switcher */}
       {activeView === 'landing' || !user ? (
         <>
-          <Hero onGetStarted={() => handleSelectView('dashboard')} />
+          <Hero user={user} onGetStarted={() => handleSelectView('dashboard')} />
           <RpcShowcaseSection onGetStarted={() => handleSelectView('dashboard', 'status')} />
           <PartnerServersSection onNavigateAdmin={() => handleSelectView('dashboard', 'admin')} />
           <Features onNavigate={(view) => handleSelectView(view)} />

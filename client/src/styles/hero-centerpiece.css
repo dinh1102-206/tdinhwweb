@@ -3,6 +3,26 @@
    Dùng chung với winter-polish.css (biến --accent-cyan, --ease đã có sẵn)
    ========================================================================== */
 
+.hero-section-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 95px 4% 60px;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .hero-section-container {
+    padding: 70px 10px 40px;
+    min-height: auto;
+  }
+}
+
 .hero-rig {
   display: grid;
   grid-template-columns: 1fr 1.15fr 1fr;
@@ -183,15 +203,38 @@
 }
 
 @media (max-width: 980px) {
-  .hero-rig { grid-template-columns: 1fr; text-align: center; padding: 0 20px; }
+  .hero-rig { grid-template-columns: 1fr; text-align: center; padding: 0 16px; gap: 24px; }
   .hero-brand { text-align: center; }
-  .hero-brand p { margin-inline: auto; }
+  .hero-brand h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.25; }
+  .hero-brand p { margin-inline: auto; font-size: 14px; max-width: 520px; }
   .hero-brand .hero-cta-row { justify-content: center; }
-  .side-fan { display: none; }           /* ẩn trên mobile, giữ đúng 1 tiêu điểm */
-  .char-stage { height: 420px; }
-  .char-figure { height: 310px; }
-  .char-figure img { max-height: 310px; }
+  .side-fan { display: none; }           /* ẩn trên mobile, giữ đúng 1 tiêu điểm nhân vật */
+  .char-stage { height: 380px; }
+  .char-figure { height: 280px; }
+  .char-figure img { max-height: 280px; }
+  .char-ring { width: 180px; height: 48px; bottom: 60px; }
+  .char-sparks span { bottom: 62px; }
+  .char-cta { font-size: 13px; padding: 11px 22px; margin-top: 12px; }
 }
+
+@media (max-width: 640px) {
+  .hero-rig { padding: 0 10px; gap: 16px; }
+  .hero-brand h1 { font-size: 24px; margin-bottom: 12px; }
+  .hero-brand p { font-size: 13px; line-height: 1.5; margin-bottom: 16px; }
+  .char-stage { height: 320px; }
+  .char-figure { height: 230px; }
+  .char-figure img { max-height: 230px; }
+  .char-ring { width: 150px; height: 40px; bottom: 52px; }
+  .char-sparks span { bottom: 55px; }
+  .char-cta { font-size: 12.5px; padding: 9px 18px; margin-top: 8px; }
+  .char-hotspot-beacon { width: 20px; height: 20px; }
+  .char-hotspot-core { width: 7px; height: 7px; }
+  .char-hotspot-tooltip { min-width: 145px; padding: 7px 10px; font-size: 11px; }
+  .hotspot-chip { font-size: 9px; }
+  .hotspot-title { font-size: 11px; }
+  .hotspot-desc { font-size: 9.5px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .char-glow, .char-figure, .char-ring::before, .char-sparks span, .char-cta { animation: none; }
 }

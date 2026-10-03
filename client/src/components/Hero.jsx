@@ -18,7 +18,7 @@ import HeroCenterpiece from './HeroCenterpiece';
 import ProfileStage3D from './ProfileStage3D';
 import { resolveBackendUrl } from '../utils/backendConfig';
 
-export default function Hero({ onGetStarted }) {
+export default function Hero({ user, onGetStarted }) {
   // Active stage profile index (0: td!102 | 1: M A V | 2: Spotify)
   const [activeProfile, setActiveProfile] = useState(1);
   const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
@@ -98,19 +98,7 @@ export default function Hero({ onGetStarted }) {
   ];
 
   return (
-    <section 
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        padding: '110px 4% 80px',
-        position: 'relative',
-        overflow: 'hidden'
-      }}
-    >
+    <section className="hero-section-container">
       {/* Sweeping Volumetric Light Beam Ray */}
       <div className="sunbeam-ray" />
 
@@ -162,7 +150,9 @@ export default function Hero({ onGetStarted }) {
       <HeroCenterpiece 
         sideProfiles={profiles} 
         characterImg="/showcase/tdin-character.png" 
-        onCta={onGetStarted} 
+        ctaLabel={user ? "Vào Bảng Điều Khiển" : "Đăng nhập Discord"}
+        ctaHref={user ? "#" : resolveBackendUrl('/auth/discord')}
+        onCta={user ? onGetStarted : undefined}
       />
 
       {/* ========================================================
@@ -172,99 +162,96 @@ export default function Hero({ onGetStarted }) {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: '20px',
+        gap: '16px',
         position: 'relative',
         zIndex: 10,
-        marginTop: '24px'
+        marginTop: '20px',
+        width: '100%',
+        maxWidth: '560px'
       }}>
         {/* Floating Action Pill Bar */}
         <div style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '12px',
+          gap: '10px',
           flexWrap: 'wrap',
           justifyContent: 'center',
-          padding: '8px 12px',
+          padding: '6px 12px',
           borderRadius: '9999px',
-          background: 'rgba(15, 23, 42, 0.8)',
+          background: 'rgba(15, 23, 42, 0.85)',
           border: '1px solid rgba(255, 255, 255, 0.16)',
           boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
           backdropFilter: 'blur(20px)'
         }}>
-          <button 
-            type="button"
-            onClick={onGetStarted}
-            className="btn-glow-primary"
-            style={{ 
-              padding: '12px 28px', 
-              fontSize: '13.5px', 
-              fontWeight: 700,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              cursor: 'pointer'
-            }}
-          >
-            <span>Bắt đầu miễn phí</span>
-            <ArrowRight size={14} />
-          </button>
-
-          <button 
-            type="button"
-            onClick={onGetStarted}
-            className="btn-glow-ghost"
-            style={{ 
-              padding: '12px 22px', 
-              fontSize: '13.5px', 
-              fontWeight: 600,
-              cursor: 'pointer'
-            }}
-          >
-            <span>Bảng Điều Khiển</span>
-          </button>
-
-          <a 
-            href={resolveBackendUrl('/auth/discord')} 
-            className="btn-neya-discord"
-            style={{ 
-              padding: '12px 22px', 
-              fontSize: '13.5px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              textDecoration: 'none'
-            }}
-          >
-            <svg width="15" height="12" viewBox="0 0 127.14 96.36" fill="currentColor">
-              <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,45.91,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,45.91,96.12,53,91.08,65.69,84.69,65.69Z"/>
-            </svg>
-            <span>Login Discord</span>
-          </a>
+          {user ? (
+            /* ĐÃ ĐĂNG NHẬP: CHỈ 1 NÚT VÀO BẢNG ĐIỀU KHIỂN DUY NHẤT */
+            <button 
+              type="button"
+              onClick={onGetStarted}
+              className="btn-glow-primary"
+              style={{ 
+                padding: '11px 26px', 
+                fontSize: '13.5px', 
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                cursor: 'pointer'
+              }}
+            >
+              <span>Vào Bảng Điều Khiển</span>
+              <ArrowRight size={14} />
+            </button>
+          ) : (
+            /* CHƯA ĐĂNG NHẬP: 1 NÚT DUY NHẤT LOGIN DISCORD */
+            <a 
+              href={resolveBackendUrl('/auth/discord')} 
+              className="btn-glow-primary"
+              style={{ 
+                padding: '11px 26px', 
+                fontSize: '13.5px',
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                textDecoration: 'none',
+                cursor: 'pointer'
+              }}
+            >
+              <svg width="15" height="12" viewBox="0 0 127.14 96.36" fill="currentColor">
+                <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,45.91,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,45.91,96.12,53,91.08,65.69,84.69,65.69Z"/>
+              </svg>
+              <span>Đăng nhập Discord</span>
+              <ArrowRight size={14} />
+            </a>
+          )}
         </div>
 
         {/* Live Counters */}
         <div style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '20px',
+          justifyContent: 'center',
+          gap: '14px',
+          flexWrap: 'wrap',
           fontSize: '12px',
           fontFamily: 'var(--font-mono)',
           color: '#94a3b8'
         }}>
           <div>
-            <strong style={{ color: '#ffffff', fontSize: '15px' }}>
+            <strong style={{ color: '#ffffff', fontSize: '14px' }}>
               {(stats.totalUsers || 1734).toLocaleString()}
             </strong> Thành Viên
           </div>
           <span>•</span>
           <div>
-            <strong style={{ color: '#ffffff', fontSize: '15px' }}>
+            <strong style={{ color: '#ffffff', fontSize: '14px' }}>
               {(stats.activeVoiceSessions || 54).toLocaleString()}
             </strong> Voice 24/7
           </div>
           <span>•</span>
           <div>
-            <strong style={{ color: '#ffffff', fontSize: '15px' }}>
+            <strong style={{ color: '#ffffff', fontSize: '14px' }}>
               {(stats.totalTokens || 2379).toLocaleString()}
             </strong> Kho Tokens
           </div>
