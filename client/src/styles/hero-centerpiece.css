@@ -131,17 +131,56 @@
 /* ---------------- Cột phải: dàn profile xéo (tĩnh, nhẹ) ---------------- */
 .side-fan { position: relative; height: 420px; }
 .side-fan .fan-card {
-  position: absolute; width: 190px; left: 50%; top: 50%;
+  position: absolute; width: 195px; left: 50%; top: 50%;
   border-radius: 18px; overflow: hidden; background: #090b10;
-  box-shadow: 0 24px 50px -16px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 20px 45px -14px rgba(0, 0, 0, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: transform 0.35s var(--ease), filter 0.35s;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s, border-color 0.3s, box-shadow 0.3s;
+  cursor: pointer;
+  will-change: transform;
 }
-.side-fan .fan-card img { width: 100%; display: block; }
-.side-fan .fan-card:nth-child(1) { transform: translate(-50%, -62%) rotate(-9deg) translateX(-40px); z-index: 1; filter: brightness(0.65); }
-.side-fan .fan-card:nth-child(2) { transform: translate(-50%, -50%) rotate(-2deg); z-index: 3; }
-.side-fan .fan-card:nth-child(3) { transform: translate(-50%, -36%) rotate(7deg) translateX(46px); z-index: 2; filter: brightness(0.75); }
-.side-fan .fan-card:hover { transform: translate(-50%, -52%) rotate(0deg) scale(1.05); z-index: 5; filter: none; }
+.side-fan .fan-card img { width: 100%; display: block; pointer-events: none; }
+
+.side-fan .fan-card:nth-child(1) {
+  transform: translate(calc(-50% - 40px), -62%) rotate(-9deg);
+  z-index: 1;
+  filter: brightness(0.68);
+}
+.side-fan .fan-card:nth-child(2) {
+  transform: translate(-50%, -50%) rotate(-2deg);
+  z-index: 3;
+  filter: brightness(0.95);
+}
+.side-fan .fan-card:nth-child(3) {
+  transform: translate(calc(-50% + 46px), -36%) rotate(7deg);
+  z-index: 2;
+  filter: brightness(0.75);
+}
+
+/* Hover mượt mà theo đúng trục & hướng xoay của từng card, triệt tiêu 100% hiện tượng giật rung */
+.side-fan .fan-card:nth-child(1):hover {
+  transform: translate(calc(-50% - 46px), -68%) rotate(-10deg) scale(1.05);
+  z-index: 6;
+  filter: brightness(1.05);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.9), 0 0 25px rgba(56, 189, 248, 0.25);
+}
+
+.side-fan .fan-card:nth-child(2):hover {
+  transform: translate(-50%, -56%) rotate(-2deg) scale(1.06);
+  z-index: 6;
+  filter: brightness(1.08);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.9), 0 0 25px rgba(56, 189, 248, 0.25);
+}
+
+.side-fan .fan-card:nth-child(3):hover {
+  transform: translate(calc(-50% + 50px), -42%) rotate(8deg) scale(1.05);
+  z-index: 6;
+  filter: brightness(1.05);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 25px 50px -10px rgba(0, 0, 0, 0.9), 0 0 25px rgba(56, 189, 248, 0.25);
+}
 
 @media (max-width: 980px) {
   .hero-rig { grid-template-columns: 1fr; text-align: center; padding: 0 20px; }
