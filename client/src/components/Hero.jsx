@@ -102,21 +102,6 @@ export default function Hero({ user, onGetStarted }) {
       {/* Sweeping Volumetric Light Beam Ray */}
       <div className="sunbeam-ray" />
 
-      {/* Floating Center Stage Ambient Spotlight */}
-      <div style={{
-        position: 'absolute',
-        top: '15%',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        width: '800px',
-        height: '600px',
-        borderRadius: '50%',
-        background: 'radial-gradient(ellipse, rgba(56, 189, 248, 0.22) 0%, rgba(14, 165, 233, 0.08) 45%, transparent 70%)',
-        filter: 'blur(90px)',
-        pointerEvents: 'none',
-        zIndex: 0
-      }} />
-
       {/* ========================================================
           TOP TELEMETRY CAPSULE (HUD STATUS)
          ======================================================== */}
@@ -126,9 +111,9 @@ export default function Hero({ user, onGetStarted }) {
         gap: '12px',
         padding: '6px 18px',
         borderRadius: '9999px',
-        background: 'rgba(11, 17, 28, 0.82)',
-        border: '1px solid rgba(56, 189, 248, 0.25)',
-        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.55), 0 0 15px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
+        background: 'rgba(10, 10, 13, 0.85)',
+        border: '1px solid rgba(255, 255, 255, 0.10)',
+        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.65)',
         backdropFilter: 'blur(16px)',
         fontSize: '12px',
         color: '#e2e8f0',
@@ -137,14 +122,14 @@ export default function Hero({ user, onGetStarted }) {
         position: 'relative',
         zIndex: 2
       }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#38bdf8', fontWeight: 700 }}>
-          <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#38bdf8', boxShadow: '0 0 8px #38bdf8', animation: 'livePulse 1.8s infinite' }} />
+        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ffffff', fontWeight: 700 }}>
+          <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 8px #10b981', animation: 'livePulse 1.8s infinite' }} />
           LIVE DISCORD CLOUD
         </span>
         <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>•</span>
         <span>LATENCY 34ms</span>
         <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>•</span>
-        <span style={{ color: '#fbbf24', fontWeight: 600 }}>2,379 TOKENS SYNC</span>
+        <span style={{ color: '#ffffff', fontWeight: 600 }}>2,379 TOKENS SYNC</span>
       </div>
 
       <HeroCenterpiece 
@@ -178,9 +163,9 @@ export default function Hero({ user, onGetStarted }) {
           justifyContent: 'center',
           padding: '6px 12px',
           borderRadius: '9999px',
-          background: 'rgba(15, 23, 42, 0.85)',
-          border: '1px solid rgba(255, 255, 255, 0.16)',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+          background: 'rgba(10, 10, 13, 0.88)',
+          border: '1px solid rgba(255, 255, 255, 0.10)',
+          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.7)',
           backdropFilter: 'blur(20px)'
         }}>
           {/* Nút 1: Bắt đầu miễn phí - Luôn có sẵn */}

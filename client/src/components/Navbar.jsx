@@ -56,10 +56,10 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
             alignItems: 'center',
             justifyContent: 'center'
           }}>
-            <Terminal size={12} color="#38bdf8" />
+            <Terminal size={12} color="#ffffff" />
           </div>
           <span style={{ fontWeight: 700, fontSize: '14px', letterSpacing: '-0.02em', color: '#f8fafc' }}>
-            tdintasked<span style={{ color: '#38bdf8' }}>.</span>
+            tdintasked<span style={{ color: '#ffffff' }}>.</span>
           </span>
         </div>
       </div>

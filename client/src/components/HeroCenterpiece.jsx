@@ -11,7 +11,7 @@ export default function HeroCenterpiece({
   brandTag = 'TDINTASKED // 24-7 PRESENCE',
   title = 'Biến profile của bạn thành nơi trưng bày sở thích',
   description = 'Hạ tầng đám mây giữ kết nối voice channel vĩnh cửu, giả lập Rich Presence đa nền tảng.',
-  accentColor = '#38bdf8',
+  accentColor = '#ffffff',
   characterImg,
   ctaHref = '#',
   ctaLabel = 'Đăng nhập Discord',
@@ -23,13 +23,11 @@ export default function HeroCenterpiece({
   const [activeHotspot, setActiveHotspot] = useState(null);
   const [shockwaves, setShockwaves] = useState([]);
 
-  // Hệ màu Neon có thể xoay vòng khi click vào nhân vật
+  // Hệ màu tối giản Titan / Slate
   const neonPalettes = [
-    { color: '#38bdf8', name: 'Glacier Blue' },
-    { color: '#a855f7', name: 'Phantom Purple' },
-    { color: '#10b981', name: 'Matrix Emerald' },
-    { color: '#f59e0b', name: 'Cyber Amber' },
-    { color: '#f43f5e', name: 'Neon Crimson' }
+    { color: '#ffffff', name: 'Titanium White' },
+    { color: '#cbd5e1', name: 'Silver Slate' },
+    { color: '#94a3b8', name: 'Graphite' }
   ];
 
   // Phát âm thanh synth khoa học viễn tưởng siêu nhẹ bằng Web Audio API

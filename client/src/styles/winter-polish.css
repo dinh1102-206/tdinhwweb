@@ -1,183 +1,383 @@
 /* ==========================================================================
-   WINTER POLISH — import SAU neya-theme.css (giữ nguyên toàn bộ tên class cũ)
-   Mục tiêu: 1 màu nhấn, ánh sáng có hướng (đèn từ trên xuống), bớt neon lung tung
+   WINTER DARK MINIMALIST POLISH
+   UI đen đơn giản, thanh lịch, cả trong lẫn ngoài, không màu mè chói mắt.
+   Giữ video nền mượt mà với tông tối dịu mắt cả ở Landing Page lẫn Dashboard.
    ========================================================================== */
 
 :root {
-  --accent-blue: #38bdf8;          /* trước đây bị thiếu -> badge mất màu */
-  --accent-purple: #a78bfa;
-  --bg-card: rgba(12, 18, 32, 0.62);
-  --edge-hi: rgba(255, 255, 255, 0.14);
+  --bg-app: transparent;
+  --bg-surface: rgba(12, 12, 15, 0.82);
+  --bg-card: rgba(13, 13, 16, 0.78);
+  --bg-card-hover: rgba(20, 20, 24, 0.88);
+  --bg-header: rgba(7, 7, 9, 0.86);
+  --bg-sidebar: rgba(8, 8, 10, 0.88);
+  --bg-input: rgba(12, 12, 15, 0.88);
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-focus: rgba(255, 255, 255, 0.35);
+  --edge-hi: rgba(255, 255, 255, 0.12);
+
+  --text-primary: #ffffff;
+  --text-secondary: #cbd5e1;
+  --text-tertiary: #94a3b8;
+  --text-muted: #64748b;
+
+  --accent-titanium: #ffffff;
+  --accent-cyan: #ffffff;
+  --accent-blue: #cbd5e1;
+  --accent-purple: #cbd5e1;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 48px; --space-5: 96px;
 }
 
-/* ---------- Nền: video tối + chóp sáng từ đỉnh + lưới chấm + hạt nhiễu ---------- */
-.app-bg-video { filter: brightness(0.42) saturate(1.1) contrast(1.1); }
+/* ==========================================================================
+   1. NỀN VIDEO TỐI DỊU MẮT — GIỮ VIDEO CẢ TRONG LẪN NGOÀI
+   ========================================================================== */
+.app-bg-video,
+.app-bg-video-dashboard {
+  filter: brightness(0.24) contrast(1.05) saturate(0.8) !important;
+}
 
-.app-bg-overlay {
-  background:
-    radial-gradient(70% 45% at 50% -5%, rgba(120, 200, 255, 0.22), transparent 70%),
-    radial-gradient(50% 40% at 88% 62%, rgba(124, 92, 255, 0.10), transparent 70%),
-    linear-gradient(180deg, rgba(4, 7, 13, 0.55), rgba(4, 7, 13, 0.88) 60%, #04070d);
+.app-bg-overlay,
+.app-bg-overlay.dashboard-overlay {
+  position: absolute;
+  inset: 0;
+  background: 
+    linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.38) 35%, rgba(0, 0, 0, 0.80) 100%),
+    radial-gradient(ellipse 95% 75% at 50% 50%, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.82) 100%) !important;
+  pointer-events: none;
+  z-index: 1;
 }
 
 body::before {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) !important;
+  background-size: 28px 28px !important;
   -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%);
-          mask-image: linear-gradient(180deg, #000, transparent 85%);
+  mask-image: linear-gradient(180deg, #000, transparent 85%);
 }
 
-body::after {                                   /* film grain, không cần file ảnh */
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: 0.05;
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.sunbeam-ray { opacity: 0.45; mix-blend-mode: screen; }
+/* Loại bỏ hoàn toàn các dải đèn quét màu mè gây chói */
+.sunbeam-ray {
+  display: none !important;
+}
 
-/* ---------- Cho phép bôi đen / copy chữ (trước đó cấm toàn trang) ---------- */
+.avatar-halo-ring {
+  background: rgba(255, 255, 255, 0.12) !important;
+  filter: none !important;
+  animation: none !important;
+}
+
+.cyber-breathing-panel {
+  animation: none !important;
+}
+
+/* Cho phép copy chữ */
 * { user-select: auto; -webkit-user-select: auto; }
 button, .btn-neya, .btn-glow-primary, .btn-glow-ghost, .btn-neya-discord,
 .sidebar-nav-item, .segmented-btn, .ps-stage { user-select: none; -webkit-user-select: none; }
 
-::selection { background: rgba(56, 189, 248, 0.35); color: #fff; }
-:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; border-radius: 6px; }
+::selection { background: rgba(255, 255, 255, 0.22); color: #fff; }
+:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; border-radius: 6px; }
 h1, h2 { text-wrap: balance; }
 
-/* ---------- Card kính có ánh sáng: cạnh trên sáng, cạnh dưới tối, bóng 3 tầng ---------- */
-.glass-panel, .stat-card-glow, .cockpit-telemetry-hud {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0) 38%),
-    var(--bg-card);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 0 var(--edge-hi),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-    0 1px 2px rgba(0, 0, 0, 0.5),
-    0 12px 32px -8px rgba(0, 0, 0, 0.65),
-    0 32px 64px -24px rgba(0, 0, 0, 0.6);
+/* ==========================================================================
+   2. CARD KÍNH ĐEN ĐƠN GIẢN, TỐI GIẢN
+   ========================================================================== */
+.glass-panel, 
+.stat-card-glow, 
+.cockpit-telemetry-hud,
+.card-neya,
+.titanium-feature-card,
+.pricing-card {
+  background: rgba(12, 12, 15, 0.78) !important;
+  backdrop-filter: blur(20px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(130%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 30px -10px rgba(0, 0, 0, 0.85) !important;
 }
-.glass-panel:hover, .stat-card-glow:hover {
-  border-color: rgba(56, 189, 248, 0.35);
+
+.glass-panel:hover, 
+.stat-card-glow:hover,
+.titanium-feature-card:hover,
+.pricing-card:hover {
+  border-color: rgba(255, 255, 255, 0.20) !important;
+  background: rgba(18, 18, 22, 0.85) !important;
   transform: translateY(-2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-    0 18px 40px -10px rgba(0, 0, 0, 0.75),
-    0 0 40px -12px rgba(56, 189, 248, 0.35);
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 40px -10px rgba(0, 0, 0, 0.95) !important;
 }
-
-/* ---------- Nút: nổi khối, có viền sáng trên, nhấn thì lún xuống ---------- */
-.btn-neya-primary, .btn-glow-primary {
-  background: linear-gradient(180deg, #67ccfc 0%, #1d9bd8 100%);
-  color: #04121c; font-weight: 700;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.15),
-    0 8px 24px -6px rgba(56, 189, 248, 0.55);
-  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), filter 0.2s;
-}
-.btn-neya-primary:hover, .btn-glow-primary:hover {
-  transform: translateY(-2px); filter: brightness(1.08);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 0 rgba(0,0,0,.15), 0 14px 32px -6px rgba(56,189,248,.7);
-}
-.btn-neya-primary:active, .btn-glow-primary:active { transform: translateY(1px); filter: brightness(.95); }
-
-.btn-neya-ghost, .btn-glow-ghost, .btn-ghost {
-  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  transition: transform 0.2s var(--ease), border-color 0.2s;
-}
-.btn-neya-ghost:hover, .btn-glow-ghost:hover, .btn-ghost:hover { transform: translateY(-2px); border-color: rgba(56,189,248,.5); }
-
-.neya-input, .neya-select, .neya-textarea, .input-neya {
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-.neya-input:focus, .neya-select:focus, .neya-textarea:focus, .input-neya:focus {
-  border-color: var(--accent-cyan);
-  box-shadow: inset 0 2px 6px rgba(0,0,0,.45), 0 0 0 3px rgba(56,189,248,.18);
-}
-
-/* Bỏ nhịp "lơ lửng" của cả khối stage cũ (stage mới tự có chuyển động) */
-.center-stage-deck { animation: none; }
 
 /* ==========================================================================
-   PROFILE STAGE 3D — dùng cùng ProfileStage3D.jsx
+   3. NÚT BẤM TỐI GIẢN TRẮNG ĐEN CAO CẤP
    ========================================================================== */
-.ps-wrap { position: relative; width: 100%; max-width: 920px; margin: 0 auto 36px; z-index: 5; }
-
-.ps-stage {
-  --lx: 50%; --ly: 22%;                        /* vị trí "đèn" theo chuột */
-  position: relative; height: 520px;
-  perspective: 1400px; perspective-origin: 50% 36%;
-  touch-action: pan-y; cursor: grab;
+.btn-neya-primary, 
+.btn-glow-primary {
+  background: #f8fafc !important;
+  color: #09090b !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s;
 }
-.ps-stage:active { cursor: grabbing; }
 
-.ps-light {                                    /* vũng sáng sau lưng, như đèn spotlight */
-  position: absolute; left: 50%; top: -8%; width: 72%; height: 78%;
-  transform: translateX(-50%); pointer-events: none; filter: blur(34px);
-  background: radial-gradient(closest-side, rgba(190, 228, 255, 0.30), transparent);
+.btn-neya-primary:hover, 
+.btn-glow-primary:hover {
+  background: #ffffff !important;
+  color: #000000 !important;
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65) !important;
+  filter: none !important;
+}
+
+.btn-neya-primary:active, 
+.btn-glow-primary:active {
+  transform: translateY(1px);
+  background: #e2e8f0 !important;
+}
+
+/* Nút phụ Ghost */
+.btn-neya-ghost, 
+.btn-glow-ghost, 
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: none !important;
+  transition: transform 0.2s var(--ease), border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.btn-neya-ghost:hover, 
+.btn-glow-ghost:hover, 
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+  transform: translateY(-1.5px);
+}
+
+/* Nút Discord */
+.btn-neya-discord {
+  background: #5865F2 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4) !important;
+}
+
+.btn-neya-discord:hover {
+  background: #4752c4 !important;
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* ==========================================================================
+   4. Ô NHẬP LIỆU (INPUTS, SELECTS, TEXTAREAS)
+   ========================================================================== */
+.neya-input, 
+.neya-select, 
+.neya-textarea, 
+.input-neya {
+  background: rgba(10, 10, 13, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  color: #ffffff !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6) !important;
+}
+
+.neya-input:focus, 
+.neya-select:focus, 
+.neya-textarea:focus, 
+.input-neya:focus {
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ==========================================================================
+   5. SIDEBAR BẢNG ĐIỀU KHIỂN (TRONG DASHBOARD)
+   ========================================================================== */
+.dashboard-sidebar {
+  background: rgba(8, 8, 10, 0.86) !important;
+  backdrop-filter: blur(28px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 10px 0 35px rgba(0, 0, 0, 0.65) !important;
+}
+
+.sidebar-nav-item {
+  color: #94a3b8 !important;
+  border-radius: 9px !important;
+  border: 1px solid transparent !important;
+}
+
+.sidebar-nav-item:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  transform: translateX(3px) !important;
+}
+
+.sidebar-nav-item.active {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-left: 3px solid #ffffff !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+.sidebar-nav-item.active .nav-icon-box {
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   6. QUICK-NAV RIBBON TRÊN CÙNG (DASHBOARD)
+   ========================================================================== */
+.quick-nav-ribbon {
+  border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
+.quick-nav-pill {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #94a3b8 !important;
+}
+
+.quick-nav-pill:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.quick-nav-pill.active {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+   7. TOPBAR HEADER
+   ========================================================================== */
+.topbar-header {
+  background: rgba(7, 7, 9, 0.86) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+}
+
+/* ==========================================================================
+   8. COCKPIT TELEMETRY HUD & STAT CHIPS
+   ========================================================================== */
+.cockpit-telemetry-hud {
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.cockpit-telemetry-hud::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent) !important;
+}
+
+.telemetry-stat-chip {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #cbd5e1 !important;
+}
+
+.telemetry-stat-chip:hover {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* ==========================================================================
+   9. SÂN KHẤU 3D VÀ PROFILE CARDS
+   ========================================================================== */
+.ps-light {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.08), transparent) !important;
 }
 
 .ps-card {
-  --lit: 1;
-  position: absolute; left: 50%; top: 44%;
-  width: 250px; height: 390px; margin: -195px 0 0 -125px;
-  border-radius: 22px; overflow: hidden; background: #07090e;
-  will-change: transform; cursor: pointer;
-  filter: brightness(var(--lit));
-  -webkit-box-reflect: below 10px linear-gradient(transparent 60%, rgba(255, 255, 255, 0.16));
-  box-shadow:
-    0 50px 60px -24px rgba(0, 0, 0, 0.95),
-    0 0 calc(80px * var(--lit)) -12px color-mix(in srgb, var(--c) 75%, transparent);
-}
-.ps-card img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; pointer-events: none; }
-
-.ps-card::after {                              /* rim light: viền sáng ở góc trên-trái, ngả sang màu profile */
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: linear-gradient(145deg, rgba(255,255,255,.75), rgba(255,255,255,.06) 42%, var(--c) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
+  background: #09090b !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 40px 60px -20px rgba(0, 0, 0, 0.95) !important;
 }
 
-.ps-glare {                                    /* điểm phản chiếu (specular) bám theo chuột */
-  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: overlay;
-  opacity: calc(var(--lit) * 0.95);
-  background:
-    radial-gradient(circle at var(--lx) var(--ly), rgba(255,255,255,.55), rgba(255,255,255,0) 48%),
-    linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,0) 30%);
+.ps-card::after {
+  background: linear-gradient(145deg, rgba(255,255,255,.35), rgba(255,255,255,.04) 42%, rgba(255,255,255,.15) 100%) !important;
 }
 
-.ps-floor {                                    /* bóng/ánh sáng hắt xuống sàn */
-  position: absolute; left: 50%; bottom: 1%; width: 78%; height: 90px;
-  transform: translateX(-50%) rotateX(72deg); pointer-events: none; filter: blur(10px); opacity: .85;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 55%, transparent), transparent 72%);
-  transition: background .6s;
+.ps-floor {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.06), transparent 72%) !important;
 }
 
-.ps-caption { text-align: center; margin-top: 4px; }
-.ps-caption h3 { font-size: 22px; font-weight: 800; }
-.ps-caption p  { margin-top: 4px; font-size: 13px; color: var(--text-tertiary); }
+.ps-dot {
+  background: rgba(255, 255, 255, 0.2) !important;
+}
+
+.ps-dot.on {
+  background: #ffffff !important;
+}
+
 .ps-tag {
-  display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; padding: 3px 10px;
-  border-radius: 999px; font: 600 11px var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
-  color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #e2e8f0 !important;
 }
-.ps-dots { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
-.ps-dot { width: 8px; height: 8px; border-radius: 999px; border: 0; padding: 0; cursor: pointer;
-  background: rgba(255,255,255,.25); transition: width .3s var(--ease), background .3s; }
-.ps-dot.on { width: 26px; background: var(--c); }
+
+.char-glow {
+  opacity: 0.10 !important;
+  filter: blur(35px) !important;
+}
+
+.char-shockwave {
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Badges & Pills */
+.pill-badge {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #e2e8f0 !important;
+}
+
+/* Bảng Dữ Liệu (Tables) */
+.neya-table-wrapper {
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: rgba(8, 8, 10, 0.75) !important;
+}
+
+.neya-table thead th {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #a1a1aa !important;
+}
+
+.neya-table tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+.neya-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.035) !important;
+}
+
+.center-stage-deck { animation: none; }
 
 @media (max-width: 640px) {
   .ps-stage { height: 430px; }
   .ps-card { width: 200px; height: 312px; margin: -156px 0 0 -100px; }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .sunbeam-ray, .partner-marquee-track { animation: none; }
 }

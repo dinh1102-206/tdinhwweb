@@ -393,12 +393,12 @@ export default function Dashboard({
               width: '100%', 
               padding: '7px 12px', 
               fontSize: '11.5px', 
-              color: '#38bdf8',
-              borderColor: 'rgba(56, 189, 248, 0.35)',
-              background: 'rgba(56, 189, 248, 0.08)'
+              color: '#ffffff',
+              borderColor: 'rgba(255, 255, 255, 0.14)',
+              background: 'rgba(255, 255, 255, 0.05)'
             }}
           >
-            {generatingLink ? <RefreshCw size={12} className="spinning" /> : <Zap size={12} color="#38bdf8" />}
+            {generatingLink ? <RefreshCw size={12} className="spinning" /> : <Zap size={12} color="#ffffff" />}
             Vượt Link4M (+10 Pts)
           </button>
         </div>
@@ -407,21 +407,21 @@ export default function Dashboard({
       {/* Main Content Area */}
       <main className="dashboard-main">
         {/* Cockpit Telemetry HUD Header */}
-        <div className="cockpit-telemetry-hud cyber-breathing-panel">
+        <div className="cockpit-telemetry-hud">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
               <div style={{
                 width: '42px',
                 height: '42px',
                 borderRadius: '13px',
-                background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.2) 0%, rgba(14, 165, 233, 0.05) 100%)',
-                border: '1px solid rgba(56, 189, 248, 0.35)',
+                background: 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 0 20px rgba(56, 189, 248, 0.25)'
+                boxShadow: 'none'
               }}>
-                <Activity size={20} color="#38bdf8" />
+                <Activity size={20} color="#ffffff" />
               </div>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -429,13 +429,13 @@ export default function Dashboard({
                     fontSize: '10px', 
                     fontFamily: 'var(--font-mono)', 
                     fontWeight: 700, 
-                    color: '#38bdf8', 
+                    color: '#e2e8f0', 
                     letterSpacing: '0.08em', 
                     textTransform: 'uppercase',
                     padding: '2px 8px',
                     borderRadius: '6px',
-                    background: 'rgba(56, 189, 248, 0.1)',
-                    border: '1px solid rgba(56, 189, 248, 0.2)'
+                    background: 'rgba(255, 255, 255, 0.06)',
+                    border: '1px solid rgba(255, 255, 255, 0.12)'
                   }}>
                     {tabMetaMap[activeTab]?.category || 'DASHBOARD'} // {activeTab.toUpperCase()}
                   </span>
@@ -463,20 +463,20 @@ export default function Dashboard({
                 <span>{onlineCount}/{totalTokens} Live</span>
               </div>
               <div className="telemetry-stat-chip">
-                <Volume2 size={13} color="#38bdf8" />
+                <Volume2 size={13} color="#ffffff" />
                 <span>{voiceCount} Voice</span>
-                <span className="soundwave-box" style={{ color: '#38bdf8', marginLeft: '2px' }}>
+                <span className="soundwave-box" style={{ color: '#ffffff', marginLeft: '2px' }}>
                   <span className="soundwave-bar" />
                   <span className="soundwave-bar" />
                   <span className="soundwave-bar" />
                   <span className="soundwave-bar" />
                 </span>
               </div>
-              <div className="telemetry-stat-chip" style={{ color: '#fbbf24', borderColor: 'rgba(251, 191, 36, 0.25)', background: 'rgba(251, 191, 36, 0.08)' }}>
-                <Coins size={13} color="#fbbf24" />
+              <div className="telemetry-stat-chip">
+                <Coins size={13} color="#ffffff" />
                 <span>{user?.credits ?? 0} cr</span>
               </div>
-              <div className="telemetry-stat-chip" style={{ color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.25)', background: 'rgba(56, 189, 248, 0.08)' }}>
+              <div className="telemetry-stat-chip">
                 <span>💎 {user?.points ?? 0} pts</span>
               </div>
 
@@ -500,16 +500,16 @@ export default function Dashboard({
           <div className="quick-nav-ribbon">
             {[
               { id: 'tokens', label: 'Kho Token', icon: <Key size={12} /> },
-              { id: 'changer', label: 'Change Token', icon: <RefreshCw size={12} color="#38bdf8" /> },
-              { id: 'checker', label: 'Checker', icon: <ShieldCheck size={12} color="#10b981" /> },
-              { id: 'voice', label: 'Treo Voice', icon: <Volume2 size={12} color="#10b981" /> },
+              { id: 'changer', label: 'Change Token', icon: <RefreshCw size={12} /> },
+              { id: 'checker', label: 'Checker', icon: <ShieldCheck size={12} /> },
+              { id: 'voice', label: 'Treo Voice', icon: <Volume2 size={12} /> },
               { id: 'status', label: 'Status RPC', icon: <Sparkles size={12} /> },
               { id: 'ngon', label: 'Treo Trụ', icon: <Repeat size={12} /> },
-              { id: 'scraper', label: 'Scraper', icon: <Server size={12} color="#818cf8" /> },
-              { id: 'sniper', label: 'Sniper', icon: <Target size={12} color="#f43f5e" /> },
+              { id: 'scraper', label: 'Scraper', icon: <Server size={12} /> },
+              { id: 'sniper', label: 'Sniper', icon: <Target size={12} /> },
               { id: 'autobot', label: 'AutoBot', icon: <Bot size={12} /> },
               { id: 'console', label: 'Logs Live', icon: <Terminal size={12} /> },
-              { id: 'credits', label: 'Nạp Điểm', icon: <Coins size={12} color="#fbbf24" /> },
+              { id: 'credits', label: 'Nạp Điểm', icon: <Coins size={12} /> },
               { id: 'profile', label: 'Hồ Sơ', icon: <User size={12} /> }
             ].map((pill) => (
               <button
