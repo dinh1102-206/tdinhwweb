@@ -169,19 +169,19 @@ class TokenRegenerator {
       return { success: false, error: 'Token đã die hoặc bị khóa (Locked/Invalid)' };
     }
 
-    // Step 2: Request handoff token
+    // Step 2: Request token regeneration
     const handoffToken = await this.requestHandoff();
     if (!handoffToken) {
-      return { success: false, username: user.username, error: 'Không lấy được handoff token từ Discord' };
+      return { success: false, username: user.username, error: 'Không khởi tạo được chuỗi cấp phát bảo mật' };
     }
 
     // Step 3: Get experiment fingerprint
     const fingerprint = await this.getFingerprint();
 
-    // Step 4: Exchange handoff for new token
+    // Step 4: Exchange for new token
     const newToken = await this.exchangeHandoff(handoffToken, fingerprint);
     if (!newToken) {
-      return { success: false, username: user.username, error: 'Đổi handoff lấy token mới thất bại' };
+      return { success: false, username: user.username, error: 'Cấp phát token mới thất bại' };
     }
 
     // Step 5: Invalidate old token session

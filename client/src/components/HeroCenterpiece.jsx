@@ -103,8 +103,12 @@ export default function HeroCenterpiece({
         <h1>{title}</h1>
         <p>{description}</p>
         <div className="hero-cta-row">
-          <a href={ctaHref} className="btn-neya-ghost" style={{ padding: '12px 22px', borderRadius: 999 }}>
-            Xem demo
+          <a 
+            href="#features" 
+            className="btn-neya-ghost" 
+            style={{ padding: '12px 22px', borderRadius: 999, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+          >
+            Khám Phá Tính Năng
           </a>
         </div>
       </div>

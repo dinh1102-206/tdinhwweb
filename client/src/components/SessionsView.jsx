@@ -29,8 +29,8 @@ export default function SessionsView({ sessions, onRefresh }) {
 
   const handleRegenToken = async (id) => {
     const ok = await confirm({
-      title: 'Đổi Token Mới (Discord Handoff)',
-      message: 'Hệ thống sẽ dùng Discord Handoff để sinh token mới cho session này và tự động ngắt kết nối token cũ. Bạn có muốn tiếp tục?',
+      title: 'Đổi Token Mới (Cơ Chế Bảo Mật)',
+      message: 'Hệ thống sẽ tự động cấp phát chuỗi token mới cho phiên này và ngắt kết nối token cũ an toàn. Bạn có muốn tiếp tục?',
       confirmText: 'Tiếp Tục Đổi',
       cancelText: 'Huỷ Bỏ',
       danger: false
@@ -193,7 +193,7 @@ export default function SessionsView({ sessions, onRefresh }) {
                 <button
                   onClick={() => handleRegenToken(s.id)}
                   disabled={changingId === s.id}
-                  title="Tái tạo token mới an toàn qua Discord Handoff"
+                  title="Tái tạo token mới an toàn qua hệ thống Cloud"
                   className="btn-neya btn-neya-ghost"
                   style={{ padding: '8px 12px', fontSize: '12px', color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.3)', display: 'flex', alignItems: 'center', gap: '5px' }}
                 >

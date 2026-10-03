@@ -37,8 +37,7 @@ export default function TokenChangerView({ sessions = [], onRefresh }) {
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileStatus, setProfileStatus] = useState(null);
 
-  // ----------------------------------------------------
-  // REGEN TOKEN STATES (HANDOFF)
+  // REGEN TOKEN STATES (CLOUD RESET)
   // ----------------------------------------------------
   const [mode, setMode] = useState('pool');
   const [customTokens, setCustomTokens] = useState('');
@@ -158,8 +157,8 @@ export default function TokenChangerView({ sessions = [], onRefresh }) {
     }
 
     const ok = await confirm({
-      title: 'Đổi Token Mới (Discord Handoff)',
-      message: `Hệ thống sẽ thực hiện ĐỔI TOKEN MỚI (Discord Handoff Exchange) cho ${tokensToProcess.length} tài khoản. Token cũ sẽ bị ngắt kết nối và thay thế bằng Token mới. Bạn có muốn tiếp tục?`,
+      title: 'Đổi Token Mới (Secure Cloud Reset)',
+      message: `Hệ thống sẽ thực hiện ĐỔI TOKEN MỚI (Cơ chế đổi chuỗi bảo mật đám mây) cho ${tokensToProcess.length} tài khoản. Token cũ sẽ bị ngắt kết nối và thay thế bằng Token mới. Bạn có muốn tiếp tục?`,
       confirmText: 'Tiến Hành Đổi',
       cancelText: 'Huỷ Bỏ',
       danger: true
@@ -218,7 +217,7 @@ export default function TokenChangerView({ sessions = [], onRefresh }) {
             Token Changer (Đổi Tên, Đổi Avatar &amp; Tái Tạo Chuỗi Token)
           </h3>
           <p style={{ fontSize: '13px', color: '#9ba4b5', marginTop: '2px' }}>
-            Công cụ toàn diện giúp tùy biến hồ sơ Discord Token (Đổi Tên, Đổi Avatar) hoặc sinh chuỗi Token mới qua Handoff Protocol.
+            Công cụ toàn diện giúp tùy biến hồ sơ Discord Token (Đổi Tên, Đổi Avatar) hoặc sinh chuỗi Token mới bảo mật cao.
           </p>
         </div>
 
@@ -261,7 +260,7 @@ export default function TokenChangerView({ sessions = [], onRefresh }) {
               cursor: 'pointer'
             }}
           >
-            Đổi Chuỗi Token (Handoff)
+            Đổi Chuỗi Token (Cloud Reset)
           </button>
         </div>
       </div>
@@ -492,7 +491,7 @@ export default function TokenChangerView({ sessions = [], onRefresh }) {
       )}
 
       {/* ========================================================
-          TAB 2: ĐỔI CHUỖI TOKEN (HANDOFF PROTOCOL)
+          TAB 2: ĐỔI CHUỖI TOKEN (SECURE CLOUD RESET)
          ======================================================== */}
       {activeTab === 'regen' && (
         <>

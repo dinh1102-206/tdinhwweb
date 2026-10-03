@@ -182,22 +182,6 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <a 
-              href="/auth/demo"
-              className="btn-glow-ghost"
-              style={{ padding: '6px 14px', fontSize: '12px', color: '#ffffff', textDecoration: 'none' }}
-              title="Đăng nhập tài khoản Demo Root Admin"
-            >
-              <Zap size={12} color="#38bdf8" /> Demo Admin
-            </a>
-            <a 
-              href="/auth/demo-user"
-              className="btn-glow-ghost"
-              style={{ padding: '6px 14px', fontSize: '12px', color: '#d1d5db', textDecoration: 'none' }}
-              title="Đăng nhập tài khoản Thường (Test Khóa Link4M)"
-            >
-              Test Khóa Link4M
-            </a>
-            <a 
               href={resolveBackendUrl('/auth/discord')} 
               className="btn-neya-discord"
               style={{ padding: '7px 18px', fontSize: '12px', textDecoration: 'none' }}
