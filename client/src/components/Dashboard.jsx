@@ -268,7 +268,7 @@ export default function Dashboard({
 
       {/* Flush Developer Sidebar */}
       <aside 
-        className={`dashboard-sidebar ${mobileSidebarOpen ? 'open' : ''}`}
+        className={`dashboard-sidebar dark-sidebar ${mobileSidebarOpen ? 'open' : ''}`}
         onWheel={(e) => e.stopPropagation()}
       >
         <div style={{ flex: 1 }}>

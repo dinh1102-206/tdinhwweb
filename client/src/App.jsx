@@ -9,7 +9,7 @@ import PartnerServersSection from './components/PartnerServersSection';
 import { getBackendBase, setBackendBase, isHostedOnPages, resolveBackendUrl } from './utils/backendConfig';
 import { parseCurrentRoute, updateUrl } from './utils/router';
 import './styles/neya-theme.css';
-import './styles/winter-polish.css';
+import './styles/dark-theme.css';
 import './styles/hero-centerpiece.css';
 export default function App() {
   const initialRoute = parseCurrentRoute();
@@ -160,43 +160,10 @@ export default function App() {
   return (
     <div>
       {/* Cinematic Looping Ambient Video Background */}
-      <div className="app-bg-video-wrapper">
-        {/* Landing Ambient Video: Shiroko falling from sky */}
-        <video 
-          ref={videoRef}
-          autoPlay 
-          loop 
-          muted 
-          playsInline 
-          className="app-bg-video"
-          poster="/showcase/shiroko_bg_poster.png"
-          style={{
-            opacity: isDashboard ? 0 : 0.95,
-            visibility: isDashboard ? 'hidden' : 'visible'
-          }}
-        >
-          <source src="/videos/main.mp4" type="video/mp4" />
-          <source src="/main.mp4" type="video/mp4" />
-          <source src="/videos/bg_ambient_loop.mp4" type="video/mp4" />
-        </video>
-
-        {/* Dashboard Ambient Video: Shiroko in sunset sunflower field */}
-        <video 
-          ref={videoDashboardRef}
-          autoPlay 
-          loop 
-          muted 
-          playsInline 
-          className="app-bg-video app-bg-video-dashboard"
-          poster="/showcase/shiroko_bg_poster.png"
-          style={{
-            opacity: isDashboard ? 0.95 : 0,
-            visibility: isDashboard ? 'visible' : 'hidden'
-          }}
-        >
-          <source src="/videos/main2.mp4" type="video/mp4" />
-          <source src="/main2.mp4" type="video/mp4" />
-        </video>
+      <div className="app-bg-solid-wrapper">
+          {/* Simple dark background for both landing and dashboard */}
+          <div className="app-bg-solid" />
+        </div>
 
         <div className={`app-bg-overlay ${isDashboard ? 'dashboard-overlay' : ''}`} />
       </div>
