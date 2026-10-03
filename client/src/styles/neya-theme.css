@@ -191,17 +191,168 @@ h1, h2, h3, h4, h5, h6 {
   padding: 0 24px;
 }
 
-/* Flush Professional Glass Sidebar */
+/* ==========================================================================
+   FUTURISTIC FLOATING CYBER DECK LAYOUT & RICH ANIMATIONS V6.0
+   ========================================================================== */
+
+/* View Transition Stage Animation */
+@keyframes viewStageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.992);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.dashboard-view-stage {
+  animation: viewStageEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+/* Soundwave Equalizer Jumping Bars */
+@keyframes soundwaveAnim {
+  0%, 100% { height: 4px; opacity: 0.55; }
+  50% { height: 15px; opacity: 1; }
+}
+
+.soundwave-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 16px;
+}
+
+.soundwave-bar {
+  width: 2.5px;
+  border-radius: 99px;
+  background: currentColor;
+  animation: soundwaveAnim 1.2s ease-in-out infinite;
+}
+
+.soundwave-bar:nth-child(1) { animation-delay: 0.05s; }
+.soundwave-bar:nth-child(2) { animation-delay: 0.35s; height: 11px; }
+.soundwave-bar:nth-child(3) { animation-delay: 0.15s; height: 14px; }
+.soundwave-bar:nth-child(4) { animation-delay: 0.45s; height: 8px; }
+
+/* Radar Beacon Expanding Ripple */
+@keyframes beaconRipple {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.beacon-pulse-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 10px;
+}
+
+.beacon-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 10px #10b981;
+  position: relative;
+  z-index: 2;
+}
+
+.beacon-pulse-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1.5px solid #10b981;
+  animation: beaconRipple 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  z-index: 1;
+}
+
+/* Conic Rotating Avatar Halo */
+@keyframes avatarRingSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.avatar-halo-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #38bdf8, #818cf8, #f43f5e, #38bdf8);
+  animation: avatarRingSpin 5s linear infinite;
+  opacity: 0.7;
+  filter: blur(1px);
+  z-index: 0;
+}
+
+/* Shimmer Sweep Animation on Cards */
+@keyframes shimmerLight {
+  0% { transform: translateX(-150%) skewX(-20deg); }
+  100% { transform: translateX(250%) skewX(-20deg); }
+}
+
+.shimmer-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.shimmer-card:hover::after {
+  opacity: 1;
+  animation: shimmerLight 1.4s ease-in-out infinite;
+}
+
+/* Neon Gradient Breathing Aura */
+@keyframes cyberBreathingGlow {
+  0%, 100% {
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5), 0 0 20px rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.24);
+  }
+  50% {
+    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.6), 0 0 32px rgba(56, 189, 248, 0.22);
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+}
+
+.cyber-breathing-panel {
+  animation: cyberBreathingGlow 5s ease-in-out infinite;
+}
+
+/* Floating Glass Cyber Sidebar */
 .dashboard-sidebar {
   width: var(--sidebar-width);
   position: fixed;
-  top: var(--header-height);
-  bottom: 0;
-  left: 0;
-  background: var(--bg-sidebar);
-  border-right: 1px solid var(--border-subtle);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  top: calc(var(--header-height) + 14px);
+  bottom: 14px;
+  left: 16px;
+  background: rgba(8, 12, 22, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 20px;
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -209,30 +360,36 @@ h1, h2, h3, h4, h5, h6 {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 16px 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 25px rgba(56, 189, 248, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
 }
 
 .dashboard-main {
-  margin-left: var(--sidebar-width);
-  padding: 24px 32px 48px;
+  margin-left: calc(var(--sidebar-width) + 32px);
+  padding: 14px 28px 48px;
   min-height: calc(100vh - var(--header-height));
   background: transparent;
-  max-width: 1560px;
+  max-width: 1600px;
 }
 
 @media (max-width: 960px) {
   .dashboard-sidebar {
-    transform: translateX(-100%);
-    width: 260px;
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translateX(-105%);
+    width: 280px;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 0 20px 20px 0;
+    padding-top: calc(var(--header-height) + 12px);
   }
   .dashboard-sidebar.open {
     transform: translateX(0);
-    box-shadow: 16px 0 45px rgba(0, 0, 0, 0.85);
+    box-shadow: 20px 0 60px rgba(0, 0, 0, 0.95), 0 0 40px rgba(56, 189, 248, 0.2);
   }
   .dashboard-main {
     margin-left: 0;
     width: 100%;
-    padding: 16px 12px 36px;
+    padding: 12px 12px 36px;
   }
 }
 
@@ -240,7 +397,7 @@ h1, h2, h3, h4, h5, h6 {
 .sidebar-section-title {
   font-size: 10px;
   font-weight: 800;
-  color: #475569;
+  color: #64748b;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   padding: 14px 10px 6px;
@@ -249,13 +406,13 @@ h1, h2, h3, h4, h5, h6 {
   gap: 6px;
 }
 
-/* Sidebar Nav Items */
+/* Sidebar Nav Items with rich hover & active motion */
 .sidebar-nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8.5px 12px;
-  border-radius: 10px;
+  gap: 11px;
+  padding: 9px 12px;
+  border-radius: 12px;
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
@@ -263,59 +420,132 @@ h1, h2, h3, h4, h5, h6 {
   background: transparent;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   width: 100%;
   text-align: left;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
   position: relative;
+  overflow: hidden;
 }
 
 .sidebar-nav-item:hover {
   color: #ffffff;
-  background: rgba(56, 189, 248, 0.07);
-  border-color: rgba(56, 189, 248, 0.18);
-  transform: translateX(3px);
+  background: rgba(56, 189, 248, 0.09);
+  border-color: rgba(56, 189, 248, 0.24);
+  transform: translateX(5px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.sidebar-nav-item:hover .nav-icon-box {
+  transform: scale(1.14) rotate(4deg);
+  color: #38bdf8;
 }
 
 .sidebar-nav-item.active {
   color: #ffffff;
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.18) 0%, rgba(56, 189, 248, 0.02) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  border-left: 3px solid #38bdf8;
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0.04) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  border-left: 3.5px solid #38bdf8;
+  box-shadow: 0 4px 25px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   font-weight: 600;
-  text-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+}
+
+.nav-icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s;
 }
 
 /* Cockpit Telemetry HUD Header Strip */
 .cockpit-telemetry-hud {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 12px 18px;
-  border-radius: 14px;
-  background: rgba(8, 13, 24, 0.65);
-  border: 1px solid var(--border-subtle);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: rgba(8, 13, 24, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cockpit-telemetry-hud::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.4), transparent);
 }
 
 .telemetry-stat-chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 12px;
-  border-radius: 9px;
+  padding: 6px 13px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 11.5px;
   font-weight: 600;
   font-family: var(--font-mono);
   color: var(--text-secondary);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.telemetry-stat-chip:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.35);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+/* Quick Category Navigation Ribbon */
+.quick-nav-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 6px 2px 2px;
+  margin-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  scrollbar-width: none;
+}
+.quick-nav-ribbon::-webkit-scrollbar {
+  display: none;
+}
+
+.quick-nav-pill {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.quick-nav-pill:hover {
+  color: #ffffff;
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.3);
+  transform: translateY(-2px);
+}
+
+.quick-nav-pill.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.28) 0%, rgba(14, 165, 233, 0.18) 100%);
+  border-color: rgba(56, 189, 248, 0.6);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 /* High-End Glassmorphism Panels (Card Kính Mờ) */
@@ -346,21 +576,45 @@ h1, h2, h3, h4, h5, h6 {
 .stat-card-glow {
   background: rgba(10, 16, 30, 0.65);
   border: 1px solid var(--border-subtle);
-  border-radius: 16px;
+  border-radius: 18px;
   padding: 18px 22px;
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   display: flex;
   align-items: center;
   gap: 16px;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card-glow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  transform: skewX(-25deg);
+  transition: all 0.75s ease;
+  pointer-events: none;
+}
+
+.stat-card-glow:hover::before {
+  left: 140%;
 }
 
 .stat-card-glow:hover {
-  transform: translateY(-3px);
+  transform: translateY(-5px) scale(1.012);
   border-color: rgba(56, 189, 248, 0.45);
-  box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.7), 0 0 30px rgba(56, 189, 248, 0.16);
+  box-shadow: 0 18px 40px -6px rgba(0, 0, 0, 0.75), 0 0 32px rgba(56, 189, 248, 0.18);
+}
+
+.stat-card-glow:hover .stat-icon-wrapper {
+  transform: scale(1.1) rotate(4deg);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
 }
 
 .stat-icon-wrapper {
@@ -371,7 +625,7 @@ h1, h2, h3, h4, h5, h6 {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: all 0.2s ease;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Clean Badges & Micro-tags (Squircle Modern) */

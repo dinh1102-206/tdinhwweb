@@ -302,7 +302,7 @@ export default function Dashboard({
                         opacity: isLocked && activeTab !== item.id ? 0.7 : 1
                       }}
                     >
-                      <span style={{ display: 'flex', alignItems: 'center', color: activeTab === item.id ? '#38bdf8' : '#8b949e' }}>
+                      <span className="nav-icon-box" style={{ color: activeTab === item.id ? '#38bdf8' : '#8b949e' }}>
                         {item.icon}
                       </span>
                       <span style={{ flex: 1, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -347,23 +347,22 @@ export default function Dashboard({
               style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', overflow: 'hidden' }}
               title="Xem hồ sơ"
             >
-              <div style={{ position: 'relative' }}>
+              <div style={{ position: 'relative', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div className="avatar-halo-ring" />
                 <img 
                   src={user?.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} 
                   alt="Avatar" 
-                  style={{ width: '30px', height: '30px', borderRadius: '50%', border: '1.5px solid rgba(56, 189, 248, 0.4)' }}
+                  style={{ width: '30px', height: '30px', borderRadius: '50%', position: 'relative', zIndex: 1, objectFit: 'cover' }}
                 />
-                <span style={{
+                <div className="beacon-pulse-wrapper" style={{
                   position: 'absolute',
-                  bottom: '0px',
-                  right: '0px',
-                  width: '8px',
-                  height: '8px',
-                  borderRadius: '50%',
-                  background: '#10b981',
-                  border: '1.5px solid #080d18',
-                  boxShadow: '0 0 6px #10b981'
-                }} />
+                  bottom: '-1px',
+                  right: '-1px',
+                  zIndex: 3
+                }}>
+                  <span className="beacon-pulse-dot" />
+                  <span className="beacon-pulse-ring" />
+                </div>
               </div>
               <div style={{ overflow: 'hidden' }}>
                 <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#f8fafc', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -408,94 +407,140 @@ export default function Dashboard({
       {/* Main Content Area */}
       <main className="dashboard-main">
         {/* Cockpit Telemetry HUD Header */}
-        <div className="cockpit-telemetry-hud">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '11px',
-              background: 'rgba(56, 189, 248, 0.12)',
-              border: '1px solid rgba(56, 189, 248, 0.28)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 0 16px rgba(56, 189, 248, 0.2)'
-            }}>
-              <Activity size={18} color="#38bdf8" />
+        <div className="cockpit-telemetry-hud cyber-breathing-panel">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              <div style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '13px',
+                background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.2) 0%, rgba(14, 165, 233, 0.05) 100%)',
+                border: '1px solid rgba(56, 189, 248, 0.35)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 0 20px rgba(56, 189, 248, 0.25)'
+              }}>
+                <Activity size={20} color="#38bdf8" />
+              </div>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span style={{ 
+                    fontSize: '10px', 
+                    fontFamily: 'var(--font-mono)', 
+                    fontWeight: 700, 
+                    color: '#38bdf8', 
+                    letterSpacing: '0.08em', 
+                    textTransform: 'uppercase',
+                    padding: '2px 8px',
+                    borderRadius: '6px',
+                    background: 'rgba(56, 189, 248, 0.1)',
+                    border: '1px solid rgba(56, 189, 248, 0.2)'
+                  }}>
+                    {tabMetaMap[activeTab]?.category || 'DASHBOARD'} // {activeTab.toUpperCase()}
+                  </span>
+                  <span style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#64748b' }} />
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '10.5px', color: '#10b981', fontWeight: 600 }}>
+                    <span className="beacon-pulse-wrapper">
+                      <span className="beacon-pulse-dot" />
+                      <span className="beacon-pulse-ring" />
+                    </span>
+                    CLUSTER LIVE • TOKYO NODE
+                  </span>
+                </div>
+                <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#f8fafc', lineHeight: 1.2, marginTop: '4px', letterSpacing: '-0.02em' }}>
+                  {tabMetaMap[activeTab]?.label || 'Bảng Điều Khiển'}
+                </h2>
+              </div>
             </div>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ 
-                  fontSize: '10px', 
-                  fontFamily: 'var(--font-mono)', 
-                  fontWeight: 700, 
-                  color: '#38bdf8', 
-                  letterSpacing: '0.08em', 
-                  textTransform: 'uppercase' 
-                }}>
-                  {tabMetaMap[activeTab]?.category || 'DASHBOARD'} // {activeTab.toUpperCase()}
+
+            {/* Right Status Clusters */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+              <div className="telemetry-stat-chip">
+                <span className="beacon-pulse-wrapper" style={{ width: '8px', height: '8px' }}>
+                  <span className="beacon-pulse-dot" style={{ width: '6px', height: '6px' }} />
                 </span>
-                <span style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#64748b' }} />
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '10px', color: '#10b981', fontWeight: 600 }}>
-                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 8px #10b981' }} />
-                  CLUSTER ONLINE
+                <span>{onlineCount}/{totalTokens} Live</span>
+              </div>
+              <div className="telemetry-stat-chip">
+                <Volume2 size={13} color="#38bdf8" />
+                <span>{voiceCount} Voice</span>
+                <span className="soundwave-box" style={{ color: '#38bdf8', marginLeft: '2px' }}>
+                  <span className="soundwave-bar" />
+                  <span className="soundwave-bar" />
+                  <span className="soundwave-bar" />
+                  <span className="soundwave-bar" />
                 </span>
               </div>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#f8fafc', lineHeight: 1.2, marginTop: '2px' }}>
-                {tabMetaMap[activeTab]?.label || 'Bảng Điều Khiển'}
-              </h2>
+              <div className="telemetry-stat-chip" style={{ color: '#fbbf24', borderColor: 'rgba(251, 191, 36, 0.25)', background: 'rgba(251, 191, 36, 0.08)' }}>
+                <Coins size={13} color="#fbbf24" />
+                <span>{user?.credits ?? 0} cr</span>
+              </div>
+              <div className="telemetry-stat-chip" style={{ color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.25)', background: 'rgba(56, 189, 248, 0.08)' }}>
+                <span>💎 {user?.points ?? 0} pts</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  fetchSessions();
+                  fetchFeaturesStatus();
+                  if (onRefreshUser) onRefreshUser();
+                }}
+                className="btn-neya btn-neya-ghost"
+                style={{ padding: '7px 11px', borderRadius: '10px', fontSize: '11px' }}
+                title="Làm mới trạng thái cluster"
+              >
+                <RefreshCw size={13} className={loading ? 'spinning' : ''} />
+              </button>
             </div>
           </div>
 
-          {/* Right Status Clusters */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <div className="telemetry-stat-chip">
-              <span style={{ color: '#10b981' }}>●</span>
-              <span>{onlineCount}/{totalTokens} Live</span>
-            </div>
-            <div className="telemetry-stat-chip">
-              <Volume2 size={12} color="#38bdf8" />
-              <span>{voiceCount} Voice</span>
-            </div>
-            <div className="telemetry-stat-chip" style={{ color: '#fbbf24', borderColor: 'rgba(251, 191, 36, 0.25)', background: 'rgba(251, 191, 36, 0.08)' }}>
-              <Coins size={12} color="#fbbf24" />
-              <span>{user?.credits ?? 0} cr</span>
-            </div>
-            <div className="telemetry-stat-chip" style={{ color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.25)', background: 'rgba(56, 189, 248, 0.08)' }}>
-              <span>💎 {user?.points ?? 0} pts</span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                fetchSessions();
-                fetchFeaturesStatus();
-                if (onRefreshUser) onRefreshUser();
-              }}
-              className="btn-neya btn-neya-ghost"
-              style={{ padding: '6px 10px', borderRadius: '9px', fontSize: '11px' }}
-              title="Làm mới trạng thái cluster"
-            >
-              <RefreshCw size={12} className={loading ? 'spinning' : ''} />
-            </button>
+          {/* Quick Jump Navigation Ribbon */}
+          <div className="quick-nav-ribbon">
+            {[
+              { id: 'tokens', label: 'Kho Token', icon: <Key size={12} /> },
+              { id: 'voice', label: 'Treo Voice', icon: <Volume2 size={12} color="#10b981" /> },
+              { id: 'status', label: 'Status RPC', icon: <Sparkles size={12} /> },
+              { id: 'ngon', label: 'Treo Trụ', icon: <Repeat size={12} /> },
+              { id: 'scraper', label: 'Scraper', icon: <Server size={12} color="#818cf8" /> },
+              { id: 'sniper', label: 'Sniper', icon: <Target size={12} color="#f43f5e" /> },
+              { id: 'autobot', label: 'AutoBot', icon: <Bot size={12} /> },
+              { id: 'console', label: 'Logs Live', icon: <Terminal size={12} /> },
+              { id: 'credits', label: 'Nạp Điểm', icon: <Coins size={12} color="#fbbf24" /> },
+              { id: 'profile', label: 'Hồ Sơ', icon: <User size={12} /> }
+            ].map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => handleSelectTab(pill.id)}
+                className={`quick-nav-pill ${activeTab === pill.id ? 'active' : ''}`}
+              >
+                {pill.icon}
+                <span>{pill.label}</span>
+              </button>
+            ))}
           </div>
         </div>
 
-        {activeTab === 'tokens' && <TokenManagerView sessions={sessions} onRefresh={fetchSessions} />}
-        {activeTab === 'voice' && <VoiceView sessions={sessions} onRefresh={fetchSessions} />}
-        {activeTab === 'status' && renderLockedOrActiveView('status', <StatusRpcView sessions={sessions} onRefresh={fetchSessions} />)}
-        {activeTab === 'ngon' && renderLockedOrActiveView('ngon', <NgonView sessions={sessions} onRefresh={fetchSessions} />)}
-        {activeTab === 'autobot' && renderLockedOrActiveView('autobot', <AutoBotView sessions={sessions} onRefreshSessions={fetchSessions} />)}
-        {activeTab === 'checker' && renderLockedOrActiveView('checker', <TokenCheckerView sessions={sessions} />)}
-        {activeTab === 'sniper' && renderLockedOrActiveView('sniper', <UsernameSniperView />)}
-        {activeTab === 'scraper' && <ServerScraperView />}
-        {activeTab === 'console' && renderLockedOrActiveView('console', <ConsoleView sessions={sessions} />)}
-        {activeTab === 'webhook' && renderLockedOrActiveView('webhook', <WebhookView sessions={sessions} onRefreshSessions={fetchSessions} />)}
-        {activeTab === 'changer' && renderLockedOrActiveView('changer', <TokenChangerView sessions={sessions} onRefresh={fetchSessions} />)}
-        {activeTab === 'obfuscator' && renderLockedOrActiveView('obfuscator', <ObfuscatorView />)}
-        {activeTab === 'credits' && <CreditsView user={user} onRefreshUser={onRefreshUser} />}
-        {activeTab === 'profile' && <CustomerProfileView user={user} sessions={sessions} onRefreshUser={onRefreshUser} onLogout={handleLogout} />}
-        {activeTab === 'admin' && isUserAdmin && <AdminView user={user} onRefreshUser={onRefreshUser} />}
+        {/* Animated View Stage Transition Container */}
+        <div key={activeTab} className="dashboard-view-stage">
+          {activeTab === 'tokens' && <TokenManagerView sessions={sessions} onRefresh={fetchSessions} />}
+          {activeTab === 'voice' && <VoiceView sessions={sessions} onRefresh={fetchSessions} />}
+          {activeTab === 'status' && renderLockedOrActiveView('status', <StatusRpcView sessions={sessions} onRefresh={fetchSessions} />)}
+          {activeTab === 'ngon' && renderLockedOrActiveView('ngon', <NgonView sessions={sessions} onRefresh={fetchSessions} />)}
+          {activeTab === 'autobot' && renderLockedOrActiveView('autobot', <AutoBotView sessions={sessions} onRefreshSessions={fetchSessions} />)}
+          {activeTab === 'checker' && renderLockedOrActiveView('checker', <TokenCheckerView sessions={sessions} />)}
+          {activeTab === 'sniper' && renderLockedOrActiveView('sniper', <UsernameSniperView />)}
+          {activeTab === 'scraper' && <ServerScraperView />}
+          {activeTab === 'console' && renderLockedOrActiveView('console', <ConsoleView sessions={sessions} />)}
+          {activeTab === 'webhook' && renderLockedOrActiveView('webhook', <WebhookView sessions={sessions} onRefreshSessions={fetchSessions} />)}
+          {activeTab === 'changer' && renderLockedOrActiveView('changer', <TokenChangerView sessions={sessions} onRefresh={fetchSessions} />)}
+          {activeTab === 'obfuscator' && renderLockedOrActiveView('obfuscator', <ObfuscatorView />)}
+          {activeTab === 'credits' && <CreditsView user={user} onRefreshUser={onRefreshUser} />}
+          {activeTab === 'profile' && <CustomerProfileView user={user} sessions={sessions} onRefreshUser={onRefreshUser} onLogout={handleLogout} />}
+          {activeTab === 'admin' && isUserAdmin && <AdminView user={user} onRefreshUser={onRefreshUser} />}
+        </div>
       </main>
     </div>
   );
