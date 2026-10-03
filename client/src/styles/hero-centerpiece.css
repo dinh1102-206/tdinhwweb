@@ -156,3 +156,149 @@
 @media (prefers-reduced-motion: reduce) {
   .char-glow, .char-figure, .char-ring::before, .char-sparks span, .char-cta { animation: none; }
 }
+
+/* ---------------- HOTSPOTS TƯƠNG TÁC TRÊN NGƯỜI NHÂN VẬT ---------------- */
+.char-hotspot {
+  position: absolute;
+  z-index: 12;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  outline: none;
+}
+
+.char-hotspot-beacon {
+  width: 26px;
+  height: 26px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.char-hotspot-core {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 10px #ffffff, 0 0 16px var(--c, #38bdf8);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s, box-shadow 0.2s;
+}
+
+.char-hotspot-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--c, #38bdf8);
+  animation: beaconPulse 2s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+  pointer-events: none;
+}
+
+.char-hotspot:hover .char-hotspot-core,
+.char-hotspot:focus .char-hotspot-core {
+  transform: scale(1.45);
+  background: var(--c, #38bdf8);
+  box-shadow: 0 0 14px var(--c, #38bdf8), 0 0 24px #ffffff;
+}
+
+.char-hotspot:hover .char-hotspot-ring {
+  animation-duration: 1s;
+  border-color: #ffffff;
+}
+
+@keyframes beaconPulse {
+  0% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* Tooltip Hologram hiển thị khi hover hoặc click */
+.char-hotspot-tooltip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  background: rgba(7, 11, 20, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid color-mix(in srgb, var(--c, #38bdf8) 55%, transparent);
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-width: 185px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85), 0 0 25px -4px color-mix(in srgb, var(--c, #38bdf8) 40%, transparent);
+  white-space: nowrap;
+  text-align: left;
+  z-index: 20;
+}
+
+.char-hotspot:hover .char-hotspot-tooltip,
+.char-hotspot.is-active .char-hotspot-tooltip {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.char-hotspot-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px;
+  border-style: solid;
+  border-color: rgba(7, 11, 20, 0.92) transparent transparent transparent;
+}
+
+.hotspot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--c, #38bdf8);
+  letter-spacing: 0.05em;
+  margin-bottom: 3px;
+}
+
+.hotspot-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  display: block;
+}
+
+.hotspot-desc {
+  font-size: 11px;
+  color: #94a3b8;
+  display: block;
+  margin-top: 2px;
+}
+
+/* Sóng xung kích Shockwave khi click */
+.char-shockwave {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--c, #38bdf8);
+  box-shadow: 0 0 20px var(--c, #38bdf8);
+  animation: shockwaveExpand 0.65s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+  z-index: 15;
+}
+
+@keyframes shockwaveExpand {
+  0% { width: 10px; height: 10px; opacity: 1; }
+  100% { width: 340px; height: 340px; opacity: 0; }
+}
