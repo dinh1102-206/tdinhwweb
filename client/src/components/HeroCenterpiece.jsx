@@ -103,13 +103,14 @@ export default function HeroCenterpiece({
         <h1>{title}</h1>
         <p>{description}</p>
         <div className="hero-cta-row">
-          <a 
-            href="#features" 
+          <button 
+            type="button"
+            onClick={onCta}
             className="btn-neya-ghost" 
-            style={{ padding: '12px 22px', borderRadius: 999, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+            style={{ padding: '12px 24px', borderRadius: 999, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '13.5px', fontWeight: 600 }}
           >
-            Khám Phá Tính Năng
-          </a>
+            Xem demo
+          </button>
         </div>
       </div>
 
