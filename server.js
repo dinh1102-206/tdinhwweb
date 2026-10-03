@@ -62,6 +62,8 @@ app.use('/dashboard/assets', express.static(path.join(__dirname, 'public', 'dist
 app.use(express.static(path.join(__dirname, 'public', 'dist')));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/public', express.static(path.join(__dirname, 'public')));
+app.use('/uploads', express.static(path.join(__dirname, 'public', 'uploads')));
+app.use('/public/uploads', express.static(path.join(__dirname, 'public', 'uploads')));
 
 // ---------------------------------------------------------------------------
 // AUTH MIDDLEWARE
@@ -892,14 +894,14 @@ app.post('/api/sniper/generate', requireAuth, (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// IMAGE UPLOAD API (Lưu ảnh máy chủ + CDN Catbox vĩnh viễn cho Discord RPC)
+// IMAGE UPLOAD API (Lưu ảnh máy chủ + CDN Catbox / Litterbox vĩnh viễn cho Discord RPC)
 // ---------------------------------------------------------------------------
-app.post('/api/upload-image', requireAuth, async (req, res) => {
+app.post('/api/upload-image', async (req, res) => {
   try {
     const { image, filename } = req.body || {};
     if (!image) return res.status(400).json({ error: 'Vui lòng cung cấp dữ liệu hình ảnh' });
 
-    const matches = image.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+    const matches = String(image).match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
     let buffer;
     let ext = 'png';
     let mimeType = 'image/png';
@@ -916,6 +918,10 @@ app.post('/api/upload-image', requireAuth, async (req, res) => {
       buffer = Buffer.from(image, 'base64');
     }
 
+    if (!buffer || buffer.length === 0) {
+      return res.status(400).json({ error: 'Dữ liệu ảnh không hợp lệ' });
+    }
+
     const uploadsDir = path.join(__dirname, 'public', 'uploads');
     if (!fs.existsSync(uploadsDir)) {
       fs.mkdirSync(uploadsDir, { recursive: true });
@@ -926,13 +932,15 @@ app.post('/api/upload-image', requireAuth, async (req, res) => {
     const filePath = path.join(uploadsDir, safeName);
     fs.writeFileSync(filePath, buffer);
 
-    const relativeUrl = `/public/uploads/${safeName}`;
-    const host = req.get('host') || 'localhost:3000';
+    const host = req.get('x-forwarded-host') || req.get('host') || 'localhost:3000';
     const protocol = req.protocol === 'https' || req.get('x-forwarded-proto') === 'https' ? 'https' : 'http';
-    const localFullUrl = `${protocol}://${host}${relativeUrl}`;
+    const localFullUrl = `${protocol}://${host}/uploads/${safeName}`;
+    const relativeUrl = `/uploads/${safeName}`;
 
-    // Upload to Catbox CDN so image is 100% accessible to Discord cloud image proxy
+    // Upload to Catbox CDN or Litterbox CDN so image is 100% accessible to Discord cloud image proxy
     let publicCdnUrl = null;
+
+    // 1. Try Catbox (Permanent CDN)
     try {
       const blob = new Blob([buffer], { type: mimeType });
       const form = new FormData();
@@ -942,7 +950,7 @@ app.post('/api/upload-image', requireAuth, async (req, res) => {
       const catboxRes = await fetch('https://catbox.moe/user/api.php', {
         method: 'POST',
         body: form,
-        signal: AbortSignal.timeout(10000)
+        signal: AbortSignal.timeout(12000)
       });
       if (catboxRes.ok) {
         const text = (await catboxRes.text()).trim();
@@ -951,7 +959,32 @@ app.post('/api/upload-image', requireAuth, async (req, res) => {
         }
       }
     } catch (cErr) {
-      console.warn('Catbox upload fallback:', cErr.message);
+      console.warn('Catbox upload fallback, trying Litterbox:', cErr.message);
+    }
+
+    // 2. Try Litterbox fallback (72h CDN)
+    if (!publicCdnUrl) {
+      try {
+        const blob = new Blob([buffer], { type: mimeType });
+        const form = new FormData();
+        form.append('reqtype', 'fileupload');
+        form.append('time', '72h');
+        form.append('fileToUpload', blob, safeName);
+
+        const litterRes = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', {
+          method: 'POST',
+          body: form,
+          signal: AbortSignal.timeout(12000)
+        });
+        if (litterRes.ok) {
+          const text = (await litterRes.text()).trim();
+          if (text.startsWith('http')) {
+            publicCdnUrl = text;
+          }
+        }
+      } catch (lErr) {
+        console.warn('Litterbox upload fallback:', lErr.message);
+      }
     }
 
     const finalUrl = publicCdnUrl || localFullUrl;

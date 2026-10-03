@@ -36,6 +36,7 @@ import {
   X
 } from 'lucide-react';
 import { useModal } from '../context/ModalContext';
+import { resolveBackendUrl } from '../utils/backendConfig';
 
 // Huy hiệu kính VR màu xanh chuẩn Discord Gateway Identify
 function VrHeadsetBadge({ size = 18 }) {
@@ -324,45 +325,46 @@ export default function StatusRpcView({ sessions, onRefresh }) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      alert('Vui lòng chọn file hình ảnh (PNG, JPG, GIF, WebP)!');
+      toast('Vui lòng chọn file hình ảnh (PNG, JPG, GIF, WebP)!', 'error');
       return;
     }
     if (file.size > 15 * 1024 * 1024) {
-      alert('Dung lượng ảnh tối đa 15MB!');
+      toast('Dung lượng ảnh tối đa 15MB!', 'error');
       return;
     }
 
     if (targetField === 'rpcLargeImage') setUploadingLarge(true);
     else setUploadingSmall(true);
-    setStatusMsg(`Đang tải ảnh "${file.name}" lên CDN Discord...`);
+    toast(`Đang tải ảnh "${file.name}" lên CDN...`, 'info');
 
     const reader = new FileReader();
     reader.onload = async (event) => {
       try {
         const base64Data = event.target.result;
-        const res = await fetch('/api/upload-image', {
+        const uploadUrl = resolveBackendUrl('/api/upload-image');
+        const res = await fetch(uploadUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({
             image: base64Data,
             filename: file.name
           })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Tải ảnh lên thất bại');
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Tải ảnh lên thất bại');
         
         handleChange(targetField, data.url);
-        setStatusMsg(`✅ Đã tải ảnh lên CDN thành công: ${data.fileName}`);
-        setTimeout(() => setStatusMsg(''), 4000);
+        toast(`✅ Đã tải ảnh lên CDN thành công!`, 'success');
       } catch (err) {
-        setErrorMsg('Lỗi tải ảnh: ' + err.message);
+        toast('Lỗi tải ảnh: ' + err.message, 'error');
       } finally {
         if (targetField === 'rpcLargeImage') setUploadingLarge(false);
         else setUploadingSmall(false);
       }
     };
     reader.onerror = () => {
-      setErrorMsg('Không thể đọc file ảnh từ máy tính.');
+      toast('Không thể đọc file ảnh từ máy tính.', 'error');
       if (targetField === 'rpcLargeImage') setUploadingLarge(false);
       else setUploadingSmall(false);
     };
@@ -1770,29 +1772,30 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                             onChange={async (e) => {
                               const file = e.target.files?.[0];
                               if (!file) return;
-                              setStatusMsg(`Đang tải ảnh "${file.name}" lên CDN...`);
+                              toast(`Đang tải ảnh "${file.name}" lên CDN...`, 'info');
                               const reader = new FileReader();
                               reader.onload = async (ev) => {
                                 try {
-                                  const res = await fetch('/api/upload-image', {
+                                  const uploadUrl = resolveBackendUrl('/api/upload-image');
+                                  const res = await fetch(uploadUrl, {
                                     method: 'POST',
                                     headers: { 'Content-Type': 'application/json' },
+                                    credentials: 'include',
                                     body: JSON.stringify({ image: ev.target.result, filename: file.name })
                                   });
                                   const data = await res.json();
                                   if (data.ok && data.url) {
                                     const curr = String(formData.rpcImageList || '').trim();
                                     handleChange('rpcImageList', curr ? `${curr}\n${data.url}` : data.url);
-                                    setStatusMsg(`✅ Đã thêm ảnh vào danh sách đổi ảnh: ${data.fileName}`);
-                                    setTimeout(() => setStatusMsg(''), 3000);
+                                    toast(`✅ Đã thêm ảnh vào danh sách đổi ảnh!`, 'success');
                                   } else {
-                                    setErrorMsg(data.error || 'Lỗi tải ảnh');
+                                    toast(data.error || 'Lỗi tải ảnh', 'error');
                                   }
                                 } catch (err) {
-                                  setErrorMsg('Lỗi tải ảnh: ' + err.message);
+                                  toast('Lỗi tải ảnh: ' + err.message, 'error');
                                 }
                               };
-                              reader.onerror = () => setErrorMsg('Lỗi đọc file ảnh từ máy');
+                              reader.onerror = () => toast('Lỗi đọc file ảnh từ máy', 'error');
                               reader.readAsDataURL(file);
                               e.target.value = '';
                             }}
