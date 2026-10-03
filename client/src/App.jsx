@@ -10,6 +10,7 @@ import { getBackendBase, setBackendBase, isHostedOnPages, resolveBackendUrl } fr
 import { parseCurrentRoute, updateUrl } from './utils/router';
 import './styles/neya-theme.css';
 import './styles/winter-polish.css';
+import './styles/hero-centerpiece.css';
 export default function App() {
   const initialRoute = parseCurrentRoute();
   const [user, setUser] = useState(null);

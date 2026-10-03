@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Disc
 } from 'lucide-react';
+import HeroCenterpiece from './HeroCenterpiece';
 import ProfileStage3D from './ProfileStage3D';
 import { resolveBackendUrl } from '../utils/backendConfig';
 
@@ -158,47 +159,11 @@ export default function Hero({ onGetStarted }) {
         <span style={{ color: '#fbbf24', fontWeight: 600 }}>2,379 TOKENS SYNC</span>
       </div>
 
-      {/* ========================================================
-          MASSIVE CENTER HEADLINE (Full Width Impact)
-         ======================================================== */}
-      <div style={{ maxWidth: '960px', margin: '0 auto 28px', position: 'relative', zIndex: 2 }}>
-        <h1 style={{
-          fontSize: 'clamp(36px, 5vw, 68px)',
-          fontWeight: 800,
-          lineHeight: 1.15,
-          letterSpacing: '-0.035em',
-          color: '#ffffff',
-          marginBottom: '18px',
-          textShadow: '0 4px 20px rgba(0, 0, 0, 0.7)'
-        }}>
-          Biến profile của bạn <br />
-          <span style={{
-            display: 'inline-block',
-            paddingRight: '0.25em',
-            paddingBottom: '0.08em',
-            background: 'linear-gradient(135deg, #ffffff 0%, #e0f2fe 30%, #38bdf8 70%, #60a5fa 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            fontStyle: 'italic',
-            filter: 'drop-shadow(0 4px 25px rgba(56, 189, 248, 0.35))'
-          }}>
-            thành nơi trưng bày sở thích
-          </span>
-        </h1>
-
-        <p style={{
-          fontSize: 'clamp(15px, 1.8vw, 18px)',
-          color: '#cbd5e1',
-          lineHeight: 1.6,
-          maxWidth: '680px',
-          margin: '0 auto',
-          textShadow: '0 2px 10px rgba(0, 0, 0, 0.8)'
-        }}>
-          Hạ tầng đám mây giữ kết nối voice channel vĩnh cửu, giả lập Rich Presence đa nền tảng và bộ công cụ khai thác dữ liệu Discord tối tân.
-        </p>
-      </div>
-
-      <ProfileStage3D profiles={profiles} />
+      <HeroCenterpiece 
+        sideProfiles={profiles} 
+        characterImg="/showcase/tdin-character.png" 
+        onCta={onGetStarted} 
+      />
 
       {/* ========================================================
           FLOATING ACTION DOCK & TELEMETRY (Bottom Center Island)
