@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AlertTriangle, X, Server, Check } from 'lucide-react';
-import SecurityGuard from './components/SecurityGuard';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Features from './components/Features';
@@ -10,7 +9,7 @@ import PartnerServersSection from './components/PartnerServersSection';
 import { getBackendBase, setBackendBase, isHostedOnPages, resolveBackendUrl } from './utils/backendConfig';
 import { parseCurrentRoute, updateUrl } from './utils/router';
 import './styles/neya-theme.css';
-
+import './styles/winter-polish.css';
 export default function App() {
   const initialRoute = parseCurrentRoute();
   const [user, setUser] = useState(null);
@@ -159,8 +158,6 @@ export default function App() {
 
   return (
     <div>
-      <SecurityGuard />
-
       {/* Cinematic Looping Ambient Video Background */}
       <div className="app-bg-video-wrapper">
         {/* Landing Ambient Video: Shiroko falling from sky */}

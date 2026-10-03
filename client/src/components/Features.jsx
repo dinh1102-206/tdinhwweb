@@ -75,20 +75,15 @@ export default function Features({ onNavigate }) {
       </div>
 
       {/* Titanium Bento Grid */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(12, 1fr)',
-        gap: '20px'
-      }}>
+      <div className="features-bento-grid">
 
         {/* ========================================================
             BENTO CARD 1: 24/7 Persistent Voice Engine (Hero - 8 cols)
            ======================================================== */}
         <div 
           onClick={() => onNavigate('dashboard', 'voice')}
-          className="glass-panel"
+          className="glass-panel bento-span-8"
           style={{
-            gridColumn: 'span 8',
             padding: '30px',
             borderRadius: '16px',
             background: 'linear-gradient(180deg, rgba(14, 18, 27, 0.85) 0%, rgba(9, 11, 17, 0.95) 100%)',
@@ -262,9 +257,8 @@ export default function Features({ onNavigate }) {
            ======================================================== */}
         <div 
           onClick={() => onNavigate('dashboard', 'tokens')}
-          className="glass-panel"
+          className="glass-panel bento-span-4"
           style={{
-            gridColumn: 'span 4',
             padding: '26px',
             borderRadius: '16px',
             background: 'linear-gradient(180deg, rgba(14, 18, 27, 0.85) 0%, rgba(9, 11, 17, 0.95) 100%)',
@@ -374,9 +368,8 @@ export default function Features({ onNavigate }) {
            ======================================================== */}
         <div 
           onClick={() => onNavigate('dashboard', 'status')}
-          className="glass-panel"
+          className="glass-panel bento-span-4"
           style={{
-            gridColumn: 'span 4',
             padding: '26px',
             borderRadius: '16px',
             background: 'linear-gradient(180deg, rgba(14, 18, 27, 0.85) 0%, rgba(9, 11, 17, 0.95) 100%)',
@@ -454,9 +447,8 @@ export default function Features({ onNavigate }) {
            ======================================================== */}
         <div 
           onClick={() => onNavigate('dashboard', 'scraper')}
-          className="glass-panel"
+          className="glass-panel bento-span-4"
           style={{
-            gridColumn: 'span 4',
             padding: '26px',
             borderRadius: '16px',
             background: 'linear-gradient(180deg, rgba(14, 18, 27, 0.85) 0%, rgba(9, 11, 17, 0.95) 100%)',
@@ -534,9 +526,8 @@ export default function Features({ onNavigate }) {
            ======================================================== */}
         <div 
           onClick={() => onNavigate('dashboard', 'ngon')}
-          className="glass-panel"
+          className="glass-panel bento-span-4"
           style={{
-            gridColumn: 'span 4',
             padding: '26px',
             borderRadius: '16px',
             background: 'linear-gradient(180deg, rgba(14, 18, 27, 0.85) 0%, rgba(9, 11, 17, 0.95) 100%)',
@@ -614,9 +605,8 @@ export default function Features({ onNavigate }) {
            ======================================================== */}
         <div 
           onClick={() => onNavigate('dashboard', 'checker')}
-          className="glass-panel"
+          className="glass-panel bento-span-12"
           style={{
-            gridColumn: 'span 12',
             padding: '26px 30px',
             borderRadius: '16px',
             background: 'linear-gradient(180deg, rgba(14, 18, 27, 0.85) 0%, rgba(9, 11, 17, 0.95) 100%)',

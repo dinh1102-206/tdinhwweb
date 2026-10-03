@@ -42,7 +42,6 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  user-select: none;
   -webkit-user-drag: none;
 }
 
@@ -1076,3 +1075,23 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 
+
+
+/* Features Grid Responsive */
+.features-bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 20px;
+}
+.bento-span-8 { grid-column: span 8; }
+.bento-span-4 { grid-column: span 4; }
+.bento-span-12 { grid-column: span 12; }
+
+@media (max-width: 960px) {
+  .features-bento-grid {
+    grid-template-columns: 1fr;
+  }
+  .bento-span-8, .bento-span-4, .bento-span-12 {
+    grid-column: span 1;
+  }
+}
