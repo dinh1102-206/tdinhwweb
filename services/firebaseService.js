@@ -158,5 +158,136 @@ module.exports = {
   async deleteSession(sessionId) {
     if (!isFirebaseEnabled || !firestore) return null;
     await firestore.collection('sessions').doc(String(sessionId)).delete();
+  },
+
+  // -------------------------------------------------------------
+  // PARTNER SERVERS FIRESTORE STORAGE
+  // -------------------------------------------------------------
+  async getPartnerServers() {
+    if (!isFirebaseEnabled || !firestore) return null;
+    try {
+      const snap = await firestore.collection('partner_servers').orderBy('createdAt', 'desc').get();
+      if (snap.empty) {
+        // Thử tìm document dạng array partners nếu lưu nguyên mảng
+        const docSnap = await firestore.collection('system_config').doc('partners').get();
+        if (docSnap.exists) {
+          return docSnap.data().partners || [];
+        }
+        return null;
+      }
+      return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    } catch (err) {
+      console.error('[FIRESTORE] Lỗi lấy partner servers:', err.message);
+      return null;
+    }
+  },
+
+  async savePartnerServers(partnersList) {
+    if (!isFirebaseEnabled || !firestore || !Array.isArray(partnersList)) return null;
+    try {
+      const batch = firestore.batch();
+      // Lưu bản snapshot đầy đủ
+      const docRef = firestore.collection('system_config').doc('partners');
+      batch.set(docRef, { partners: partnersList, updatedAt: new Date().toISOString() });
+
+      // Lưu từng server đối tác
+      for (const p of partnersList) {
+        if (!p || !p.id) continue;
+        const ref = firestore.collection('partner_servers').doc(String(p.id));
+        batch.set(ref, {
+          name: p.name || 'Discord Server',
+          icon: p.icon || '',
+          banner: p.banner || '',
+          inviteUrl: p.inviteUrl || '',
+          memberCount: Number(p.memberCount) || 100,
+          onlineCount: Number(p.onlineCount) || 20,
+          description: p.description || '',
+          verified: Boolean(p.verified),
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      }
+      await batch.commit();
+      console.log(`[FIRESTORE] Đã đồng bộ ${partnersList.length} server đối tác lên Cloud!`);
+      return true;
+    } catch (err) {
+      console.error('[FIRESTORE] Lỗi lưu partner servers:', err.message);
+      return false;
+    }
+  },
+
+  async deletePartnerServer(id) {
+    if (!isFirebaseEnabled || !firestore || !id) return null;
+    try {
+      await firestore.collection('partner_servers').doc(String(id)).delete();
+      // Cập nhật lại doc tổng hợp
+      const docSnap = await firestore.collection('system_config').doc('partners').get();
+      if (docSnap.exists) {
+        let list = docSnap.data().partners || [];
+        list = list.filter(p => p.id !== id);
+        await firestore.collection('system_config').doc('partners').set({ partners: list, updatedAt: new Date().toISOString() });
+      }
+      return true;
+    } catch (err) {
+      console.error('[FIRESTORE] Lỗi xóa partner server:', err.message);
+      return false;
+    }
+  },
+
+  // -------------------------------------------------------------
+  // BOT VR CONFIG FIRESTORE STORAGE
+  // -------------------------------------------------------------
+  async getBotVrConfig() {
+    if (!isFirebaseEnabled || !firestore) return null;
+    try {
+      const docSnap = await firestore.collection('system_config').doc('bot_vr').get();
+      return docSnap.exists ? docSnap.data() : null;
+    } catch (err) {
+      console.error('[FIRESTORE] Lỗi đọc cấu hình bot_vr:', err.message);
+      return null;
+    }
+  },
+
+  async saveBotVrConfig(config) {
+    if (!isFirebaseEnabled || !firestore || !config) return null;
+    try {
+      await firestore.collection('system_config').doc('bot_vr').set({
+        ...config,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+      console.log('[FIRESTORE] Đã đồng bộ cấu hình Bot VR lên Cloud!');
+      return true;
+    } catch (err) {
+      console.error('[FIRESTORE] Lỗi lưu cấu hình bot_vr:', err.message);
+      return false;
+    }
+  },
+
+  // -------------------------------------------------------------
+  // SETTINGS FIRESTORE STORAGE
+  // -------------------------------------------------------------
+  async getSettings() {
+    if (!isFirebaseEnabled || !firestore) return null;
+    try {
+      const docSnap = await firestore.collection('system_config').doc('app_settings').get();
+      return docSnap.exists ? docSnap.data() : null;
+    } catch (err) {
+      console.error('[FIRESTORE] Lỗi đọc app_settings:', err.message);
+      return null;
+    }
+  },
+
+  async saveSettings(settings) {
+    if (!isFirebaseEnabled || !firestore || !settings) return null;
+    try {
+      await firestore.collection('system_config').doc('app_settings').set({
+        ...settings,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+      return true;
+    } catch (err) {
+      console.error('[FIRESTORE] Lỗi lưu app_settings:', err.message);
+      return false;
+    }
   }
 };
+

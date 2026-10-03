@@ -5,6 +5,8 @@ const path = require('path');
 const HARDCODED_BOT_TOKEN = 'MTU1MzI0NzUyOTExNjYzMTE4MQ.GFQ4lm.aIoitQbNHXt-vhEWcgio2Tr0aBFpxYu-0gW0s0';
 const CONFIG_PATH = path.join(__dirname, '..', 'data', 'bot_vr.json');
 
+const firebaseService = require('./firebaseService');
+
 class BotVrRunner {
   constructor() {
     this.ws = null;
@@ -18,7 +20,7 @@ class BotVrRunner {
     this.lastError = '';
     this.autoStart = true;
 
-    // Tự động tải cấu hình đã lưu từ file database
+    // Tự động tải cấu hình đã lưu từ file database & Cloud Firestore
     this._loadConfig();
 
     // Tự động kết nối bot nếu được bật
@@ -34,7 +36,8 @@ class BotVrRunner {
     }
   }
 
-  _loadConfig() {
+  async _loadConfig() {
+    // 1. Đọc từ local file trước
     try {
       if (fs.existsSync(CONFIG_PATH)) {
         const raw = fs.readFileSync(CONFIG_PATH, 'utf-8');
@@ -43,28 +46,62 @@ class BotVrRunner {
         if (data.status) this.status = data.status;
         if (data.customText) this.customText = data.customText;
         if (data.autoStart !== undefined) this.autoStart = Boolean(data.autoStart);
-      } else {
-        this._saveConfig();
       }
     } catch (err) {
       console.error('[BOT VR] Không thể đọc bot_vr.json:', err.message);
       this.token = HARDCODED_BOT_TOKEN;
     }
+
+    // 2. Kéo dữ liệu mới nhất từ Cloud Firestore (nếu có)
+    if (firebaseService.isFirebaseEnabled()) {
+      try {
+        const cloudConfig = await firebaseService.getBotVrConfig();
+        if (cloudConfig) {
+          if (cloudConfig.token) this.token = cloudConfig.token;
+          if (cloudConfig.status) this.status = cloudConfig.status;
+          if (cloudConfig.customText) this.customText = cloudConfig.customText;
+          if (cloudConfig.autoStart !== undefined) this.autoStart = Boolean(cloudConfig.autoStart);
+          // Ghi lại local cache
+          const dir = path.dirname(CONFIG_PATH);
+          if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+          fs.writeFileSync(CONFIG_PATH, JSON.stringify({
+            token: this.token || HARDCODED_BOT_TOKEN,
+            status: this.status,
+            customText: this.customText,
+            autoStart: this.autoStart,
+            updatedAt: new Date().toISOString()
+          }, null, 2));
+        } else {
+          // Đẩy config hiện tại lên Firestore
+          this._saveConfig();
+        }
+      } catch (e) {
+        console.error('[BOT VR] Lỗi kéo config từ Firestore:', e.message);
+      }
+    }
   }
 
   _saveConfig() {
+    const configPayload = {
+      token: this.token || HARDCODED_BOT_TOKEN,
+      status: this.status,
+      customText: this.customText,
+      autoStart: this.autoStart,
+      updatedAt: new Date().toISOString()
+    };
+
+    // 1. Ghi local file
     try {
       const dir = path.dirname(CONFIG_PATH);
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(CONFIG_PATH, JSON.stringify({
-        token: this.token || HARDCODED_BOT_TOKEN,
-        status: this.status,
-        customText: this.customText,
-        autoStart: this.autoStart,
-        updatedAt: new Date().toISOString()
-      }, null, 2));
+      fs.writeFileSync(CONFIG_PATH, JSON.stringify(configPayload, null, 2));
     } catch (err) {
       console.error('[BOT VR] Lỗi ghi bot_vr.json:', err.message);
+    }
+
+    // 2. Đồng bộ lên Cloud Firestore vĩnh viễn
+    if (firebaseService.isFirebaseEnabled()) {
+      firebaseService.saveBotVrConfig(configPayload).catch(console.error);
     }
   }
 

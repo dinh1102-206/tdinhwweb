@@ -686,6 +686,22 @@ function getPartnerServers() {
   }
 }
 
+// Tự động kéo dữ liệu đối tác từ Cloud Firestore về local cache khi khởi động
+if (firebaseService.isFirebaseEnabled()) {
+  firebaseService.getPartnerServers().then(cloudPartners => {
+    if (cloudPartners && cloudPartners.length > 0) {
+      fs.writeFileSync(PARTNERS_PATH, JSON.stringify({ partners: cloudPartners }, null, 2));
+      console.log(`[DATABASE] Đã nạp ${cloudPartners.length} server đối tác từ Cloud Firestore!`);
+    } else {
+      // Nếu cloud chưa có, đồng bộ danh sách local hiện tại lên cloud luôn
+      const local = getPartnerServers();
+      if (local.length > 0) {
+        firebaseService.savePartnerServers(local);
+      }
+    }
+  }).catch(err => console.error('[DATABASE] Lỗi kéo partner từ Firestore:', err.message));
+}
+
 function addPartnerServer(data) {
   ensureExtraDbFiles();
   const list = getPartnerServers();
@@ -702,6 +718,12 @@ function addPartnerServer(data) {
   };
   list.unshift(newServer);
   fs.writeFileSync(PARTNERS_PATH, JSON.stringify({ partners: list }, null, 2));
+
+  // Đồng bộ lên Cloud Firestore vĩnh viễn
+  if (firebaseService.isFirebaseEnabled()) {
+    firebaseService.savePartnerServers(list).catch(console.error);
+  }
+
   return newServer;
 }
 
@@ -712,6 +734,12 @@ function updatePartnerServer(id, updateData) {
   if (idx !== -1) {
     list[idx] = { ...list[idx], ...updateData };
     fs.writeFileSync(PARTNERS_PATH, JSON.stringify({ partners: list }, null, 2));
+
+    // Đồng bộ lên Cloud Firestore
+    if (firebaseService.isFirebaseEnabled()) {
+      firebaseService.savePartnerServers(list).catch(console.error);
+    }
+
     return list[idx];
   }
   return null;
@@ -722,6 +750,12 @@ function deletePartnerServer(id) {
   let list = getPartnerServers();
   list = list.filter(s => s.id !== id);
   fs.writeFileSync(PARTNERS_PATH, JSON.stringify({ partners: list }, null, 2));
+
+  // Đồng bộ xóa trên Cloud Firestore
+  if (firebaseService.isFirebaseEnabled()) {
+    firebaseService.deletePartnerServer(id).catch(console.error);
+  }
+
   return { success: true };
 }
 
