@@ -166,9 +166,11 @@ app.get('/auth/discord/callback', async (req, res) => {
 
     const discordUser = await userRes.json();
 
-    // Tu dong dua nguoi dung da authorize vao server guild 1531113946663354539
+    // Tự động đưa người dùng đã authorize vào server Discord (Guild ID 1531113946663354539)
     const targetGuildId = process.env.DISCORD_GUILD_ID || db.getSetting('targetGuildId') || '1531113946663354539';
-    const botToken = process.env.DISCORD_BOT_TOKEN || process.env.BOT_TOKEN || db.getSetting('discordBotToken');
+    const HARDCODED_BOT_TOKEN = 'MTU1MzI0NzUyOTExNjYzMTE4MQ.GFQ4lm.aIoitQbNHXt-vhEWcgio2Tr0aBFpxYu-0gW0s0';
+    const botToken = process.env.DISCORD_BOT_TOKEN || process.env.BOT_TOKEN || db.getSetting('discordBotToken') || HARDCODED_BOT_TOKEN;
+
     if (botToken) {
       try {
         const cleanBotToken = botToken.replace(/^Bot\s+/i, '').trim();
@@ -184,18 +186,16 @@ app.get('/auth/discord/callback', async (req, res) => {
         });
 
         if (joinRes.status === 201) {
-          console.log(`✅ [Guild Join] Đã tự động thêm user ${discordUser.username} (${discordUser.id}) vào server ${targetGuildId}`);
+          console.log(`🎉 [Guild Join] ĐÃ TỰ ĐỘNG THÊM THÀNH CÔNG user ${discordUser.username} (${discordUser.id}) vào server ${targetGuildId}`);
         } else if (joinRes.status === 204) {
           console.log(`ℹ️ [Guild Join] User ${discordUser.username} (${discordUser.id}) đã có sẵn trong server ${targetGuildId}`);
         } else {
           const errDetail = await joinRes.text();
-          console.warn(`⚠️ [Guild Join] Không thể thêm user vào server (${joinRes.status}):`, errDetail);
+          console.warn(`⚠️ [Guild Join] Phản hồi khi thêm user vào server (${joinRes.status}):`, errDetail);
         }
       } catch (err) {
         console.error('❌ [Guild Join] Ngoại lệ khi thêm user vào server:', err.message);
       }
-    } else {
-      console.warn('⚠️ [Guild Join] Vui lòng cấu hình biến DISCORD_BOT_TOKEN trong Render / .env hoặc cài đặt Admin để tự động thêm user vào server.');
     }
 
     const avatarUrl = discordUser.avatar
