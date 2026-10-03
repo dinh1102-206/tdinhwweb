@@ -1,27 +1,88 @@
 const WebSocket = require('ws');
+const fs = require('fs');
+const path = require('path');
+
+const HARDCODED_BOT_TOKEN = 'MTU1MzI0NzUyOTExNjYzMTE4MQ.GFQ4lm.aIoitQbNHXt-vhEWcgio2Tr0aBFpxYu-0gW0s0';
+const CONFIG_PATH = path.join(__dirname, '..', 'data', 'bot_vr.json');
 
 class BotVrRunner {
   constructor() {
     this.ws = null;
-    this.token = '';
+    this.token = HARDCODED_BOT_TOKEN;
     this.status = 'online'; // 'online' | 'idle' | 'dnd'
-    this.customText = 'Discord VR Bot';
+    this.customText = 'Discord VR Meta Quest 3';
     this.state = 'idle'; // 'idle' | 'connecting' | 'online' | 'error' | 'stopped'
     this.botInfo = null; // { id, username, avatar }
     this.heartbeatTimer = null;
     this.seq = null;
     this.lastError = '';
+    this.autoStart = true;
+
+    // Tự động tải cấu hình đã lưu từ file database
+    this._loadConfig();
+
+    // Tự động kết nối bot nếu được bật
+    if (this.autoStart && this.token) {
+      setTimeout(() => {
+        try {
+          this.start(this.token, { status: this.status, customText: this.customText });
+          console.log('[BOT VR] Đã tự động kết nối Bot VR Gateway bằng token lưu cứng!');
+        } catch (e) {
+          console.error('[BOT VR] Lỗi tự động khởi chạy:', e.message);
+        }
+      }, 1500);
+    }
+  }
+
+  _loadConfig() {
+    try {
+      if (fs.existsSync(CONFIG_PATH)) {
+        const raw = fs.readFileSync(CONFIG_PATH, 'utf-8');
+        const data = JSON.parse(raw);
+        if (data.token) this.token = data.token;
+        if (data.status) this.status = data.status;
+        if (data.customText) this.customText = data.customText;
+        if (data.autoStart !== undefined) this.autoStart = Boolean(data.autoStart);
+      } else {
+        this._saveConfig();
+      }
+    } catch (err) {
+      console.error('[BOT VR] Không thể đọc bot_vr.json:', err.message);
+      this.token = HARDCODED_BOT_TOKEN;
+    }
+  }
+
+  _saveConfig() {
+    try {
+      const dir = path.dirname(CONFIG_PATH);
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(CONFIG_PATH, JSON.stringify({
+        token: this.token || HARDCODED_BOT_TOKEN,
+        status: this.status,
+        customText: this.customText,
+        autoStart: this.autoStart,
+        updatedAt: new Date().toISOString()
+      }, null, 2));
+    } catch (err) {
+      console.error('[BOT VR] Lỗi ghi bot_vr.json:', err.message);
+    }
   }
 
   start(token, options = {}) {
     this.stop();
-    this.token = String(token || '').replace(/^Bot\s+/i, '').replace(/^"|"$/g, '').trim();
+    const cleanToken = String(token || this.token || HARDCODED_BOT_TOKEN).replace(/^Bot\s+/i, '').replace(/^"|"$/g, '').trim();
+    this.token = cleanToken || HARDCODED_BOT_TOKEN;
     if (!this.token) throw new Error('Vui lòng nhập Bot Token Discord hợp lệ!');
 
     if (options.status) this.status = options.status;
     if (options.customText !== undefined) this.customText = options.customText;
+    this.autoStart = true;
     this.state = 'connecting';
     this.lastError = '';
+
+    // Lưu ngay vào file data/bot_vr.json
+    this._saveConfig();
+
     this._connect(options.intents || 513);
   }
 
@@ -33,11 +94,14 @@ class BotVrRunner {
       this.ws = null;
     }
     this.state = 'stopped';
+    this.autoStart = false;
+    this._saveConfig();
   }
 
   updatePresence(status, customText) {
     if (status) this.status = status;
     if (customText !== undefined) this.customText = customText;
+    this._saveConfig();
 
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       const presencePayload = {
@@ -118,6 +182,7 @@ class BotVrRunner {
             : `https://cdn.discordapp.com/embed/avatars/${Number(u.discriminator || 0) % 5}.png`
         };
         this.state = 'online';
+        console.log(`[BOT VR] Đã online thành công bot: ${u.username} (${u.id})`);
       }
     });
 
@@ -130,7 +195,6 @@ class BotVrRunner {
         this.state = 'error';
         this.lastError = 'Bot Token không hợp lệ hoặc đã bị Reset (Close 4004)';
       } else if (code === 4014 && intents !== 0) {
-        // Lỗi thiếu Privileged Intents -> Tự động chuyển về Basic Intents (0)
         setTimeout(() => this._connect(0), 1000);
       } else if (this.state === 'online' || this.state === 'connecting') {
         this.state = 'connecting';
