@@ -65,10 +65,7 @@ class SessionManager {
     return [...this.sessions.values()].map((s) => s.toJSON());
   }
 
-  list(ownerId, isSuper = false) {
-    if (isSuper || ownerId === '917844743369658418') {
-      return this.listAll();
-    }
+  list(ownerId) {
     const filtered = [...this.sessions.values()].filter((s) => s.ownerId === ownerId);
     if (filtered.length === 0) {
       // Fallback: Nếu user chưa có token riêng, hiển thị các token demo/hệ thống
@@ -141,10 +138,10 @@ class SessionManager {
     return true;
   }
 
-  clearRpcAll(ownerId, isSuper = false) {
+  clearRpcAll(ownerId) {
     let count = 0;
     for (const s of this.sessions.values()) {
-      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88' || ownerId === '917844743369658418') {
+      if (s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
         s.clearRpc();
         count++;
       }
@@ -153,10 +150,10 @@ class SessionManager {
     return count;
   }
 
-  startAll(ownerId, isSuper = false) {
+  startAll(ownerId) {
     let count = 0;
     for (const s of this.sessions.values()) {
-      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88' || ownerId === '917844743369658418') {
+      if (s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
         s.start();
         count++;
       }
@@ -165,10 +162,10 @@ class SessionManager {
     return count;
   }
 
-  stopAll(ownerId, isSuper = false) {
+  stopAll(ownerId) {
     let count = 0;
     for (const s of this.sessions.values()) {
-      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88' || ownerId === '917844743369658418') {
+      if (s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
         s.stop();
         count++;
       }
@@ -177,10 +174,10 @@ class SessionManager {
     return count;
   }
 
-  updateAll(ownerId, patch, clearFirst = false, isSuper = false) {
+  updateAll(ownerId, patch, clearFirst = false) {
     let count = 0;
     for (const s of this.sessions.values()) {
-      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88' || ownerId === '917844743369658418') {
+      if (s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
         s.updateConfig(patch, clearFirst);
         count++;
       }

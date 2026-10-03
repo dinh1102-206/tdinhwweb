@@ -33,8 +33,7 @@
 /* ==========================================================================
    1. NỀN VIDEO TỐI DỊU MẮT — GIỮ VIDEO CẢ TRONG LẪN NGOÀI
    ========================================================================== */
-.app-bg-video,
-.app-bg-video-dashboard {
+.app-bg-video {
   filter: brightness(0.24) contrast(1.05) saturate(0.8) !important;
 }
 
@@ -224,7 +223,7 @@ h1, h2 { text-wrap: balance; }
   background: rgba(255, 255, 255, 0.05) !important;
   color: #ffffff !important;
   border-color: transparent !important;
-  transform: translateX(3px) !important;
+  transform: none !important;
 }
 
 .sidebar-nav-item.active {

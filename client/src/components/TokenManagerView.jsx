@@ -537,7 +537,12 @@ export default function TokenManagerView({ sessions, onRefresh }) {
                     border: '1px solid rgba(56, 189, 248, 0.18)',
                     letterSpacing: '0.02em'
                   }}>
-                    {showFullTokens ? (s.token || s.tokenPreview) : s.tokenPreview}
+                    {(() => {
+                      const t = s.token || s.tokenPreview || '';
+                      if (!t) return 'No Token';
+                      if (showFullTokens) return t;
+                      return t.length > 20 ? t.substring(0, 15) + '••••••••' + t.substring(t.length - 5) : '••••••••••••';
+                    })()}
                   </code>
                   <button 
                     type="button"
