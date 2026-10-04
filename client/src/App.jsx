@@ -9,6 +9,7 @@ import PartnerServersSection from './components/PartnerServersSection';
 import TermsOfService from './components/TermsOfService';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import Footer from './components/Footer';
+import CursorFollower from './components/CursorFollower';
 import { getBackendBase, setBackendBase, isHostedOnPages, resolveBackendUrl } from './utils/backendConfig';
 import { parseCurrentRoute, updateUrl } from './utils/router';
 import './styles/neya-theme.css';
@@ -179,6 +180,9 @@ export default function App() {
 
   return (
     <div>
+      {/* Hiệu ứng ánh sáng & hạt sao (Stardust Trail) theo con trỏ chuột */}
+      <CursorFollower />
+
       {/* Background Container & Landing Ambient Lighting */}
       <div className="app-bg-solid-wrapper">
         <div className="app-bg-solid" />
