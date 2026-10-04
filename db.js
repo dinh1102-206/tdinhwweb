@@ -1,6 +1,7 @@
 // db.js — Dual storage: Cloud Firestore (Firebase) + Local JSON backup fallback.
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const firebaseService = require('./services/firebaseService');
 
 const DB_PATH = path.join(__dirname, 'data', 'users.json');
@@ -759,10 +760,48 @@ function deletePartnerServer(id) {
   return { success: true };
 }
 
+function getOrCreateUserAuthToken(id) {
+  const db = readDb();
+  const strId = String(id);
+  const u = db.users[strId];
+  if (!u) return null;
+  if (!u.authToken) {
+    u.authToken = 'td_tok_' + crypto.randomBytes(32).toString('hex');
+    writeDb(db);
+  }
+  return u.authToken;
+}
+
+function getUserIdByAuthToken(token) {
+  if (!token || typeof token !== 'string') return null;
+  const clean = token.trim();
+  if (!clean) return null;
+  const db = readDb();
+  for (const [id, user] of Object.entries(db.users || {})) {
+    if (user.authToken && user.authToken === clean) {
+      return id;
+    }
+  }
+  return null;
+}
+
+function invalidateUserAuthToken(id) {
+  const db = readDb();
+  const strId = String(id);
+  const u = db.users[strId];
+  if (u) {
+    u.authToken = 'td_tok_' + crypto.randomBytes(32).toString('hex');
+    writeDb(db);
+  }
+}
+
 module.exports = { 
   findOrCreateUser, 
   getUser, 
   getAllUsers,
+  getOrCreateUserAuthToken,
+  getUserIdByAuthToken,
+  invalidateUserAuthToken,
   addCredits, 
   spendCredits, 
   addPoints,

@@ -42,19 +42,140 @@ app.use((req, res, next) => {
 
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
+// ===========================================================================
+// PERSISTENT SESSION STORE (LƯU TRỮ PHIÊN ĐĂNG NHẬP VÀO DISK ĐỂ KHÔNG MẤT KHI RESTART/COMMIT)
+// ===========================================================================
+const WEB_SESSIONS_PATH = path.join(__dirname, 'data', 'web_sessions.json');
+const Store = session.Store;
+
+class PersistentJsonSessionStore extends Store {
+  constructor(options = {}) {
+    super(options);
+    this.filePath = WEB_SESSIONS_PATH;
+    this.sessions = new Map();
+    this.load();
+  }
+
+  load() {
+    try {
+      if (fs.existsSync(this.filePath)) {
+        const raw = fs.readFileSync(this.filePath, 'utf-8');
+        const parsed = JSON.parse(raw);
+        const now = Date.now();
+        for (const [sid, sess] of Object.entries(parsed)) {
+          if (sess && sess.cookie && sess.cookie.expires) {
+            const exp = new Date(sess.cookie.expires).getTime();
+            if (exp < now) continue;
+          }
+          this.sessions.set(sid, sess);
+        }
+      }
+    } catch (err) {
+      console.warn('⚠️ Lỗi load session:', err.message);
+    }
+  }
+
+  save() {
+    try {
+      const obj = {};
+      const now = Date.now();
+      for (const [sid, sess] of this.sessions.entries()) {
+        if (sess && sess.cookie && sess.cookie.expires) {
+          const exp = new Date(sess.cookie.expires).getTime();
+          if (exp < now) continue;
+        }
+        obj[sid] = sess;
+      }
+      const dir = path.dirname(this.filePath);
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(this.filePath, JSON.stringify(obj, null, 2), 'utf-8');
+    } catch (err) {
+      console.warn('⚠️ Lỗi save session:', err.message);
+    }
+  }
+
+  get(sid, callback) {
+    const sess = this.sessions.get(sid);
+    if (!sess) return callback(null, null);
+    if (sess.cookie && sess.cookie.expires) {
+      if (new Date(sess.cookie.expires).getTime() < Date.now()) {
+        this.destroy(sid, () => {});
+        return callback(null, null);
+      }
+    }
+    return callback(null, sess);
+  }
+
+  set(sid, sess, callback) {
+    this.sessions.set(sid, sess);
+    this.save();
+    if (callback) callback(null);
+  }
+
+  destroy(sid, callback) {
+    this.sessions.delete(sid);
+    this.save();
+    if (callback) callback(null);
+  }
+
+  touch(sid, sess, callback) {
+    const current = this.sessions.get(sid);
+    if (current) {
+      current.cookie = sess.cookie;
+      this.sessions.set(sid, current);
+      this.save();
+    }
+    if (callback) callback(null);
+  }
+}
+
+const persistentSessionStore = new PersistentJsonSessionStore();
+
 app.use(
   session({
-    secret: SESSION_SECRET || 'dev_secret_change_me',
+    store: persistentSessionStore,
+    secret: SESSION_SECRET || 'dev_secret_tdinh_winter_presence_2026',
     resave: false,
     saveUninitialized: false,
     cookie: {
-      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 ngay
+      maxAge: 1000 * 60 * 60 * 24 * 365, // 365 ngày (1 năm không lo mất phiên)
       httpOnly: true,
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-      secure: process.env.NODE_ENV === 'production'
+      sameSite: 'lax',
+      secure: false
     }
   })
 );
+
+// Middleware tự động phục hồi phiên nếu có Bearer token từ client localStorage
+app.use((req, res, next) => {
+  if (req.session && req.session.discordId) {
+    return next();
+  }
+
+  const authHeader = req.headers['authorization'] || req.headers['x-auth-token'];
+  let token = '';
+  if (authHeader) {
+    if (authHeader.startsWith('Bearer ')) {
+      token = authHeader.slice(7).trim();
+    } else {
+      token = authHeader.trim();
+    }
+  } else if (req.query && req.query.token) {
+    token = String(req.query.token).trim();
+  }
+
+  if (token) {
+    const userId = db.getUserIdByAuthToken(token);
+    if (userId) {
+      req.session.discordId = userId;
+      if (req.session.save) {
+        req.session.save();
+      }
+    }
+  }
+
+  next();
+});
 
 // ---- static assets (React build + public assets) ----
 app.use('/assets', express.static(path.join(__dirname, 'public', 'dist', 'assets')));
@@ -70,6 +191,28 @@ app.use('/public/uploads', express.static(path.join(__dirname, 'public', 'upload
 // ---------------------------------------------------------------------------
 function requireAuth(req, res, next) {
   if (req.session && req.session.discordId) return next();
+
+  // Kiểm tra token dự phòng
+  const authHeader = req.headers['authorization'] || req.headers['x-auth-token'];
+  let token = '';
+  if (authHeader) {
+    if (authHeader.startsWith('Bearer ')) {
+      token = authHeader.slice(7).trim();
+    } else {
+      token = authHeader.trim();
+    }
+  } else if (req.query && req.query.token) {
+    token = String(req.query.token).trim();
+  }
+
+  if (token) {
+    const userId = db.getUserIdByAuthToken(token);
+    if (userId) {
+      req.session.discordId = userId;
+      return next();
+    }
+  }
+
   if (req.path.startsWith('/api/')) {
     return res.status(401).json({ error: 'login required' });
   }
@@ -100,7 +243,8 @@ app.get('/auth/demo', (req, res) => {
     freeCredits: 999999999
   });
   req.session.discordId = '917844743369658418';
-  res.redirect('/dashboard');
+  const token = db.getOrCreateUserAuthToken('917844743369658418');
+  res.redirect(`/dashboard?token=${token}`);
 });
 
 app.get('/auth/demo-user', (req, res) => {
@@ -111,7 +255,8 @@ app.get('/auth/demo-user', (req, res) => {
     freeCredits: 50
   });
   req.session.discordId = '123456789012345678';
-  res.redirect('/dashboard');
+  const token = db.getOrCreateUserAuthToken('123456789012345678');
+  res.redirect(`/dashboard?token=${token}`);
 });
 
 // Buoc 1: dua nguoi dung sang Discord de xac thuc (scope identify + guilds.join de tu dong dua user vao server)
@@ -213,8 +358,9 @@ app.get('/auth/discord/callback', async (req, res) => {
     });
 
     req.session.discordId = user.id;
+    const token = db.getOrCreateUserAuthToken(user.id);
 
-    res.redirect(isNew ? '/dashboard?welcome=1' : '/dashboard');
+    res.redirect(isNew ? `/dashboard?welcome=1&token=${token}` : `/dashboard?token=${token}`);
   } catch (err) {
     console.error(err);
     res.redirect('/login?error=server_error');
@@ -222,6 +368,10 @@ app.get('/auth/discord/callback', async (req, res) => {
 });
 
 const handleLogout = (req, res) => {
+  const userId = req.session ? req.session.discordId : null;
+  if (userId) {
+    db.invalidateUserAuthToken(userId);
+  }
   req.session.destroy(() => {
     res.clearCookie('connect.sid');
     if (req.xhr || req.path.startsWith('/api/')) {
@@ -260,11 +410,13 @@ app.get('/api/me', requireAuth, (req, res) => {
   const user = db.getUser(req.session.discordId);
   if (!user) return res.status(404).json({ error: 'not_found' });
   const role = user.role || db.getUserRole(user.id);
+  const authToken = db.getOrCreateUserAuthToken(user.id);
   res.json({
     id: user.id,
     username: user.username,
     avatar: user.avatar,
     role,
+    authToken,
     isSuperOwner: db.isSuperOwner(user.id),
     isAdmin: db.isAdmin(user.id),
     credits: user.credits,

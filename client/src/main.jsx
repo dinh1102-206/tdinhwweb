@@ -4,18 +4,41 @@ import App from './App';
 import { ModalProvider } from './context/ModalContext';
 import { getBackendBase } from './utils/backendConfig';
 
-// Intercept fetch for GitHub Pages or cross-origin backend and safe JSON handling
+// Intercept fetch for persistent session authentication & GitHub Pages cross-origin backend
 const originalFetch = window.fetch;
 window.fetch = async function (url, options = {}) {
   let targetUrl = url;
   const backend = getBackendBase();
   if (typeof url === 'string' && url.startsWith('/') && backend) {
     targetUrl = backend + url;
-    options = {
-      ...options,
-      credentials: options.credentials || 'include'
-    };
   }
+
+  // Luôn gửi cookie credentials
+  options = {
+    ...options,
+    credentials: options.credentials || 'include'
+  };
+
+  // Tự động đính kèm Token xác thực vĩnh viễn từ localStorage nếu có
+  try {
+    const storedToken = localStorage.getItem('td_auth_token');
+    if (storedToken && typeof url === 'string' && (url.startsWith('/api') || url.includes('/api/'))) {
+      let headersObj = options.headers || {};
+      if (headersObj instanceof Headers) {
+        if (!headersObj.has('Authorization')) {
+          headersObj.set('Authorization', `Bearer ${storedToken}`);
+        }
+      } else {
+        if (!headersObj['Authorization'] && !headersObj['authorization']) {
+          headersObj = {
+            ...headersObj,
+            'Authorization': `Bearer ${storedToken}`
+          };
+        }
+      }
+      options.headers = headersObj;
+    }
+  } catch (_) {}
 
   const res = await originalFetch.call(this, targetUrl, options);
 

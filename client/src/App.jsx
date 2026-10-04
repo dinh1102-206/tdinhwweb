@@ -81,6 +81,9 @@ export default function App() {
       const res = await fetch('/api/me');
       if (res.ok) {
         const data = await res.json();
+        if (data && data.authToken) {
+          localStorage.setItem('td_auth_token', data.authToken);
+        }
         setUser(data);
         const currentRoute = parseCurrentRoute();
         const targetView = currentRoute.view;
@@ -89,6 +92,9 @@ export default function App() {
         setActiveTab(targetTab);
         updateUrl(targetView, targetTab);
       } else {
+        if (res.status === 401) {
+          localStorage.removeItem('td_auth_token');
+        }
         setUser(null);
         setActiveView('landing');
         updateUrl('landing');
@@ -102,6 +108,16 @@ export default function App() {
   };
 
   useEffect(() => {
+    // 1. Check for login token passed via URL (e.g. from OAuth2 callback or demo login)
+    const params = new URLSearchParams(window.location.search);
+    const tokenParam = params.get('token');
+    if (tokenParam) {
+      localStorage.setItem('td_auth_token', tokenParam.trim());
+      params.delete('token');
+      const cleanSearch = params.toString() ? `?${params.toString()}` : '';
+      window.history.replaceState({}, document.title, `${window.location.pathname}${cleanSearch}${window.location.hash}`);
+    }
+
     fetchUser();
 
     const handlePopState = () => {
@@ -114,7 +130,6 @@ export default function App() {
     window.addEventListener('hashchange', handlePopState);
 
     // Check for login errors in URL
-    const params = new URLSearchParams(window.location.search);
     const err = params.get('error');
     if (err) {
       const errMap = {
@@ -155,6 +170,7 @@ export default function App() {
     try {
       await fetch('/api/logout', { method: 'POST' });
     } catch (_) {}
+    localStorage.removeItem('td_auth_token');
     setUser(null);
     setActiveView('landing');
     updateUrl('landing');
