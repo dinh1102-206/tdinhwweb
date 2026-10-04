@@ -71,6 +71,21 @@ export default function PartnerServersSection({ onNavigateAdmin }) {
       overflow: 'hidden',
       position: 'relative'
     }}>
+      {/* Ambient Section Glow */}
+      <div style={{
+        position: 'absolute',
+        top: '20%',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '85%',
+        maxWidth: '1200px',
+        height: '380px',
+        background: 'radial-gradient(ellipse at center, rgba(56, 189, 248, 0.10) 0%, rgba(139, 92, 246, 0.05) 50%, transparent 75%)',
+        filter: 'blur(80px)',
+        pointerEvents: 'none',
+        zIndex: 0
+      }} aria-hidden="true" />
+
       {/* Section Header */}
       <div style={{ textAlign: 'center', marginBottom: '38px', padding: '0 5%' }}>
         <div style={{

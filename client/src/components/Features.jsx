@@ -30,6 +30,21 @@ export default function Features({ onNavigate }) {
       margin: '0 auto',
       position: 'relative'
     }}>
+      {/* Ambient Section Glow */}
+      <div style={{
+        position: 'absolute',
+        top: '25%',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '90%',
+        maxWidth: '1100px',
+        height: '450px',
+        background: 'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.10) 0%, rgba(56, 189, 248, 0.06) 45%, transparent 75%)',
+        filter: 'blur(80px)',
+        pointerEvents: 'none',
+        zIndex: 0
+      }} aria-hidden="true" />
+
       {/* High-Tech Section Header */}
       <div style={{ textAlign: 'center', marginBottom: '48px' }}>
         <div style={{

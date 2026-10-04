@@ -163,13 +163,25 @@ export default function App() {
 
   return (
     <div>
-      {/* Cinematic Looping Ambient Video Background */}
+      {/* Background Container & Landing Ambient Lighting */}
       <div className="app-bg-solid-wrapper">
-        {/* Simple dark background for both landing and dashboard */}
         <div className="app-bg-solid" />
+
+        {/* Ánh sáng nền đa tầng cho Landing Page */}
+        {!isDashboard && (
+          <div className="landing-ambient-lights" aria-hidden="true">
+            <div className="landing-light-spotlight" />
+            <div className="landing-aurora-orb landing-orb-cyan" />
+            <div className="landing-aurora-orb landing-orb-purple" />
+            <div className="landing-aurora-orb landing-orb-blue" />
+            <div className="landing-aurora-orb landing-orb-emerald" />
+            <div className="landing-light-horizon" />
+            <div className="landing-light-grid" />
+          </div>
+        )}
       </div>
 
-      <div className={`app-bg-overlay ${isDashboard ? 'dashboard-overlay' : ''}`} />
+      {isDashboard && <div className="app-bg-overlay dashboard-overlay" />}
 
       {/* Main App Content (Layered above video & overlay) */}
       <div className="app-content-container" style={{ position: 'relative', zIndex: 2 }}>

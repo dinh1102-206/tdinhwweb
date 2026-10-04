@@ -48,7 +48,7 @@ a { color: var(--accent-primary); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
 /* ------------------------------------------------------------------
-   Background wrapper (replaces video)
+   Background wrapper & Landing Ambient Lighting
    ------------------------------------------------------------------ */
 .app-bg-solid-wrapper {
   position: fixed;
@@ -62,7 +62,185 @@ a:hover { text-decoration: underline; }
 .app-bg-solid {
   width: 100%;
   height: 100%;
-  background: #000000;
+  background: #07090e;
+}
+
+/* ==================================================================
+   LANDING PAGE AMBIENT LIGHTING (ÁNH SÁNG NỀN CHO LANDING PAGE)
+   ================================================================== */
+.landing-ambient-lights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 1. Đèn trần spotlight rọi từ đỉnh (Top Ambient Ceiling Spotlight) */
+.landing-light-spotlight {
+  position: absolute;
+  top: -180px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1100px;
+  max-width: 95vw;
+  height: 600px;
+  background: radial-gradient(
+    ellipse 65% 55% at 50% 25%,
+    rgba(0, 242, 254, 0.22) 0%,
+    rgba(56, 189, 248, 0.14) 35%,
+    rgba(99, 102, 241, 0.08) 65%,
+    transparent 85%
+  );
+  filter: blur(65px);
+  opacity: 0.95;
+  animation: spotlightBreathe 8s ease-in-out infinite alternate;
+}
+
+@keyframes spotlightBreathe {
+  0% {
+    transform: translateX(-50%) scale(0.96);
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(-50%) scale(1.05);
+    opacity: 1;
+  }
+}
+
+/* 2. Các vầng sáng Aurora chuyển động mềm mại đa tầng */
+.landing-aurora-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(95px);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Orb 1: Cyan / Aqua Luminous Glow (Góc trên trái / trung tâm) */
+.landing-orb-cyan {
+  width: 650px;
+  height: 650px;
+  top: 2%;
+  left: 10%;
+  background: radial-gradient(
+    circle,
+    rgba(0, 242, 254, 0.24) 0%,
+    rgba(14, 165, 233, 0.15) 40%,
+    transparent 75%
+  );
+  animation: floatAurora1 15s ease-in-out infinite alternate;
+}
+
+/* Orb 2: Purple / Indigo Ambient Glow (Góc trên phải) */
+.landing-orb-purple {
+  width: 620px;
+  height: 620px;
+  top: 10%;
+  right: 8%;
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.22) 0%,
+    rgba(99, 102, 241, 0.14) 45%,
+    transparent 75%
+  );
+  animation: floatAurora2 17s ease-in-out infinite alternate;
+}
+
+/* Orb 3: Deep Blue Luminous Core (Trung tâm giữa trang) */
+.landing-orb-blue {
+  width: 750px;
+  height: 520px;
+  top: 42%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse,
+    rgba(56, 189, 248, 0.16) 0%,
+    rgba(79, 70, 229, 0.10) 45%,
+    transparent 75%
+  );
+  animation: floatAurora3 19s ease-in-out infinite alternate;
+}
+
+/* Orb 4: Soft Emerald / Teal Accent Glow (Phía dưới trang) */
+.landing-orb-emerald {
+  width: 680px;
+  height: 440px;
+  bottom: 8%;
+  right: 18%;
+  background: radial-gradient(
+    ellipse,
+    rgba(20, 184, 166, 0.15) 0%,
+    rgba(6, 182, 212, 0.08) 50%,
+    transparent 75%
+  );
+  animation: floatAurora4 21s ease-in-out infinite alternate;
+}
+
+@keyframes floatAurora1 {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(45px, 35px) scale(1.08); }
+  100% { transform: translate(-35px, 50px) scale(0.94); }
+}
+
+@keyframes floatAurora2 {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-45px, 35px) scale(1.1); }
+  100% { transform: translate(30px, -35px) scale(0.93); }
+}
+
+@keyframes floatAurora3 {
+  0% { transform: translateX(-50%) translateY(0) scale(1); }
+  50% { transform: translateX(-50%) translateY(-35px) scale(1.06); }
+  100% { transform: translateX(-50%) translateY(30px) scale(0.95); }
+}
+
+@keyframes floatAurora4 {
+  0% { transform: translate(0, 0) scale(0.95); }
+  50% { transform: translate(40px, -30px) scale(1.06); }
+  100% { transform: translate(-35px, 25px) scale(1); }
+}
+
+/* 3. Vệt đường chân trời ánh sáng mềm mại (Luminous Horizon Beam) */
+.landing-light-horizon {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90vw;
+  max-width: 1200px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 242, 254, 0) 15%,
+    rgba(0, 242, 254, 0.4) 45%,
+    rgba(255, 255, 255, 0.75) 50%,
+    rgba(139, 92, 246, 0.4) 55%,
+    rgba(139, 92, 246, 0) 85%,
+    transparent 100%
+  );
+  filter: blur(1px);
+  box-shadow: 0 0 25px 2px rgba(0, 242, 254, 0.3);
+  opacity: 0.7;
+}
+
+/* 4. Lưới không gian công nghệ đón ánh sáng (Luminous Perspective Grid) */
+.landing-light-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse 85% 65% at 50% 25%, #000 25%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 25%, #000 25%, transparent 80%);
+  opacity: 0.6;
+  pointer-events: none;
 }
 
 /* ------------------------------------------------------------------
@@ -196,7 +374,7 @@ a:hover { text-decoration: underline; }
 }
 
 /* Ensure any leftover overlay from previous theme is hidden */
-.app-bg-overlay { display: none; }
+.app-bg-overlay { display: none !important; }
 
 /* Selection styling */
 ::selection { background: rgba(0,242,254,0.2); color: #000; }

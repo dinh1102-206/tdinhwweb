@@ -58,6 +58,21 @@ export default function RpcShowcaseSection({ onGetStarted }) {
       padding: '0 5%',
       position: 'relative'
     }}>
+      {/* Ambient Section Glow */}
+      <div style={{
+        position: 'absolute',
+        top: '15%',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '92%',
+        maxWidth: '1100px',
+        height: '420px',
+        background: 'radial-gradient(ellipse at center, rgba(0, 242, 254, 0.12) 0%, rgba(99, 102, 241, 0.06) 45%, transparent 75%)',
+        filter: 'blur(75px)',
+        pointerEvents: 'none',
+        zIndex: 0
+      }} aria-hidden="true" />
+
       {/* Section Header */}
       <div style={{ textAlign: 'center', marginBottom: '46px' }}>
         <div style={{
