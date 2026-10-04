@@ -21,3 +21,6 @@ data/bot_vr.json
 .DS_Store
 Thumbs.db
 *.log
+*.zip
+new/extracted/
+

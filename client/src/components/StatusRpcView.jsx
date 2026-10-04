@@ -151,8 +151,11 @@ export default function StatusRpcView({ sessions, onRefresh }) {
     rpcLargeText: 'Claude Fable 5 (Anthropic)',
     rpcSmallImage: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=200&auto=format&fit=crop',
     rpcSmallText: 'Anthropic AI Model',
-    rpcTimeMode: 'live', // 'custom_hours' | 'live' | 'none'
+    rpcTimeMode: 'live', // 'none' | 'live' | 'custom_hours' | 'elapsed_custom' | 'countdown'
     rpcCustomHours: '12938194812',
+    rpcHours: '0',
+    rpcMinutes: '0',
+    rpcSeconds: '0',
     rpcStreamUrl: 'https://twitch.tv/discord',
     rpcPartyCurrent: null,
     rpcPartyMax: null,
@@ -485,6 +488,404 @@ export default function StatusRpcView({ sessions, onRefresh }) {
     setTimeout(() => setStatusMsg(''), 3000);
   };
 
+  // Xuất file cấu hình rpc_config.json tương thích 100% với tool Python GUI
+  const handleExportRpcConfig = () => {
+    const activityTypeNames = {
+      0: 'Playing',
+      1: 'Streaming',
+      2: 'Listening',
+      3: 'Watching',
+      5: 'Competing'
+    };
+
+    let timerModeName = 'Bắt đầu từ bây giờ';
+    if (formData.rpcTimeMode === 'none') timerModeName = 'Không hiển thị';
+    else if (formData.rpcTimeMode === 'elapsed_custom') timerModeName = 'Tùy chỉnh thời gian đã chơi';
+    else if (formData.rpcTimeMode === 'countdown') timerModeName = 'Đếm ngược (thời gian còn lại)';
+
+    const rpcConfig = {
+      client_id: String(formData.rpcAppId || '1196417382218084422').trim(),
+      type: activityTypeNames[formData.rpcType] || 'Playing',
+      details: formData.rpcDetails || '',
+      state: formData.rpcState || '',
+      large_image: formData.rpcLargeImage || '',
+      large_text: formData.rpcLargeText || '',
+      small_image: formData.rpcSmallImage || '',
+      small_text: formData.rpcSmallText || '',
+      btn1_label: formData.rpcButton1Label || '',
+      btn1_url: formData.rpcButton1Url || '',
+      btn2_label: formData.rpcButton2Label || '',
+      btn2_url: formData.rpcButton2Url || '',
+      timer: timerModeName,
+      hh: String(formData.rpcHours || '0'),
+      mm: String(formData.rpcMinutes || '0'),
+      ss: String(formData.rpcSeconds || '0')
+    };
+
+    const blob = new Blob([JSON.stringify(rpcConfig, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'rpc_config.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('📥 Đã xuất file rpc_config.json thành công!', 'success');
+  };
+
+  // Tải file mã nguồn discord_rpc_gui.py (Python Custom RPC) trực tiếp về máy
+  const handleDownloadPythonScript = () => {
+    const pythonCode = `"""
+Discord Custom RPC - GUI (tdintasked Edition)
+Cài thư viện:  pip install customtkinter pypresence
+Chạy:          python discord_rpc_gui.py
+Yêu cầu: mở app Discord trên máy tính (không phải bản web).
+"""
+import json
+import os
+import queue
+import threading
+import time
+
+import customtkinter as ctk
+from pypresence import Presence
+
+try:
+    from pypresence import ActivityType
+except ImportError:
+    ActivityType = None
+
+CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rpc_config.json")
+
+ACTIVITY_TYPES = ["Playing", "Listening", "Watching", "Competing"]
+TIMER_MODES = [
+    "Không hiển thị",
+    "Bắt đầu từ bây giờ",
+    "Tùy chỉnh thời gian đã chơi",
+    "Đếm ngược (thời gian còn lại)",
+]
+
+OK, WARN, ERR = "#2ecc71", "#f39c12", "#e74c3c"
+
+
+class App(ctk.CTk):
+    def __init__(self):
+        super().__init__()
+        ctk.set_appearance_mode("dark")
+        ctk.set_default_color_theme("blue")
+        self.title("Discord Custom RPC - tdintasked")
+        self.geometry("540x780")
+        self.minsize(500, 600)
+
+        self.rpc = None
+        self.rpc_client_id = None
+        self.entries = {}
+        self.tasks = queue.Queue()
+        self.results = queue.Queue()
+
+        self._build_ui()
+        self._load_config()
+
+        threading.Thread(target=self._worker, daemon=True).start()
+        self.after(100, self._poll_results)
+        self.protocol("WM_DELETE_WINDOW", self._on_close)
+
+    def _build_ui(self):
+        main = ctk.CTkScrollableFrame(self)
+        main.pack(fill="both", expand=True, padx=12, pady=(12, 6))
+        main.grid_columnconfigure(0, weight=1)
+        self.main = main
+        self.row = 0
+
+        self._section("Ứng dụng")
+        self._entry("client_id", "Application (Client) ID", "VD: 1196417382218084422")
+        self.type_var = ctk.StringVar(value=ACTIVITY_TYPES[0])
+        self._menu("Loại hoạt động", self.type_var, ACTIVITY_TYPES)
+
+        self._section("Nội dung")
+        self._entry("details", "Dòng 1 (details)", "VD: Đang code với tdintasked")
+        self._entry("state", "Dòng 2 (state)", "VD: Python 3.12")
+
+        self._section("Hình ảnh")
+        self._entry("large_image", "Ảnh lớn (tên asset hoặc link)", "VD: logo hoặc URL")
+        self._entry("large_text", "Chú thích ảnh lớn", "")
+        self._entry("small_image", "Ảnh nhỏ (tên asset hoặc link)", "")
+        self._entry("small_text", "Chú thích ảnh nhỏ", "")
+
+        self._section("Nút bấm (tối đa 2)")
+        self._entry("btn1_label", "Nút 1 - Tên", "")
+        self._entry("btn1_url", "Nút 1 - Link", "https://...")
+        self._entry("btn2_label", "Nút 2 - Tên", "")
+        self._entry("btn2_url", "Nút 2 - Link", "https://...")
+
+        self._section("Thời gian")
+        self.timer_var = ctk.StringVar(value=TIMER_MODES[1])
+        self._menu("Chế độ", self.timer_var, TIMER_MODES)
+
+        box = ctk.CTkFrame(self.main, fg_color="transparent")
+        box.grid(row=self.row, column=0, sticky="ew", pady=(2, 8))
+        self.row += 1
+        for i in range(3):
+            box.grid_columnconfigure(i, weight=1)
+        for i, (key, name) in enumerate([("hh", "Giờ"), ("mm", "Phút"), ("ss", "Giây")]):
+            ctk.CTkLabel(box, text=name, anchor="w").grid(row=0, column=i, sticky="w", padx=4)
+            e = ctk.CTkEntry(box, placeholder_text="0")
+            e.grid(row=1, column=i, sticky="ew", padx=4)
+            self.entries[key] = e
+        ctk.CTkLabel(
+            self.main,
+            text="Dùng cho 'Tùy chỉnh thời gian đã chơi' (đã chơi bao lâu) "
+                 "và 'Đếm ngược' (còn lại bao lâu).",
+            text_color="gray",
+            wraplength=440,
+            justify="left",
+            anchor="w",
+        ).grid(row=self.row, column=0, sticky="w", padx=4)
+        self.row += 1
+
+        bar = ctk.CTkFrame(self, fg_color="transparent")
+        bar.pack(fill="x", padx=12, pady=(0, 6))
+        for i in range(3):
+            bar.grid_columnconfigure(i, weight=1)
+        ctk.CTkButton(bar, text="Cập nhật / Kết nối", command=self.on_update, height=38).grid(
+            row=0, column=0, sticky="ew", padx=4)
+        ctk.CTkButton(bar, text="Xóa hoạt động", command=self.on_clear, height=38,
+                      fg_color="#444", hover_color="#555").grid(row=0, column=1, sticky="ew", padx=4)
+        ctk.CTkButton(bar, text="Ngắt kết nối", command=self.on_disconnect, height=38,
+                      fg_color="#8e2d2d", hover_color="#a33a3a").grid(row=0, column=2, sticky="ew", padx=4)
+
+        self.status = ctk.CTkLabel(self, text="Chưa kết nối", text_color="gray", anchor="w")
+        self.status.pack(fill="x", padx=18, pady=(0, 10))
+
+    def _section(self, title):
+        ctk.CTkLabel(self.main, text=title, font=ctk.CTkFont(size=15, weight="bold"),
+                     anchor="w").grid(row=self.row, column=0, sticky="w", pady=(12, 4), padx=4)
+        self.row += 1
+
+    def _entry(self, key, label, placeholder):
+        ctk.CTkLabel(self.main, text=label, anchor="w").grid(
+            row=self.row, column=0, sticky="w", padx=4)
+        self.row += 1
+        e = ctk.CTkEntry(self.main, placeholder_text=placeholder)
+        e.grid(row=self.row, column=0, sticky="ew", padx=4, pady=(0, 6))
+        self.row += 1
+        self.entries[key] = e
+
+    def _menu(self, label, var, values):
+        ctk.CTkLabel(self.main, text=label, anchor="w").grid(
+            row=self.row, column=0, sticky="w", padx=4)
+        self.row += 1
+        ctk.CTkOptionMenu(self.main, variable=var, values=values).grid(
+            row=self.row, column=0, sticky="ew", padx=4, pady=(0, 6))
+        self.row += 1
+
+    def _get(self, key):
+        return self.entries[key].get().strip()
+
+    def _set(self, key, value):
+        e = self.entries[key]
+        e.delete(0, "end")
+        if value:
+            e.insert(0, str(value))
+
+    def _set_status(self, text, color="gray"):
+        self.status.configure(text=text, text_color=color)
+
+    def _save_config(self):
+        data = {k: e.get() for k, e in self.entries.items()}
+        data["type"] = self.type_var.get()
+        data["timer"] = self.timer_var.get()
+        try:
+            with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+        except OSError:
+            pass
+
+    def _load_config(self):
+        try:
+            with open(CONFIG_FILE, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            return
+        for k in self.entries:
+            self._set(k, data.get(k, ""))
+        if data.get("type") in ACTIVITY_TYPES:
+            self.type_var.set(data["type"])
+        if data.get("timer") in TIMER_MODES:
+            self.timer_var.set(data["timer"])
+
+    def _collect(self):
+        client_id = self._get("client_id")
+        if not client_id.isdigit():
+            raise ValueError("Client ID phải là một dãy số.")
+
+        def text(key, name, min_len=2):
+            v = self._get(key)
+            if not v:
+                return None
+            if len(v) < min_len:
+                raise ValueError(f"'{name}' phải có ít nhất {min_len} ký tự.")
+            if len(v) > 128:
+                raise ValueError(f"'{name}' tối đa 128 ký tự.")
+            return v
+
+        params = {
+            "client_id": client_id,
+            "type": self.type_var.get(),
+            "details": text("details", "Dòng 1"),
+            "state": text("state", "Dòng 2"),
+            "large_image": self._get("large_image") or None,
+            "large_text": text("large_text", "Chú thích ảnh lớn"),
+            "small_image": self._get("small_image") or None,
+            "small_text": text("small_text", "Chú thích ảnh nhỏ"),
+        }
+
+        buttons = []
+        for n in (1, 2):
+            label, url = self._get(f"btn{n}_label"), self._get(f"btn{n}_url")
+            if not label and not url:
+                continue
+            if not label or not url:
+                raise ValueError(f"Nút {n} cần có cả tên và link.")
+            if len(label) > 32:
+                raise ValueError(f"Tên nút {n} tối đa 32 ký tự.")
+            if not url.startswith(("http://", "https://")):
+                raise ValueError(f"Link nút {n} phải bắt đầu bằng http:// hoặc https://")
+            buttons.append({"label": label, "url": url})
+        params["buttons"] = buttons or None
+
+        def num(key):
+            v = self._get(key)
+            if not v:
+                return 0
+            if not v.isdigit():
+                raise ValueError("Giờ / Phút / Giây phải là số nguyên không âm.")
+            return int(v)
+
+        total = num("hh") * 3600 + num("mm") * 60 + num("ss")
+        mode = self.timer_var.get()
+        now = int(time.time())
+        params["start"] = params["end"] = None
+        if mode == TIMER_MODES[1]:
+            params["start"] = now
+        elif mode == TIMER_MODES[2]:
+            params["start"] = now - total
+        elif mode == TIMER_MODES[3]:
+            if total <= 0:
+                raise ValueError("Đếm ngược cần thời gian lớn hơn 0.")
+            params["end"] = now + total
+
+        if not any(params[k] for k in ("details", "state", "large_image", "small_image")):
+            raise ValueError("Hãy điền ít nhất một nội dung (dòng 1/2 hoặc ảnh).")
+        return params
+
+    def on_update(self):
+        try:
+            params = self._collect()
+        except ValueError as e:
+            self._set_status(str(e), ERR)
+            return
+        self._save_config()
+        self._set_status("Đang kết nối...", WARN)
+        self.tasks.put(lambda: self._do_update(params))
+
+    def on_clear(self):
+        self._set_status("Đang xóa...", WARN)
+        self.tasks.put(self._do_clear)
+
+    def on_disconnect(self):
+        self._set_status("Đang ngắt kết nối...", WARN)
+        self.tasks.put(self._do_disconnect)
+
+    def _on_close(self):
+        self._save_config()
+        self._close_rpc()
+        self.destroy()
+
+    def _worker(self):
+        while True:
+            fn = self.tasks.get()
+            try:
+                msg = fn()
+                self.results.put((msg, OK))
+            except Exception as e:
+                self._close_rpc()
+                self.results.put((self._explain(e), ERR))
+
+    def _poll_results(self):
+        try:
+            while True:
+                msg, color = self.results.get_nowait()
+                self._set_status(msg, color)
+        except queue.Empty:
+            pass
+        self.after(100, self._poll_results)
+
+    def _close_rpc(self):
+        if self.rpc is not None:
+            try:
+                self.rpc.close()
+            except Exception:
+                pass
+        self.rpc = None
+        self.rpc_client_id = None
+
+    def _ensure_connected(self, client_id):
+        if self.rpc is None or self.rpc_client_id != client_id:
+            self._close_rpc()
+            rpc = Presence(client_id)
+            rpc.connect()
+            self.rpc, self.rpc_client_id = rpc, client_id
+
+    def _do_update(self, p):
+        self._ensure_connected(p["client_id"])
+        kwargs = {k: p[k] for k in (
+            "details", "state", "start", "end", "large_image", "large_text",
+            "small_image", "small_text", "buttons") if p.get(k) is not None}
+        if ActivityType is not None:
+            kwargs["activity_type"] = getattr(ActivityType, p["type"].upper())
+        try:
+            self.rpc.update(**kwargs)
+        except TypeError:
+            kwargs.pop("activity_type", None)
+            self.rpc.update(**kwargs)
+        return "Đã cập nhật ✅ (kiểm tra hồ sơ Discord của bạn)"
+
+    def _do_clear(self):
+        if self.rpc is None:
+            return "Chưa kết nối."
+        self.rpc.clear()
+        return "Đã xóa hoạt động."
+
+    def _do_disconnect(self):
+        self._close_rpc()
+        return "Đã ngắt kết nối."
+
+    @staticmethod
+    def _explain(e):
+        name = type(e).__name__
+        if name == "DiscordNotFound":
+            return "Không tìm thấy Discord. Hãy mở app Discord trên máy tính (không phải bản web)."
+        if name == "InvalidID":
+            return "Client ID không hợp lệ. Kiểm tra lại trong Developer Portal."
+        if name in ("PipeClosed", "BrokenPipeError", "ConnectionResetError"):
+            return "Mất kết nối với Discord. Bấm Cập nhật để kết nối lại."
+        return f"Lỗi: {name}: {e}"
+
+
+if __name__ == "__main__":
+    App().mainloop()
+`;
+
+    const blob = new Blob([pythonCode], { type: 'text/x-python;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'discord_rpc_gui.py';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('📥 Đã tải file discord_rpc_gui.py về máy tính!', 'success');
+  };
+
   // Tải file mẫu JSON từ máy tính lên
   const handleImportTemplateFile = (e) => {
     const file = e.target.files?.[0];
@@ -585,16 +986,25 @@ export default function StatusRpcView({ sessions, onRefresh }) {
     setStatusMsg('');
     setErrorMsg('');
     try {
+      // Tính toán tổng số giây cho Custom Elapsed và Countdown Timer
+      const totalSecs = (Number(formData.rpcHours) || 0) * 3600 + (Number(formData.rpcMinutes) || 0) * 60 + (Number(formData.rpcSeconds) || 0);
+      const payloadToSend = {
+        ...formData,
+        rpcElapsedSeconds: formData.rpcTimeMode === 'elapsed_custom' ? totalSecs : undefined,
+        rpcCountdownSeconds: formData.rpcTimeMode === 'countdown' ? totalSecs : undefined,
+        clearFirst
+      };
+
       await fetch('/api/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(payloadToSend)
       });
 
       const res = await fetch('/api/sessions/update-all', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, clearFirst })
+        body: JSON.stringify(payloadToSend)
       });
       if (!res.ok) throw new Error('Cập nhật thất bại');
 
@@ -1596,8 +2006,8 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                   </div>
                 </div>
 
-                {/* Row 3: Time Counter & Custom Hours */}
-                <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: '12px', alignItems: 'end' }}>
+                {/* Row 3: Time Counter & Custom Timer Modes */}
+                <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: '12px', alignItems: 'end' }}>
                   <div>
                     <label className="neya-label">Bộ đếm thời gian chơi</label>
                     <select 
@@ -1607,8 +2017,10 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                       style={{ fontSize: '12px', padding: '7px 10px' }}
                     >
                       <option value="none">Không hiển thị</option>
+                      <option value="live">Bắt đầu từ bây giờ (Live)</option>
+                      <option value="elapsed_custom">Tùy chỉnh thời gian đã chơi (Giờ/Phút/Giây)</option>
+                      <option value="countdown">Đếm ngược (thời gian còn lại)</option>
                       <option value="custom_hours">Số giờ ảo (12B tiếng)</option>
-                      <option value="live">Thời gian thực (Live)</option>
                     </select>
                   </div>
 
@@ -1624,6 +2036,43 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                         value={formData.rpcCustomHours}
                         onChange={e => handleChange('rpcCustomHours', e.target.value)}
                       />
+                    </div>
+                  ) : (formData.rpcTimeMode === 'elapsed_custom' || formData.rpcTimeMode === 'countdown') ? (
+                    <div>
+                      <label className="neya-label">
+                        {formData.rpcTimeMode === 'elapsed_custom' ? 'Thời gian đã chơi (Giờ / Phút / Giây)' : 'Thời gian đếm ngược còn lại (Giờ / Phút / Giây)'}
+                      </label>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px' }}>
+                        <input
+                          type="number"
+                          min="0"
+                          className="neya-input mono"
+                          placeholder="Giờ (hh)"
+                          value={formData.rpcHours}
+                          onChange={e => handleChange('rpcHours', e.target.value)}
+                          title="Số giờ"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          max="59"
+                          className="neya-input mono"
+                          placeholder="Phút (mm)"
+                          value={formData.rpcMinutes}
+                          onChange={e => handleChange('rpcMinutes', e.target.value)}
+                          title="Số phút"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          max="59"
+                          className="neya-input mono"
+                          placeholder="Giây (ss)"
+                          value={formData.rpcSeconds}
+                          onChange={e => handleChange('rpcSeconds', e.target.value)}
+                          title="Số giây"
+                        />
+                      </div>
                     </div>
                   ) : (
                     <div style={{ fontSize: '12px', color: '#64748b', paddingBottom: '8px' }}>
@@ -1718,6 +2167,30 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                         style={{ flex: 1 }}
                       />
                     </div>
+                  </div>
+                </div>
+
+                {/* Tooltips / Chú thích ảnh lớn & nhỏ */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div>
+                    <label className="neya-label">Chú thích ảnh lớn (Large Text)</label>
+                    <input 
+                      type="text"
+                      className="neya-input"
+                      placeholder="VD: Claude Fable 5 (Anthropic)"
+                      value={formData.rpcLargeText}
+                      onChange={e => handleChange('rpcLargeText', e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="neya-label">Chú thích ảnh nhỏ (Small Text)</label>
+                    <input 
+                      type="text"
+                      className="neya-input"
+                      placeholder="VD: Anthropic AI Model"
+                      value={formData.rpcSmallText}
+                      onChange={e => handleChange('rpcSmallText', e.target.value)}
+                    />
                   </div>
                 </div>
 
@@ -1876,7 +2349,27 @@ export default function StatusRpcView({ sessions, onRefresh }) {
                   </span>
                 </label>
 
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button 
+                    type="button"
+                    onClick={handleExportRpcConfig}
+                    className="btn-neya btn-neya-ghost"
+                    style={{ padding: '7px 12px', fontSize: '11.5px', color: '#e2e8f0' }}
+                    title="Xuất file rpc_config.json để dùng cho tool Python Desktop"
+                  >
+                    <Download size={12} /> Xuất rpc_config.json
+                  </button>
+
+                  <button 
+                    type="button"
+                    onClick={handleDownloadPythonScript}
+                    className="btn-neya btn-neya-ghost"
+                    style={{ padding: '7px 12px', fontSize: '11.5px', color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.3)' }}
+                    title="Tải mã nguồn discord_rpc_gui.py về máy"
+                  >
+                    <Code2 size={12} color="#38bdf8" /> Tải Tool Python (.py)
+                  </button>
+
                   <button 
                     type="button"
                     onClick={handleClearAllRpc}

@@ -331,13 +331,26 @@ class DiscordSession {
         };
       }
 
-      // Elapsed timestamps
+      // Elapsed and Countdown timestamps (chuẩn Discord Rich Presence)
       if (this.rpcTimeMode === 'custom_hours' && this.rpcCustomHours) {
         const hours = Math.max(0, Number(this.rpcCustomHours) || 0);
         const msElapsed = Math.floor(hours * 3600 * 1000);
         const startTs = Date.now() - msElapsed;
         a.timestamps = {
           start: startTs > 0 ? startTs : 1000
+        };
+      } else if (this.rpcTimeMode === 'elapsed_custom') {
+        // Tùy chỉnh thời gian đã chơi (Giờ/Phút/Giây)
+        const totalSecs = Math.max(0, Number(this.rpcElapsedSeconds) || 0);
+        const startTs = Date.now() - (totalSecs * 1000);
+        a.timestamps = {
+          start: startTs > 0 ? startTs : 1000
+        };
+      } else if (this.rpcTimeMode === 'countdown') {
+        // Đếm ngược thời gian còn lại (End timestamp)
+        const totalSecs = Math.max(1, Number(this.rpcCountdownSeconds) || 0);
+        a.timestamps = {
+          end: Date.now() + (totalSecs * 1000)
         };
       } else if (this.rpcTimeMode === 'live') {
         if (!this._rpcStartTime) this._rpcStartTime = Date.now();
@@ -678,6 +691,8 @@ class DiscordSession {
     if (patch.rpcSmallText != null) this.rpcSmallText = patch.rpcSmallText;
     if (patch.rpcTimeMode != null) this.rpcTimeMode = patch.rpcTimeMode;
     if (patch.rpcCustomHours != null) this.rpcCustomHours = String(patch.rpcCustomHours);
+    if (patch.rpcElapsedSeconds != null) this.rpcElapsedSeconds = Number(patch.rpcElapsedSeconds);
+    if (patch.rpcCountdownSeconds != null) this.rpcCountdownSeconds = Number(patch.rpcCountdownSeconds);
     if (patch.rpcStartTimestamp != null) this.rpcStartTimestamp = patch.rpcStartTimestamp;
     if (patch.rpcStreamUrl != null) this.rpcStreamUrl = patch.rpcStreamUrl;
     if (patch.rpcPartyCurrent != null) this.rpcPartyCurrent = patch.rpcPartyCurrent;
