@@ -208,18 +208,21 @@ export default function RpcShowcaseSection({ onGetStarted }) {
           }}>
             {/* Game / Pet Art with Badge */}
             <div style={{ position: 'relative', width: '84px', height: '84px', flexShrink: 0 }}>
-              <img 
-                src="/showcase/cute_cat.png" 
-                alt="Cute Cat" 
+              <div 
                 style={{
                   width: '84px',
                   height: '84px',
-                  borderRadius: '14px',
-                  objectFit: 'cover',
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
-                  boxShadow: '0 8px 20px rgba(0, 0, 0, 0.5)'
+                  borderRadius: '16px',
+                  background: 'linear-gradient(135deg, rgba(244, 63, 94, 0.2) 0%, rgba(139, 92, 246, 0.2) 100%)',
+                  border: '1px solid rgba(244, 63, 94, 0.35)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 8px 24px rgba(244, 63, 94, 0.15)'
                 }}
-              />
+              >
+                <Gamepad2 size={38} color="#f43f5e" />
+              </div>
               {/* Small activity badge */}
               <div style={{
                 position: 'absolute',
@@ -234,7 +237,7 @@ export default function RpcShowcaseSection({ onGetStarted }) {
                 alignItems: 'center',
                 justifyContent: 'center'
               }}>
-                <span style={{ fontSize: '13px' }}>🐾</span>
+                <span style={{ fontSize: '13px' }}>🎮</span>
               </div>
             </div>
 
@@ -365,18 +368,21 @@ export default function RpcShowcaseSection({ onGetStarted }) {
             <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
               {/* Album Art with Spotify Badge */}
               <div style={{ position: 'relative', width: '84px', height: '84px', flexShrink: 0 }}>
-                <img 
-                  src="/showcase/aesthetic_girl.png" 
-                  alt="Nên Chờ Hay Nên Quên - Album Art" 
+                <div 
                   style={{
                     width: '84px',
                     height: '84px',
-                    borderRadius: '12px',
-                    objectFit: 'cover',
-                    border: '1px solid rgba(255, 255, 255, 0.15)',
-                    boxShadow: '0 8px 20px rgba(0, 0, 0, 0.5)'
+                    borderRadius: '16px',
+                    background: 'linear-gradient(135deg, rgba(29, 185, 84, 0.25) 0%, rgba(16, 185, 129, 0.2) 100%)',
+                    border: '1px solid rgba(29, 185, 84, 0.35)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 8px 24px rgba(29, 185, 84, 0.15)'
                   }}
-                />
+                >
+                  <Headphones size={38} color="#1db954" />
+                </div>
                 {/* Spotify Logo badge */}
                 <div style={{
                   position: 'absolute',
