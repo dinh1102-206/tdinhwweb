@@ -124,7 +124,7 @@ export default function CustomerProfileView({ user, sessions, onRefreshUser, onL
               Số dư Credit
             </div>
             <div style={{ fontSize: '24px', fontWeight: 800, color: '#fbbf24', marginTop: '2px' }}>
-              {user?.credits ?? 0} cr
+              {(Number(user?.credits) || 0).toLocaleString('en-US')} cr
             </div>
             <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
               Đồng bộ Cloud Firestore

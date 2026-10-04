@@ -384,3 +384,196 @@
   0% { width: 10px; height: 10px; opacity: 1; }
   100% { width: 340px; height: 340px; opacity: 0; }
 }
+
+
+/* ==========================================================================
+   CENTERED BRAND HERO WITH SMOOTH AMBIENT AURA & CURSOR SPOTLIGHT
+   ========================================================================== */
+
+.hero-brand-centered {
+  position: relative;
+  overflow: visible;
+  min-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 100px 20px 80px;
+  background: transparent;
+}
+
+/* 1. Hiệu ứng ánh sáng theo con trỏ chuột (Mouse Cursor Spotlight) */
+.hero-cursor-spotlight {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.02) 25%,
+    rgba(255, 255, 255, 0.005) 50%,
+    transparent 70%
+  );
+  filter: blur(50px);
+  z-index: 1;
+  transition: opacity 0.4s ease;
+  will-change: transform, left, top;
+}
+
+/* 2. Ánh sáng mượt mà phía sau chữ thương hiệu (Smooth Ambient Aura) */
+.hero-ambient-aura {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 780px;
+  height: 400px;
+  pointer-events: none;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.aura-core {
+  position: absolute;
+  width: 380px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.16) 0%, rgba(203, 213, 225, 0.08) 45%, transparent 75%);
+  filter: blur(60px);
+  animation: auraPulse 6s ease-in-out infinite alternate;
+}
+
+.aura-halo {
+  position: absolute;
+  width: 640px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.06) 0%, rgba(148, 163, 184, 0.03) 50%, transparent 80%);
+  filter: blur(90px);
+  animation: auraFloat 8s ease-in-out infinite alternate;
+}
+
+.aura-sweep {
+  position: absolute;
+  width: 800px;
+  height: 140px;
+  background: linear-gradient(90deg, transparent 5%, rgba(255, 255, 255, 0.05) 50%, transparent 95%);
+  filter: blur(40px);
+  transform: rotate(-2deg);
+  animation: auraShimmer 10s ease-in-out infinite alternate;
+}
+
+@keyframes auraPulse {
+  0% { transform: scale(0.92); opacity: 0.65; }
+  100% { transform: scale(1.12); opacity: 1; }
+}
+
+@keyframes auraFloat {
+  0% { transform: scale(1) translateY(-10px); }
+  100% { transform: scale(1.08) translateY(12px); }
+}
+
+@keyframes auraShimmer {
+  0% { opacity: 0.4; transform: rotate(-5deg) scaleX(0.95); }
+  100% { opacity: 0.85; transform: rotate(3deg) scaleX(1.08); }
+}
+
+/* 3. Phần chữ thương hiệu chính giữa */
+.hero-center-brand-wrap {
+  text-align: center;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.hero-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.hero-main-heading {
+  margin: 12px 0 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-title-line {
+  font-size: clamp(48px, 7vw, 88px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 20%, #cbd5e1 70%, rgba(255, 255, 255, 0.65) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 45px rgba(255, 255, 255, 0.35));
+}
+
+.brand-subtitle-line {
+  font-size: clamp(26px, 3.8vw, 46px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #f1f5f9;
+}
+
+.brand-highlight {
+  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-brand-description {
+  font-size: clamp(15px, 1.6vw, 18px);
+  line-height: 1.65;
+  color: #94a3b8;
+  max-width: 620px;
+  margin: 0 auto;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+/* Nút bấm tinh chỉnh hiệu ứng chuyển sắc sang trọng */
+.hero-btn-brand {
+  box-shadow: 0 0 25px rgba(255, 255, 255, 0.25), 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.hero-btn-brand:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 35px rgba(255, 255, 255, 0.45), 0 12px 30px rgba(0, 0, 0, 0.6) !important;
+}
+
+.hero-btn-secondary {
+  transition: transform 0.2s ease, background 0.2s ease !important;
+}
+
+.hero-btn-secondary:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.hero-btn-discord:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 25px rgba(88, 101, 242, 0.4) !important;
+}

@@ -203,24 +203,43 @@ export default function TokenManagerView({ sessions, onRefresh }) {
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={handleStartAll}
             disabled={loading || totalTokens === 0}
             className="btn-neya btn-pill btn-glow-primary"
-            style={{ padding: '8px 18px', fontSize: '12px' }}
+            style={{ 
+              padding: '8px 20px', 
+              fontSize: '12.5px',
+              fontWeight: 700,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px'
+            }}
           >
-            <Play size={13} fill="currentColor" /> Bật toàn bộ
+            Bật toàn bộ
           </button>
           <button
             type="button"
             onClick={handleStopAll}
             disabled={loading || totalTokens === 0}
-            className="btn-neya btn-pill btn-glow-ghost"
-            style={{ padding: '8px 18px', fontSize: '12px' }}
+            className="btn-neya btn-pill"
+            style={{ 
+              padding: '8px 18px', 
+              fontSize: '12px',
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              color: '#f87171',
+              background: 'rgba(239, 68, 68, 0.08)',
+              border: '1px solid rgba(239, 68, 68, 0.28)',
+              transition: 'all 0.18s ease'
+            }}
+            title="Dừng tất cả token đang chạy"
           >
-            <Square size={13} /> Tắt toàn bộ
+            Tắt toàn bộ
           </button>
         </div>
       </div>
@@ -233,9 +252,6 @@ export default function TokenManagerView({ sessions, onRefresh }) {
       }}>
         {/* Card 1: Tổng Token */}
         <div className="stat-card-glow">
-          <div className="stat-icon-wrapper" style={{ background: 'rgba(56, 189, 248, 0.12)', border: '1px solid rgba(56, 189, 248, 0.28)' }}>
-            <Key size={20} color="#38bdf8" />
-          </div>
           <div>
             <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Kho Token
@@ -251,9 +267,6 @@ export default function TokenManagerView({ sessions, onRefresh }) {
 
         {/* Card 2: Online */}
         <div className="stat-card-glow">
-          <div className="stat-icon-wrapper" style={{ background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.28)' }}>
-            <Radio size={20} color="#10b981" />
-          </div>
           <div>
             <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Trực Tuyến
@@ -269,9 +282,6 @@ export default function TokenManagerView({ sessions, onRefresh }) {
 
         {/* Card 3: Treo Voice */}
         <div className="stat-card-glow">
-          <div className="stat-icon-wrapper" style={{ background: 'rgba(56, 189, 248, 0.12)', border: '1px solid rgba(56, 189, 248, 0.28)' }}>
-            <Volume2 size={20} color="#38bdf8" />
-          </div>
           <div>
             <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Treo Voice 24/7
@@ -287,9 +297,6 @@ export default function TokenManagerView({ sessions, onRefresh }) {
 
         {/* Card 4: Treo Ngôn / Spam */}
         <div className="stat-card-glow">
-          <div className="stat-icon-wrapper" style={{ background: 'rgba(244, 63, 94, 0.12)', border: '1px solid rgba(244, 63, 94, 0.28)' }}>
-            <MessageSquare size={20} color="#f43f5e" />
-          </div>
           <div>
             <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Treo Ngôn / Auto
@@ -318,8 +325,8 @@ export default function TokenManagerView({ sessions, onRefresh }) {
               Nhập danh sách Token (Mỗi dòng 1 token hoặc định dạng email:pass:token)
             </label>
 
-            <label className="btn-neya btn-neya-ghost" style={{ padding: '4px 10px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}>
-              <UploadCloud size={12} color="#38bdf8" /> Tải file .txt
+            <label className="btn-neya btn-neya-ghost" style={{ padding: '4px 10px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
+              Tải file .txt
               <input 
                 type="file" 
                 accept=".txt,text/plain" 
@@ -381,7 +388,7 @@ export default function TokenManagerView({ sessions, onRefresh }) {
                 className="btn-neya btn-pill btn-glow-primary"
                 style={{ padding: '8px 20px', fontSize: '12.5px', gap: '8px' }}
               >
-                <Key size={13} /> {loading ? 'Đang nạp...' : 'Lưu & Kích hoạt Kho Token'}
+                {loading ? 'Đang nạp...' : 'Lưu & Kích hoạt Kho Token'}
               </button>
             </div>
           </div>
@@ -408,7 +415,7 @@ export default function TokenManagerView({ sessions, onRefresh }) {
               className="btn-neya btn-pill btn-glow-ghost"
               style={{ padding: '6px 12px', fontSize: '11.5px' }}
             >
-              <Play size={11} fill="currentColor" /> Bật tất cả
+              Bật tất cả
             </button>
 
             <button 
@@ -418,7 +425,7 @@ export default function TokenManagerView({ sessions, onRefresh }) {
               className="btn-neya btn-pill btn-glow-ghost"
               style={{ padding: '6px 12px', fontSize: '11.5px' }}
             >
-              <Square size={11} fill="currentColor" /> Dừng tất cả
+              Dừng tất cả
             </button>
 
             <button 
@@ -434,7 +441,7 @@ export default function TokenManagerView({ sessions, onRefresh }) {
               className="btn-neya btn-pill btn-glow-ghost"
               style={{ padding: '6px 12px', fontSize: '11.5px' }}
             >
-              <Copy size={11} /> Sao chép
+              Sao chép
             </button>
 
             <button 
@@ -444,7 +451,7 @@ export default function TokenManagerView({ sessions, onRefresh }) {
               className="btn-neya btn-pill btn-glow-ghost"
               style={{ padding: '6px 12px', fontSize: '11.5px' }}
             >
-              <Download size={11} /> Tải .txt
+              Tải .txt
             </button>
 
             <button 
@@ -454,14 +461,13 @@ export default function TokenManagerView({ sessions, onRefresh }) {
               className="btn-neya btn-neya-danger"
               style={{ padding: '6px 12px', fontSize: '11.5px', borderRadius: '9px' }}
             >
-              <Trash2 size={11} /> Xóa toàn bộ
+              Xóa toàn bộ
             </button>
           </div>
         </div>
 
         {totalTokens === 0 ? (
           <div style={{ padding: '32px', textAlign: 'center', color: '#8b949e' }}>
-            <Key size={26} color="#38bdf8" style={{ opacity: 0.5, marginBottom: '6px' }} />
             <div style={{ fontSize: '13px', fontWeight: 600, color: '#f8fafc' }}>Chưa có token nào trong kho</div>
             <p style={{ fontSize: '12px', color: '#64748b', marginTop: '3px' }}>
               Hãy paste danh sách token hoặc bấm "Tải file .txt" ở trên để bắt đầu.

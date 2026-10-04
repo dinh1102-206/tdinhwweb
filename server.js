@@ -89,6 +89,9 @@ const serveReactApp = (req, res) => {
 
 app.get('/', serveReactApp);
 app.get('/login', serveReactApp);
+app.get('/terms', serveReactApp);
+app.get('/tos', serveReactApp);
+app.get('/privacy', serveReactApp);
 app.get('/auth/demo', (req, res) => {
   db.findOrCreateUser({
     id: '917844743369658418',

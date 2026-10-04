@@ -1,28 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  Zap, 
   ArrowRight, 
-  Sparkles, 
-  CheckCircle2, 
-  Volume2,
-  Headphones,
-  Gamepad2,
-  Activity,
-  Radio,
-  Layers,
-  ChevronRight,
+  Sparkles,
   ShieldCheck,
-  Disc
+  Zap,
+  Globe2,
+  Headphones
 } from 'lucide-react';
-import HeroCenterpiece from './HeroCenterpiece';
-import ProfileStage3D from './ProfileStage3D';
 import { resolveBackendUrl } from '../utils/backendConfig';
 
 export default function Hero({ user, onGetStarted }) {
-  // Active stage profile index (0: td!102 | 1: M A V | 2: Spotify)
-  const [activeProfile, setActiveProfile] = useState(1);
-  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
-  const stageRef = useRef(null);
+  const containerRef = useRef(null);
+  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
+  const [cursorGlow, setCursorGlow] = useState({ x: -1000, y: -1000, opacity: 0 });
 
   // Real statistics from backend
   const [stats, setStats] = useState({
@@ -54,51 +44,54 @@ export default function Hero({ user, onGetStarted }) {
     return () => clearInterval(interval);
   }, []);
 
-  // Subtle interactive 3D mouse tilt
+  // Hiệu ứng tương tác con trỏ chuột mượt mà (Mouse glow & spotlight)
   const handleMouseMove = (e) => {
-    if (!stageRef.current) return;
-    const rect = stageRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
-    const y = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
-    setMouseOffset({ x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) });
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    // Tỉ lệ %
+    const px = (x / rect.width) * 100;
+    const py = (y / rect.height) * 100;
+    
+    setMousePos({ x: px, y: py });
+    setCursorGlow({ x, y, opacity: 1 });
   };
 
   const handleMouseLeave = () => {
-    setMouseOffset({ x: 0, y: 0 });
+    setCursorGlow(prev => ({ ...prev, opacity: 0 }));
   };
 
-  const profiles = [
-    {
-      id: 0,
-      name: 'td!102',
-      tag: 'VR Oculus',
-      icon: <Gamepad2 size={14} />,
-      color: '#a855f7',
-      img: '/showcase/td102_vr_profile.png',
-      desc: 'Meta Quest Pro VR Presence · Voice Active 24/7'
-    },
-    {
-      id: 1,
-      name: 'M A V',
-      tag: 'DND Gothic',
-      icon: <Sparkles size={14} />,
-      color: '#ec4899',
-      img: '/showcase/mav_dnd_profile.png',
-      desc: 'Spider Web DND · Custom Badges · Shop Automation'
-    },
-    {
-      id: 2,
-      name: 'Winter Voice',
-      tag: 'Spotify Sync',
-      icon: <Headphones size={14} />,
-      color: '#10b981',
-      img: '/showcase/spotify_profile.png',
-      desc: 'Nên Chờ Hay Nên Quên · Live Audio Spectrum'
-    }
-  ];
-
   return (
-    <section className="hero-section-container">
+    <section 
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="hero-section-container hero-brand-centered"
+    >
+      {/* 1. Ánh sáng mượt mà theo con trỏ chuột (Mouse Cursor Spotlight) */}
+      <div 
+        className="hero-cursor-spotlight"
+        style={{
+          left: `${cursorGlow.x}px`,
+          top: `${cursorGlow.y}px`,
+          opacity: cursorGlow.opacity,
+        }}
+      />
+
+      {/* 2. Ánh sáng nền đa tầng mềm mại mượt mà (Ambient Aura Glow behind brand) */}
+      <div 
+        className="hero-ambient-aura"
+        style={{
+          transform: `translate(${(mousePos.x - 50) * 0.25}px, ${(mousePos.y - 50) * 0.25}px)`
+        }}
+      >
+        <div className="aura-core" />
+        <div className="aura-halo" />
+        <div className="aura-sweep" />
+      </div>
+
       {/* Sweeping Volumetric Light Beam Ray */}
       <div className="sunbeam-ray" />
 
@@ -109,36 +102,62 @@ export default function Hero({ user, onGetStarted }) {
         display: 'inline-flex',
         alignItems: 'center',
         gap: '12px',
-        padding: '6px 18px',
+        padding: '6px 20px',
         borderRadius: '9999px',
-        background: 'rgba(10, 10, 13, 0.85)',
-        border: '1px solid rgba(255, 255, 255, 0.10)',
-        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.65)',
-        backdropFilter: 'blur(16px)',
+        background: 'rgba(10, 10, 14, 0.82)',
+        border: '1px solid rgba(255, 255, 255, 0.12)',
+        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
+        backdropFilter: 'blur(20px)',
         fontSize: '12px',
         color: '#e2e8f0',
-        fontFamily: 'var(--font-mono)',
-        marginBottom: '28px',
+        fontFamily: 'var(--font-mono, monospace)',
+        marginBottom: '32px',
         position: 'relative',
-        zIndex: 2
+        zIndex: 5,
+        transition: 'border-color 0.3s ease, box-shadow 0.3s ease'
       }}>
-        <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ffffff', fontWeight: 700 }}>
-          <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 8px #10b981', animation: 'livePulse 1.8s infinite' }} />
+        <span style={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#ffffff', fontWeight: 700 }}>
+          <span style={{ 
+            width: '8px', 
+            height: '8px', 
+            borderRadius: '50%', 
+            background: '#10b981', 
+            boxShadow: '0 0 12px #10b981, 0 0 20px #10b981', 
+            animation: 'livePulse 1.8s infinite' 
+          }} />
           LIVE DISCORD CLOUD
         </span>
-        <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>•</span>
+        <span style={{ color: 'rgba(255, 255, 255, 0.25)' }}>•</span>
         <span>LATENCY 34ms</span>
-        <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>•</span>
+        <span style={{ color: 'rgba(255, 255, 255, 0.25)' }}>•</span>
         <span style={{ color: '#ffffff', fontWeight: 600 }}>2,379 TOKENS SYNC</span>
       </div>
 
-      <HeroCenterpiece 
-        sideProfiles={profiles} 
-        characterImg="/showcase/tdin-character.png" 
-        ctaLabel={user ? "Vào Bảng Điều Khiển" : "Đăng nhập Discord"}
-        ctaHref={user ? "#" : resolveBackendUrl('/auth/discord')}
-        onCta={user ? onGetStarted : undefined}
-      />
+      {/* ========================================================
+          CENTERPIECE: CHỮ THƯƠNG HIỆU Ở CHÍNH GIỮA (Brand Hero Center)
+         ======================================================== */}
+      <div className="hero-center-brand-wrap" style={{ position: 'relative', zIndex: 6 }}>
+        {/* Brand Tag Pill */}
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px' }}>
+          <span className="hero-brand-pill">
+            <Sparkles size={13} style={{ color: '#ffffff' }} />
+            <span>NEXT-GEN CLOUD PRESENCE</span>
+          </span>
+        </div>
+
+        {/* Chữ Thương Hiệu Lớn & Sống Động Ở Chính Giữa */}
+        <h1 className="hero-main-heading">
+          <span className="brand-title-line">TDINTASKED</span>
+          <span className="brand-subtitle-line">
+            Giữ Discord của bạn <span className="brand-highlight">luôn sống động.</span>
+          </span>
+        </h1>
+
+        {/* Mô Tả Ngắn Gọn */}
+        <p className="hero-brand-description">
+          Hạ tầng đám mây giữ kết nối voice channel 24/7 liên tục, đồng bộ Rich Presence đa nền tảng và quản lý token độc lập ở một nơi duy nhất.
+        </p>
+      </div>
 
       {/* ========================================================
           FLOATING ACTION DOCK & TELEMETRY (Bottom Center Island)
@@ -147,107 +166,109 @@ export default function Hero({ user, onGetStarted }) {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: '16px',
+        gap: '20px',
         position: 'relative',
         zIndex: 10,
-        marginTop: '20px',
+        marginTop: '36px',
         width: '100%',
-        maxWidth: '560px'
+        maxWidth: '580px'
       }}>
-        {/* Floating Action Pill Bar */}
+        {/* Streamlined Action Buttons (2 nút tinh gọn, cân đối) */}
         <div style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '10px',
+          gap: '14px',
           flexWrap: 'wrap',
-          justifyContent: 'center',
-          padding: '6px 12px',
-          borderRadius: '9999px',
-          background: 'rgba(10, 10, 13, 0.88)',
-          border: '1px solid rgba(255, 255, 255, 0.10)',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.7)',
-          backdropFilter: 'blur(20px)'
+          justifyContent: 'center'
         }}>
-          {/* Nút 1: Bắt đầu miễn phí - Luôn có sẵn */}
-          <button 
-            type="button"
-            onClick={onGetStarted}
-            className="btn-glow-primary"
-            style={{ 
-              padding: '11px 24px', 
-              fontSize: '13.5px', 
-              fontWeight: 700,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              cursor: 'pointer'
-            }}
-          >
-            <span>Bắt đầu miễn phí</span>
-            <ArrowRight size={14} />
-          </button>
-
-          {/* Nút 2: Bảng Điều Khiển - Luôn có sẵn */}
-          <button 
-            type="button"
-            onClick={onGetStarted}
-            className="btn-glow-ghost"
-            style={{ 
-              padding: '11px 20px', 
-              fontSize: '13.5px', 
-              fontWeight: 600,
-              cursor: 'pointer'
-            }}
-          >
-            <span>Bảng Điều Khiển</span>
-          </button>
-
-          {/* Nút 3: Login Discord - CHỈ HIỆN KHI CHƯA ĐĂNG NHẬP, ĐĂNG NHẬP RỒI TỰ ĐỘNG ẨN */}
-          {!user && (
-            <a 
-              href={resolveBackendUrl('/auth/discord')} 
-              className="btn-neya-discord"
+          {/* Nút chính (Primary CTA): Nếu đã đăng nhập thì Vào Bảng Điều Khiển, chưa thì Đăng nhập Discord */}
+          {user ? (
+            <button 
+              type="button"
+              onClick={onGetStarted}
+              className="btn-glow-primary hero-btn-brand"
               style={{ 
-                padding: '11px 20px', 
-                fontSize: '13.5px',
+                padding: '13px 30px', 
+                fontSize: '14px', 
+                fontWeight: 700,
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
+                cursor: 'pointer'
+              }}
+            >
+              <span>Vào Bảng Điều Khiển</span>
+              <ArrowRight size={15} />
+            </button>
+          ) : (
+            <a 
+              href={resolveBackendUrl('/auth/discord')} 
+              className="btn-glow-primary hero-btn-brand"
+              style={{ 
+                padding: '13px 30px', 
+                fontSize: '14px',
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '9px',
                 textDecoration: 'none',
                 cursor: 'pointer'
               }}
             >
-              <svg width="15" height="12" viewBox="0 0 127.14 96.36" fill="currentColor">
+              <svg width="16" height="13" viewBox="0 0 127.14 96.36" fill="currentColor">
                 <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,45.91,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,45.91,96.12,53,91.08,65.69,84.69,65.69Z"/>
               </svg>
-              <span>Login Discord</span>
+              <span>Đăng nhập Discord</span>
+              <ArrowRight size={15} />
             </a>
           )}
+
+          {/* Nút phụ (Secondary CTA): Khám phá tính năng */}
+          <button 
+            type="button"
+            onClick={onGetStarted}
+            className="btn-glow-ghost hero-btn-secondary"
+            style={{ 
+              padding: '13px 26px', 
+              fontSize: '14px', 
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px'
+            }}
+          >
+            <span>Khám phá tính năng</span>
+          </button>
         </div>
 
-        {/* Live Counters */}
+        {/* Live Counters Bottom Pill */}
         <div style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '14px',
+          gap: '16px',
           flexWrap: 'wrap',
-          fontSize: '12px',
-          fontFamily: 'var(--font-mono)',
-          color: '#94a3b8'
+          fontSize: '12.5px',
+          fontFamily: 'var(--font-mono, monospace)',
+          color: '#94a3b8',
+          padding: '8px 20px',
+          borderRadius: '9999px',
+          background: 'rgba(255, 255, 255, 0.03)',
+          border: '1px solid rgba(255, 255, 255, 0.06)'
         }}>
           <div>
             <strong style={{ color: '#ffffff', fontSize: '14px' }}>
               {(stats.totalUsers || 1734).toLocaleString()}
             </strong> Thành Viên
           </div>
-          <span>•</span>
+          <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>•</span>
           <div>
             <strong style={{ color: '#ffffff', fontSize: '14px' }}>
               {(stats.activeVoiceSessions || 54).toLocaleString()}
             </strong> Voice 24/7
           </div>
-          <span>•</span>
+          <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>•</span>
           <div>
             <strong style={{ color: '#ffffff', fontSize: '14px' }}>
               {(stats.totalTokens || 2379).toLocaleString()}
@@ -255,7 +276,6 @@ export default function Hero({ user, onGetStarted }) {
           </div>
         </div>
       </div>
-
     </section>
   );
 }

@@ -15,6 +15,7 @@ import WebhookView from './WebhookView';
 import LockedFeatureGate from './LockedFeatureGate';
 import UsernameSniperView from './UsernameSniperView';
 import ServerScraperView from './ServerScraperView';
+import DashboardOverviewView from './DashboardOverviewView';
 import { 
   Key, 
   RefreshCw, 
@@ -52,7 +53,7 @@ export default function Dashboard({
   onSelectTab: propOnSelectTab,
   onNavigateOverview
 }) {
-  const [internalTab, setInternalTab] = useState('tokens');
+  const [internalTab, setInternalTab] = useState('overview');
   const activeTab = propActiveTab || internalTab;
   const setActiveTab = propOnSelectTab || setInternalTab;
   const [sessions, setSessions] = useState([]);
@@ -61,6 +62,16 @@ export default function Dashboard({
   const [generatingLink, setGeneratingLink] = useState(false);
 
   const isUserAdmin = user?.role === 'super_owner' || user?.role === 'admin';
+
+  const formatNumber = (num) => {
+    if (num == null) return '0';
+    const n = Number(num);
+    if (isNaN(n)) return '0';
+    if (n >= 1_000_000) {
+      return (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
+    }
+    return n.toLocaleString('en-US');
+  };
 
   const fetchSessions = async () => {
     try {
@@ -192,14 +203,6 @@ export default function Dashboard({
   };
 
   const handleSelectTab = (id) => {
-    if (id === 'overview') {
-      if (onNavigateOverview) {
-        onNavigateOverview();
-      } else {
-        window.location.href = '/';
-      }
-      return;
-    }
     setActiveTab(id);
     if (onCloseMobileSidebar) onCloseMobileSidebar();
   };
@@ -302,9 +305,6 @@ export default function Dashboard({
                         opacity: isLocked && activeTab !== item.id ? 0.7 : 1
                       }}
                     >
-                      <span className="nav-icon-box" style={{ color: activeTab === item.id ? '#38bdf8' : '#8b949e' }}>
-                        {item.icon}
-                      </span>
                       <span style={{ flex: 1, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {item.label}
                       </span>
@@ -369,7 +369,7 @@ export default function Dashboard({
                   {user?.customNick || user?.username}
                 </div>
                 <div style={{ fontSize: '10.5px', color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
-                  💎 {user?.points ?? 0} pts
+                  💎 {formatNumber(user?.points)} pts
                 </div>
               </div>
             </div>
@@ -401,6 +401,12 @@ export default function Dashboard({
             {generatingLink ? <RefreshCw size={12} className="spinning" /> : <Zap size={12} color="#ffffff" />}
             Vượt Link4M (+10 Pts)
           </button>
+
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '10px', fontSize: '11px', color: '#64748b' }}>
+            <a href="/terms" target="_blank" rel="noreferrer" style={{ color: '#64748b', textDecoration: 'none' }} onMouseEnter={e => e.currentTarget.style.color = '#94a3b8'} onMouseLeave={e => e.currentTarget.style.color = '#64748b'}>Điều khoản</a>
+            <span>•</span>
+            <a href="/privacy" target="_blank" rel="noreferrer" style={{ color: '#64748b', textDecoration: 'none' }} onMouseEnter={e => e.currentTarget.style.color = '#94a3b8'} onMouseLeave={e => e.currentTarget.style.color = '#64748b'}>Bảo mật</a>
+          </div>
         </div>
       </aside>
 
@@ -409,20 +415,7 @@ export default function Dashboard({
         {/* Cockpit Telemetry HUD Header */}
         <div className="cockpit-telemetry-hud">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <div style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '13px',
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: 'none'
-              }}>
-                <Activity size={20} color="#ffffff" />
-              </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <span style={{ 
@@ -463,21 +456,14 @@ export default function Dashboard({
                 <span>{onlineCount}/{totalTokens} Live</span>
               </div>
               <div className="telemetry-stat-chip">
-                <Volume2 size={13} color="#ffffff" />
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#38bdf8', display: 'inline-block' }} />
                 <span>{voiceCount} Voice</span>
-                <span className="soundwave-box" style={{ color: '#ffffff', marginLeft: '2px' }}>
-                  <span className="soundwave-bar" />
-                  <span className="soundwave-bar" />
-                  <span className="soundwave-bar" />
-                  <span className="soundwave-bar" />
-                </span>
               </div>
               <div className="telemetry-stat-chip">
-                <Coins size={13} color="#ffffff" />
-                <span>{user?.credits ?? 0} cr</span>
+                <span>{formatNumber(user?.credits)} cr</span>
               </div>
               <div className="telemetry-stat-chip">
-                <span>💎 {user?.points ?? 0} pts</span>
+                <span>{formatNumber(user?.points)} pts</span>
               </div>
 
               <button
@@ -495,38 +481,17 @@ export default function Dashboard({
               </button>
             </div>
           </div>
-
-          {/* Quick Jump Navigation Ribbon */}
-          <div className="quick-nav-ribbon">
-            {[
-              { id: 'tokens', label: 'Kho Token', icon: <Key size={12} /> },
-              { id: 'changer', label: 'Change Token', icon: <RefreshCw size={12} /> },
-              { id: 'checker', label: 'Checker', icon: <ShieldCheck size={12} /> },
-              { id: 'voice', label: 'Treo Voice', icon: <Volume2 size={12} /> },
-              { id: 'status', label: 'Status RPC', icon: <Sparkles size={12} /> },
-              { id: 'ngon', label: 'Treo Trụ', icon: <Repeat size={12} /> },
-              { id: 'scraper', label: 'Scraper', icon: <Server size={12} /> },
-              { id: 'sniper', label: 'Sniper', icon: <Target size={12} /> },
-              { id: 'autobot', label: 'AutoBot', icon: <Bot size={12} /> },
-              { id: 'console', label: 'Logs Live', icon: <Terminal size={12} /> },
-              { id: 'credits', label: 'Nạp Điểm', icon: <Coins size={12} /> },
-              { id: 'profile', label: 'Hồ Sơ', icon: <User size={12} /> }
-            ].map((pill) => (
-              <button
-                key={pill.id}
-                type="button"
-                onClick={() => handleSelectTab(pill.id)}
-                className={`quick-nav-pill ${activeTab === pill.id ? 'active' : ''}`}
-              >
-                {pill.icon}
-                <span>{pill.label}</span>
-              </button>
-            ))}
-          </div>
         </div>
 
         {/* Animated View Stage Transition Container */}
         <div key={activeTab} className="dashboard-view-stage">
+          {(activeTab === 'overview' || !activeTab) && (
+            <DashboardOverviewView 
+              user={user} 
+              sessions={sessions} 
+              onSelectTab={handleSelectTab} 
+            />
+          )}
           {activeTab === 'tokens' && <TokenManagerView sessions={sessions} onRefresh={fetchSessions} />}
           {activeTab === 'voice' && <VoiceView sessions={sessions} onRefresh={fetchSessions} />}
           {activeTab === 'status' && renderLockedOrActiveView('status', <StatusRpcView sessions={sessions} onRefresh={fetchSessions} />)}

@@ -1,5 +1,6 @@
 // client/src/utils/router.js — HTML5 History URL Router for tdintasked
 export const VALID_TABS = [
+  'overview',
   'tokens',
   'voice',
   'status',
@@ -56,12 +57,20 @@ export function parseCurrentRoute() {
       'alerts': 'webhook'
     };
     const resolvedTab = tabMap[rawTab] || rawTab;
-    const tab = VALID_TABS.includes(resolvedTab) ? resolvedTab : 'tokens';
+    const tab = VALID_TABS.includes(resolvedTab) ? resolvedTab : 'overview';
     return { view: 'dashboard', tab };
   }
 
   if (pathname.endsWith('/login')) {
     return { view: 'landing', tab: 'tokens' };
+  }
+
+  if (pathname.endsWith('/terms') || pathname.endsWith('/tos')) {
+    return { view: 'terms', tab: '' };
+  }
+
+  if (pathname.endsWith('/privacy')) {
+    return { view: 'privacy', tab: '' };
   }
 
   return { view: 'landing', tab: 'tokens' };
@@ -75,6 +84,10 @@ export function updateUrl(view, tab) {
     newPath = `/dashboard/${tab || 'tokens'}`;
   } else if (view === 'login') {
     newPath = '/login';
+  } else if (view === 'terms') {
+    newPath = '/terms';
+  } else if (view === 'privacy') {
+    newPath = '/privacy';
   } else {
     newPath = '/';
   }
@@ -83,7 +96,7 @@ export function updateUrl(view, tab) {
   const ghMatch = window.location.pathname.match(/^(\/[^\/]+)/);
   const isGhPages = window.location.hostname.includes('github.io');
   let prefix = '';
-  if (isGhPages && ghMatch && ghMatch[1] !== '/dashboard' && ghMatch[1] !== '/login') {
+  if (isGhPages && ghMatch && !['/dashboard', '/login', '/terms', '/privacy'].includes(ghMatch[1])) {
     prefix = ghMatch[1];
   }
 

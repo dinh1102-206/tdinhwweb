@@ -6,9 +6,13 @@ import Features from './components/Features';
 import Dashboard from './components/Dashboard';
 import RpcShowcaseSection from './components/RpcShowcaseSection';
 import PartnerServersSection from './components/PartnerServersSection';
+import TermsOfService from './components/TermsOfService';
+import PrivacyPolicy from './components/PrivacyPolicy';
+import Footer from './components/Footer';
 import { getBackendBase, setBackendBase, isHostedOnPages, resolveBackendUrl } from './utils/backendConfig';
 import { parseCurrentRoute, updateUrl } from './utils/router';
 import './styles/neya-theme.css';
+import './styles/winter-polish.css';
 import './styles/dark-theme.css';
 import './styles/hero-centerpiece.css';
 export default function App() {
@@ -161,12 +165,11 @@ export default function App() {
     <div>
       {/* Cinematic Looping Ambient Video Background */}
       <div className="app-bg-solid-wrapper">
-          {/* Simple dark background for both landing and dashboard */}
-          <div className="app-bg-solid" />
-        </div>
-
-        <div className={`app-bg-overlay ${isDashboard ? 'dashboard-overlay' : ''}`} />
+        {/* Simple dark background for both landing and dashboard */}
+        <div className="app-bg-solid" />
       </div>
+
+      <div className={`app-bg-overlay ${isDashboard ? 'dashboard-overlay' : ''}`} />
 
       {/* Main App Content (Layered above video & overlay) */}
       <div className="app-content-container" style={{ position: 'relative', zIndex: 2 }}>
@@ -213,12 +216,17 @@ export default function App() {
       />
 
       {/* View Switcher */}
-      {activeView === 'landing' || !user ? (
+      {activeView === 'terms' ? (
+        <TermsOfService onBack={() => handleSelectView(user ? 'dashboard' : 'landing')} />
+      ) : activeView === 'privacy' ? (
+        <PrivacyPolicy onBack={() => handleSelectView(user ? 'dashboard' : 'landing')} />
+      ) : activeView === 'landing' || !user ? (
         <>
           <Hero user={user} onGetStarted={() => handleSelectView('dashboard')} />
           <RpcShowcaseSection onGetStarted={() => handleSelectView('dashboard', 'status')} />
           <PartnerServersSection onNavigateAdmin={() => handleSelectView('dashboard', 'admin')} />
           <Features onNavigate={(view) => handleSelectView(view)} />
+          <Footer onNavigate={(v) => handleSelectView(v)} />
         </>
       ) : (
         <Dashboard 
