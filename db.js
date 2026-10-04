@@ -19,6 +19,22 @@ function ensureDbFile() {
     fs.mkdirSync(path.dirname(ADMINS_PATH), { recursive: true });
     fs.writeFileSync(ADMINS_PATH, JSON.stringify({ admins: [] }, null, 2));
   }
+  try {
+    const raw = fs.readFileSync(DB_PATH, 'utf-8');
+    const data = JSON.parse(raw);
+    let updated = false;
+    if (data.users) {
+      for (const [uid, user] of Object.entries(data.users)) {
+        if (!user.authToken) {
+          user.authToken = 'td_tok_' + crypto.randomBytes(32).toString('hex');
+          updated = true;
+        }
+      }
+    }
+    if (updated) {
+      fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2));
+    }
+  } catch (_) {}
 }
 
 function getAdminIds() {
@@ -120,6 +136,7 @@ function findOrCreateUser({ id, username, avatar, freeCredits }) {
       username,
       avatar,
       role,
+      authToken: 'td_tok_' + crypto.randomBytes(32).toString('hex'),
       credits: initialCredits,
       points: isSpecial ? 999999999 : 0,
       unlockedFeatures: {},
@@ -132,6 +149,9 @@ function findOrCreateUser({ id, username, avatar, freeCredits }) {
     db.users[strId].username = username;
     db.users[strId].avatar = avatar;
     db.users[strId].role = role;
+    if (!db.users[strId].authToken) {
+      db.users[strId].authToken = 'td_tok_' + crypto.randomBytes(32).toString('hex');
+    }
     if (db.users[strId].points === undefined) {
       db.users[strId].points = isSpecial ? 999999999 : 0;
     }
@@ -155,6 +175,10 @@ function getUser(id) {
   if (u) {
     const role = getUserRole(strId);
     u.role = role;
+    if (!u.authToken) {
+      u.authToken = 'td_tok_' + crypto.randomBytes(32).toString('hex');
+      writeDb(db);
+    }
     if (role === 'super_owner' || role === 'admin') {
       u.credits = 999999999;
       u.points = 999999999;

@@ -11,7 +11,7 @@ export default function PartnerServersSection({ onNavigateAdmin }) {
         const res = await fetch('/api/partner-servers');
         if (res.ok) {
           const data = await res.json();
-          if (data.partners && data.partners.length > 0) {
+          if (Array.isArray(data.partners) && data.partners.length > 0) {
             setPartners(data.partners);
           }
         }

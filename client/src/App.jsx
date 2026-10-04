@@ -92,14 +92,37 @@ export default function App() {
         setActiveView(targetView);
         setActiveTab(targetTab);
         updateUrl(targetView, targetTab);
-      } else {
-        if (res.status === 401) {
-          localStorage.removeItem('td_auth_token');
-        }
-        setUser(null);
-        setActiveView('landing');
-        updateUrl('landing');
+        return;
       }
+
+      // If /api/me returned 401 but we have a stored td_auth_token, try recovering session
+      const savedToken = localStorage.getItem('td_auth_token');
+      if (savedToken) {
+        try {
+          const recRes = await fetch('/api/auth/recover', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: savedToken })
+          });
+          if (recRes.ok) {
+            const recData = await recRes.json();
+            if (recData && recData.user) {
+              setUser(recData.user);
+              const currentRoute = parseCurrentRoute();
+              const targetView = currentRoute.view;
+              const targetTab = currentRoute.tab || 'tokens';
+              setActiveView(targetView);
+              setActiveTab(targetTab);
+              updateUrl(targetView, targetTab);
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+
+      setUser(null);
+      setActiveView('landing');
+      updateUrl('landing');
     } catch (_) {
       setUser(null);
       setActiveView('landing');

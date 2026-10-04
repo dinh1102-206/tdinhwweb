@@ -387,10 +387,42 @@ app.get('/auth/discord/callback', async (req, res) => {
     req.session.discordId = user.id;
     const token = db.getOrCreateUserAuthToken(user.id);
 
-    res.redirect(isNew ? `/dashboard?welcome=1&token=${token}` : `/dashboard?token=${token}`);
+    const redirectTarget = isNew ? `/dashboard?welcome=1&token=${token}` : `/dashboard?token=${token}`;
+    if (req.session.save) {
+      req.session.save((saveErr) => {
+        if (saveErr) console.error('[AUTH] Lỗi lưu session store:', saveErr);
+        res.redirect(redirectTarget);
+      });
+    } else {
+      res.redirect(redirectTarget);
+    }
   } catch (err) {
     console.error(err);
     res.redirect('/login?error=server_error');
+  }
+});
+
+// API khôi phục phiên đăng nhập từ Auth Token vĩnh viễn (Layer 2)
+app.post('/api/auth/recover', (req, res) => {
+  const { token } = req.body || {};
+  if (!token || typeof token !== 'string') {
+    return res.status(400).json({ error: 'Token không hợp lệ' });
+  }
+  const cleanToken = token.trim();
+  const userId = db.getUserIdByAuthToken(cleanToken);
+  if (!userId) {
+    return res.status(401).json({ error: 'Token không tồn tại hoặc đã hết hạn' });
+  }
+  req.session.discordId = userId;
+  if (req.session.save) {
+    req.session.save((saveErr) => {
+      if (saveErr) console.error('[AUTH] Lỗi lưu phiên recover:', saveErr);
+      const user = db.getUser(userId);
+      return res.json({ ok: true, user });
+    });
+  } else {
+    const user = db.getUser(userId);
+    return res.json({ ok: true, user });
   }
 });
 

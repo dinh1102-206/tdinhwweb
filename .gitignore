@@ -10,15 +10,9 @@ bin/
 *-firebase-adminsdk-*.json
 firebase-key.json
 
-# Data files (local database & sessions)
-data/users.json
-data/sessions.json
-data/bot_vr.json
-data/web_sessions.json
-data/admins.json
-data/access_keys.json
-data/partner_servers.json
-data/settings.json
+# Data files (local database, partners, keys, users & sessions)
+data/*.json
+!data/.gitkeep
 
 # Build outputs (allow public/dist for direct zero-config production deploy)
 /dist/
