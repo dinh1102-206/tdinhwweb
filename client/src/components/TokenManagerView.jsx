@@ -17,9 +17,12 @@ import {
   EyeOff,
   User,
   ShieldCheck,
-  Sparkles
+  Sparkles,
+  HelpCircle
 } from 'lucide-react';
 import { useModal } from '../context/ModalContext';
+import TokenGuideModal from './TokenGuideModal';
+import TurnstileWidget from './TurnstileWidget';
 
 export default function TokenManagerView({ sessions, onRefresh }) {
   const { confirm, toast } = useModal();
@@ -30,6 +33,8 @@ export default function TokenManagerView({ sessions, onRefresh }) {
   const [copiedId, setCopiedId] = useState(null);
   const [showFullTokens, setShowFullTokens] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
+  const [showGuideModal, setShowGuideModal] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
 
   // Tải file .txt token từ máy tính
   const handleFileUpload = (e) => {
@@ -320,10 +325,32 @@ export default function TokenManagerView({ sessions, onRefresh }) {
       {/* Input Box: Paste Token or Upload File */}
       <div className="glass-panel" style={{ padding: '18px 20px' }}>
         <form onSubmit={handleSaveTokens}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <label className="neya-label" style={{ margin: 0 }}>
-              Nhập danh sách Token (Mỗi dòng 1 token hoặc định dạng email:pass:token)
-            </label>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <label className="neya-label" style={{ margin: 0 }}>
+                Nhập danh sách Token (Mỗi dòng 1 token hoặc định dạng email:pass:token)
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowGuideModal(true)}
+                style={{
+                  background: 'rgba(56, 189, 248, 0.1)',
+                  border: '1px solid rgba(56, 189, 248, 0.25)',
+                  borderRadius: '6px',
+                  padding: '2px 8px',
+                  color: '#38bdf8',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  transition: 'all 0.2s'
+                }}
+              >
+                <HelpCircle size={12} /> Hướng dẫn lấy Token
+              </button>
+            </div>
 
             <label className="btn-neya btn-neya-ghost" style={{ padding: '4px 10px', fontSize: '11px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
               Tải file .txt
@@ -614,6 +641,12 @@ export default function TokenManagerView({ sessions, onRefresh }) {
           </div>
         )}
       </div>
+
+      {/* Modal Hướng Dẫn Lấy Token */}
+      <TokenGuideModal 
+        isOpen={showGuideModal} 
+        onClose={() => setShowGuideModal(false)} 
+      />
     </div>
   );
 }

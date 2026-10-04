@@ -12,6 +12,7 @@ const link4mService = require('./services/link4mService');
 const botVrService = require('./services/botVrService');
 const usernameSniperService = require('./services/usernameSniperService');
 const cloudflareService = require('./services/cloudflareService');
+const notifyService = require('./services/notifyService');
 
 const {
   DISCORD_CLIENT_ID,
@@ -387,6 +388,19 @@ app.get('/auth/discord/callback', async (req, res) => {
     req.session.discordId = user.id;
     const token = db.getOrCreateUserAuthToken(user.id);
 
+    // Gửi thông báo Webhook về Discord Admin
+    notifyService.sendAdminWebhook({
+      title: isNew ? '🎉 Người Dùng Mới Đăng Ký Hệ Thống!' : '⚡ Người Dùng Đăng Nhập Hệ Thống',
+      description: `Tài khoản: **${user.username}** (\`${user.id}\`)`,
+      color: isNew ? 0x10b981 : 0x38bdf8,
+      fields: [
+        { name: 'Discord ID', value: user.id, inline: true },
+        { name: 'Vai trò', value: user.role || 'user', inline: true },
+        { name: 'Credits', value: String(user.credits || 0), inline: true },
+        { name: 'IP Truy cập', value: req.cfRealIp || '127.0.0.1', inline: true }
+      ]
+    }).catch(() => {});
+
     const redirectTarget = isNew ? `/dashboard?welcome=1&token=${token}` : `/dashboard?token=${token}`;
     if (req.session.save) {
       req.session.save((saveErr) => {
@@ -619,6 +633,17 @@ const handleVerifyLink = async (req, res) => {
   // Cộng 10 points cho user
   const updatedUser = db.addPoints(verified.userId, 10, 'link4m_bypass');
   const pointsTotal = updatedUser ? (updatedUser.points || 10) : 10;
+
+  // Gửi thông báo Webhook về Discord Admin
+  notifyService.sendAdminWebhook({
+    title: '🔗 Người Dùng Vượt Link4M Thành Công!',
+    description: `User: **${updatedUser?.username || verified.userId}** vừa hoàn thành vượt link nhận điểm!`,
+    color: 0x818cf8,
+    fields: [
+      { name: 'Phần thưởng', value: '+10 Points', inline: true },
+      { name: 'Tổng Points hiện tại', value: String(pointsTotal), inline: true }
+    ]
+  }).catch(() => {});
 
   return res.send(`<!DOCTYPE html>
 <html lang="vi">
@@ -1995,6 +2020,19 @@ app.post('/api/keys/redeem', requireAuth, (req, res) => {
     if (!code) return res.status(400).json({ error: 'Vui lòng nhập mã Access Key!' });
     const result = db.redeemAccessKey(req.session.discordId, code);
     const updatedUser = db.getUser(req.session.discordId);
+
+    // Gửi thông báo Webhook về Discord Admin
+    notifyService.sendAdminWebhook({
+      title: '🎁 Mã Access Key Được Kích Hoạt!',
+      description: `User: **${updatedUser?.username || req.session.discordId}** vừa kích hoạt mã \`${result.code}\``,
+      color: 0xf59e0b,
+      fields: [
+        { name: 'Phần thưởng', value: result.prizeLabel || `${result.pointsAdded} Points`, inline: true },
+        { name: 'Points cộng thêm', value: `+${result.pointsAdded}`, inline: true },
+        { name: 'Số dư Points hiện tại', value: String(updatedUser?.points || 0), inline: true }
+      ]
+    }).catch(() => {});
+
     res.json({
       ok: true,
       message: `🎉 Kích hoạt thành công! Phần thưởng: ${result.prizeLabel}`,
@@ -2205,6 +2243,9 @@ app.get('/api/admin/settings', requireAdmin, (req, res) => {
     const turnstileSecretKey = cloudflareService.getTurnstileSecretKey();
     const maskedSecret = turnstileSecretKey ? turnstileSecretKey.substring(0, 6) + '...' + turnstileSecretKey.slice(-4) : '';
 
+    const adminWebhookUrl = db.getSetting('adminWebhookUrl') || process.env.DISCORD_ADMIN_WEBHOOK || '';
+    const maskedWebhook = adminWebhookUrl ? adminWebhookUrl.substring(0, 35) + '...' : '';
+
     res.json({
       ok: true,
       settings: {
@@ -2214,6 +2255,8 @@ app.get('/api/admin/settings', requireAdmin, (req, res) => {
         cloudflareTurnstileSiteKey: turnstileSiteKey,
         hasTurnstileSecret: Boolean(turnstileSecretKey),
         maskedTurnstileSecret: maskedSecret,
+        adminWebhookUrl: maskedWebhook,
+        hasAdminWebhook: Boolean(adminWebhookUrl),
         realIp: req.cfRealIp || '',
         country: req.cfCountry || 'VN',
         ray: req.cfRay || ''
@@ -2226,7 +2269,7 @@ app.get('/api/admin/settings', requireAdmin, (req, res) => {
 
 app.post('/api/admin/settings', requireAdmin, (req, res) => {
   try {
-    const { targetGuildId, discordBotToken, cloudflareTurnstileSiteKey, cloudflareTurnstileSecretKey } = req.body || {};
+    const { targetGuildId, discordBotToken, cloudflareTurnstileSiteKey, cloudflareTurnstileSecretKey, adminWebhookUrl } = req.body || {};
     if (targetGuildId !== undefined) db.setSetting('targetGuildId', String(targetGuildId).trim());
     if (discordBotToken !== undefined && discordBotToken.trim()) {
       db.setSetting('discordBotToken', String(discordBotToken).trim().replace(/^Bot\s+/i, ''));
@@ -2236,6 +2279,9 @@ app.post('/api/admin/settings', requireAdmin, (req, res) => {
     }
     if (cloudflareTurnstileSecretKey !== undefined && cloudflareTurnstileSecretKey.trim()) {
       db.setSetting('cloudflareTurnstileSecretKey', String(cloudflareTurnstileSecretKey).trim());
+    }
+    if (adminWebhookUrl !== undefined && adminWebhookUrl.trim()) {
+      db.setSetting('adminWebhookUrl', String(adminWebhookUrl).trim());
     }
     res.json({ ok: true, message: 'Cập nhật cấu hình hệ thống thành công!' });
   } catch (err) {

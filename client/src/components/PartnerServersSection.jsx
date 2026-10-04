@@ -1,9 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { Users, ExternalLink, ShieldCheck, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Users, ExternalLink, ShieldCheck, Sparkles, CheckCircle2, Copy, Check } from 'lucide-react';
 
 export default function PartnerServersSection({ onNavigateAdmin }) {
   const [partners, setPartners] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [copiedId, setCopiedId] = useState(null);
+
+  const handleCopyInvite = (e, server) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const url = server.inviteUrl || `https://discord.gg/${server.id}`;
+    navigator.clipboard.writeText(url);
+    setCopiedId(server.id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   useEffect(() => {
     const fetchPartners = async () => {
@@ -293,40 +303,67 @@ export default function PartnerServersSection({ onNavigateAdmin }) {
                   {server.description || 'Máy chủ đối tác chính thức tham gia hệ sinh thái.'}
                 </p>
 
-                {/* Discord-style Join Button */}
-                <a
-                  href={server.inviteUrl || 'https://discord.gg'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '8px',
-                    padding: '9px 14px',
-                    borderRadius: '10px',
-                    background: '#5865F2',
-                    color: '#ffffff',
-                    fontSize: '12.5px',
-                    fontWeight: 700,
-                    textDecoration: 'none',
-                    transition: 'all 0.15s ease',
-                    boxShadow: '0 4px 14px rgba(88, 101, 242, 0.4)'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = '#4752c4';
-                    e.currentTarget.style.transform = 'scale(1.02)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = '#5865F2';
-                    e.currentTarget.style.transform = 'scale(1)';
-                  }}
-                >
-                  <svg width="15" height="12" viewBox="0 0 127.14 96.36" fill="currentColor">
-                    <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,45.91,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,45.91,96.12,53,91.08,65.69,84.69,65.69Z"/>
-                  </svg>
-                  <span>Tham Gia Server</span>
-                </a>
+                {/* Action Buttons: Join & Copy Invite */}
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <a
+                    href={server.inviteUrl || 'https://discord.gg'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      flex: 1,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      padding: '9px 12px',
+                      borderRadius: '10px',
+                      background: '#5865F2',
+                      color: '#ffffff',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      textDecoration: 'none',
+                      transition: 'all 0.15s ease',
+                      boxShadow: '0 4px 14px rgba(88, 101, 242, 0.4)'
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.background = '#4752c4';
+                      e.currentTarget.style.transform = 'scale(1.02)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = '#5865F2';
+                      e.currentTarget.style.transform = 'scale(1)';
+                    }}
+                  >
+                    <svg width="14" height="11" viewBox="0 0 127.14 96.36" fill="currentColor">
+                      <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,45.91,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,45.91,96.12,53,91.08,65.69,84.69,65.69Z"/>
+                    </svg>
+                    <span>Tham Gia</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={(e) => handleCopyInvite(e, server)}
+                    title="Sao chép liên kết mời"
+                    style={{
+                      padding: '9px 12px',
+                      borderRadius: '10px',
+                      background: copiedId === server.id ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.06)',
+                      border: '1px solid ' + (copiedId === server.id ? 'rgba(16, 185, 129, 0.4)' : 'rgba(255, 255, 255, 0.12)'),
+                      color: copiedId === server.id ? '#34d399' : '#e2e8f0',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '4px',
+                      fontSize: '11.5px',
+                      fontWeight: 600,
+                      transition: 'all 0.2s'
+                    }}
+                  >
+                    {copiedId === server.id ? <Check size={13} /> : <Copy size={13} />}
+                    <span>{copiedId === server.id ? 'Đã Copy' : 'Copy'}</span>
+                  </button>
+                </div>
               </div>
             </div>
           ))}

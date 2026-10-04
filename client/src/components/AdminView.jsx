@@ -301,7 +301,8 @@ export default function AdminView({ user, onRefreshUser }) {
           targetGuildId: settings.targetGuildId,
           discordBotToken: settings.discordBotToken || undefined,
           cloudflareTurnstileSiteKey: settings.cloudflareTurnstileSiteKey || undefined,
-          cloudflareTurnstileSecretKey: settings.cloudflareTurnstileSecretKey || undefined
+          cloudflareTurnstileSecretKey: settings.cloudflareTurnstileSecretKey || undefined,
+          adminWebhookUrl: settings.adminWebhookUrl || undefined
         })
       });
       const data = await res.json();
@@ -605,6 +606,20 @@ export default function AdminView({ user, onRefreshUser }) {
               value={settings.discordBotToken}
               onChange={(e) => setSettings({ ...settings, discordBotToken: e.target.value })}
               placeholder={settings.hasBotToken ? '•••••••••••••••• (Nhập nếu muốn đổi)' : 'Dán Bot Token vào đây...'}
+              className="neya-input mono"
+              style={{ width: '100%', fontSize: '13px' }}
+            />
+          </div>
+
+          <div>
+            <label className="neya-label">
+              Discord Admin Webhook {settings.hasAdminWebhook ? <span style={{ color: '#4ade80' }}>(Đã bật thông báo)</span> : <span style={{ color: '#94a3b8' }}>(Chưa cấu hình)</span>}
+            </label>
+            <input
+              type="text"
+              value={settings.adminWebhookUrl || ''}
+              onChange={(e) => setSettings({ ...settings, adminWebhookUrl: e.target.value })}
+              placeholder={settings.hasAdminWebhook ? '•••••••••••• (Đã cấu hình - Nhập để đổi)' : 'https://discord.com/api/webhooks/...'}
               className="neya-input mono"
               style={{ width: '100%', fontSize: '13px' }}
             />
