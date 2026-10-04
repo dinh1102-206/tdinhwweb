@@ -11,6 +11,7 @@ const logger = require('./services/loggerService');
 const link4mService = require('./services/link4mService');
 const botVrService = require('./services/botVrService');
 const usernameSniperService = require('./services/usernameSniperService');
+const cloudflareService = require('./services/cloudflareService');
 
 const {
   DISCORD_CLIENT_ID,
@@ -24,6 +25,32 @@ const {
 const app = express();
 
 app.set('trust proxy', 1);
+
+// ===========================================================================
+// CLOUDFLARE REVERSE PROXY, REAL-IP & SECURITY HEADERS
+// ===========================================================================
+app.use((req, res, next) => {
+  // Trích xuất IP thật từ Cloudflare hoặc Proxy
+  const cfIp = req.headers['cf-connecting-ip'];
+  const forwardedFor = req.headers['x-forwarded-for'];
+  const rawIp = cfIp || (forwardedFor ? forwardedFor.split(',')[0].trim() : req.socket.remoteAddress || '');
+  req.cfRealIp = String(rawIp).replace(/^::ffff:/, '').trim();
+  req.cfCountry = req.headers['cf-ipcountry'] || 'VN';
+  req.cfRay = req.headers['cf-ray'] || '';
+
+  // Cloudflare & HTTP Security Headers
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+  // Cloudflare CDN cache optimization: Không cache API động
+  if (req.path.startsWith('/api/')) {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+  }
+
+  next();
+});
 
 // Enable CORS for cross-origin clients (e.g. GitHub Pages https://dinh1102-206.github.io)
 app.use((req, res, next) => {
@@ -429,6 +456,34 @@ app.get('/api/me', requireAuth, (req, res) => {
     config: user.config || {},
     history: user.history || []
   });
+});
+
+// ---------------------------------------------------------------------------
+// CLOUDFLARE CONFIG & TURNSTILE VERIFICATION
+// ---------------------------------------------------------------------------
+app.get('/api/cloudflare/config', (req, res) => {
+  res.json({
+    ok: true,
+    turnstileSiteKey: cloudflareService.getTurnstileSiteKey(),
+    analyticsToken: process.env.CLOUDFLARE_ANALYTICS_TOKEN || '',
+    realIp: req.cfRealIp || '',
+    country: req.cfCountry || 'VN',
+    ray: req.cfRay || ''
+  });
+});
+
+app.post('/api/cloudflare/turnstile/verify', async (req, res) => {
+  const { token } = req.body || {};
+  if (!token) {
+    return res.status(400).json({ ok: false, error: 'Thiếu mã xác thực Turnstile token' });
+  }
+
+  const result = await cloudflareService.verifyTurnstileToken(token, req.cfRealIp);
+  if (result.success) {
+    return res.json({ ok: true, message: 'Xác thực Cloudflare Turnstile thành công' });
+  } else {
+    return res.status(400).json({ ok: false, error: result.message || 'Xác thực không hợp lệ' });
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -2113,12 +2168,23 @@ app.get('/api/admin/settings', requireAdmin, (req, res) => {
     const targetGuildId = db.getSetting('targetGuildId') || process.env.DISCORD_GUILD_ID || '1531113946663354539';
     const discordBotToken = db.getSetting('discordBotToken') || process.env.DISCORD_BOT_TOKEN || '';
     const maskedToken = discordBotToken ? discordBotToken.substring(0, 10) + '...' + discordBotToken.slice(-6) : '';
+
+    const turnstileSiteKey = cloudflareService.getTurnstileSiteKey();
+    const turnstileSecretKey = cloudflareService.getTurnstileSecretKey();
+    const maskedSecret = turnstileSecretKey ? turnstileSecretKey.substring(0, 6) + '...' + turnstileSecretKey.slice(-4) : '';
+
     res.json({
       ok: true,
       settings: {
         targetGuildId,
         hasBotToken: Boolean(discordBotToken),
-        maskedBotToken: maskedToken
+        maskedBotToken: maskedToken,
+        cloudflareTurnstileSiteKey: turnstileSiteKey,
+        hasTurnstileSecret: Boolean(turnstileSecretKey),
+        maskedTurnstileSecret: maskedSecret,
+        realIp: req.cfRealIp || '',
+        country: req.cfCountry || 'VN',
+        ray: req.cfRay || ''
       }
     });
   } catch (err) {
@@ -2128,10 +2194,16 @@ app.get('/api/admin/settings', requireAdmin, (req, res) => {
 
 app.post('/api/admin/settings', requireAdmin, (req, res) => {
   try {
-    const { targetGuildId, discordBotToken } = req.body || {};
+    const { targetGuildId, discordBotToken, cloudflareTurnstileSiteKey, cloudflareTurnstileSecretKey } = req.body || {};
     if (targetGuildId !== undefined) db.setSetting('targetGuildId', String(targetGuildId).trim());
     if (discordBotToken !== undefined && discordBotToken.trim()) {
       db.setSetting('discordBotToken', String(discordBotToken).trim().replace(/^Bot\s+/i, ''));
+    }
+    if (cloudflareTurnstileSiteKey !== undefined) {
+      db.setSetting('cloudflareTurnstileSiteKey', String(cloudflareTurnstileSiteKey).trim());
+    }
+    if (cloudflareTurnstileSecretKey !== undefined && cloudflareTurnstileSecretKey.trim()) {
+      db.setSetting('cloudflareTurnstileSecretKey', String(cloudflareTurnstileSecretKey).trim());
     }
     res.json({ ok: true, message: 'Cập nhật cấu hình hệ thống thành công!' });
   } catch (err) {

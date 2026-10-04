@@ -1,6 +1,8 @@
 # Dependencies
 node_modules/
 package-lock.json
+bin/
+*.exe
 
 # Environment and sensitive keys
 .env

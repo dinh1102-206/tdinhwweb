@@ -19,8 +19,10 @@ import {
   Sparkles,
   ExternalLink,
   Copy,
-  Check
+  Check,
+  Cloud
 } from 'lucide-react';
+import TurnstileWidget from './TurnstileWidget';
 import { useModal } from '../context/ModalContext';
 
 export default function AdminView({ user, onRefreshUser }) {
@@ -50,8 +52,16 @@ export default function AdminView({ user, onRefreshUser }) {
   const [settings, setSettings] = useState({
     targetGuildId: '1531113946663354539',
     discordBotToken: '',
-    hasBotToken: false
+    hasBotToken: false,
+    cloudflareTurnstileSiteKey: '1x00000000000000000000AA',
+    cloudflareTurnstileSecretKey: '',
+    hasTurnstileSecret: false,
+    maskedTurnstileSecret: '',
+    realIp: '',
+    country: '',
+    ray: ''
   });
+  const [turnstileTestStatus, setTurnstileTestStatus] = useState(null);
 
   const isSuperOwner = user?.role === 'super_owner';
   const isAdmin = user?.role === 'admin' || isSuperOwner;
@@ -289,16 +299,36 @@ export default function AdminView({ user, onRefreshUser }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           targetGuildId: settings.targetGuildId,
-          discordBotToken: settings.discordBotToken || undefined
+          discordBotToken: settings.discordBotToken || undefined,
+          cloudflareTurnstileSiteKey: settings.cloudflareTurnstileSiteKey || undefined,
+          cloudflareTurnstileSecretKey: settings.cloudflareTurnstileSecretKey || undefined
         })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Lưu cài đặt thất bại');
-      setStatusMsg('Đã cập nhật cấu hình hệ thống & Bot Guild Join thành công!');
+      setStatusMsg('Đã cập nhật cấu hình hệ thống & Cloudflare thành công!');
       fetchData();
       setTimeout(() => setStatusMsg(''), 3000);
     } catch (err) {
       setErrorMsg(err.message);
+    }
+  };
+
+  const handleTestTurnstile = async (token) => {
+    try {
+      const res = await fetch('/api/cloudflare/turnstile/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        setTurnstileTestStatus({ success: true, message: 'Xác thực Cloudflare Turnstile thành công 100%!' });
+      } else {
+        setTurnstileTestStatus({ success: false, message: data.error || 'Xác thực thất bại' });
+      }
+    } catch (err) {
+      setTurnstileTestStatus({ success: false, message: err.message });
     }
   };
 
@@ -596,6 +626,179 @@ export default function AdminView({ user, onRefreshUser }) {
             Lưu Cấu Hình
           </button>
         </form>
+      </div>
+
+      {/* ========================================================
+          CLOUDFLARE MANAGEMENT PANEL (PROXY, TURNSTILE & TUNNEL)
+         ======================================================== */}
+      <div className="glass-panel" style={{ padding: '22px', marginBottom: '24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Cloud size={18} color="#f97316" />
+            <h3 style={{ fontSize: '17px', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+              Tích Hợp Cloudflare (Proxy, Turnstile &amp; Tunnel)
+            </h3>
+          </div>
+          <span style={{
+            fontSize: '11px',
+            fontWeight: 700,
+            padding: '3px 10px',
+            borderRadius: '6px',
+            background: 'rgba(249, 115, 22, 0.12)',
+            color: '#f97316',
+            border: '1px solid rgba(249, 115, 22, 0.3)'
+          }}>
+            Cloudflare Suite Active
+          </span>
+        </div>
+
+        <p style={{ fontSize: '13px', color: '#94a3b8', marginBottom: '18px' }}>
+          Hệ thống đã kích hoạt phân giải IP thực qua <strong>CF-Connecting-IP</strong>, bảo mật <strong>Turnstile Anti-Bot</strong> và hỗ trợ <strong>Cloudflare Tunnel</strong> đưa website ra Internet với HTTPS miễn phí.
+        </p>
+
+        {/* 3 Quick Status Cards */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+          <div style={{ padding: '12px 16px', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, marginBottom: '4px' }}>
+              Client Real IP (Cloudflare)
+            </div>
+            <div style={{ fontSize: '14px', fontWeight: 700, color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
+              {settings.realIp || '127.0.0.1 (Local)'}
+            </div>
+          </div>
+
+          <div style={{ padding: '12px 16px', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, marginBottom: '4px' }}>
+              Quốc Gia (CF-IPCountry)
+            </div>
+            <div style={{ fontSize: '14px', fontWeight: 700, color: '#f8fafc', fontFamily: 'var(--font-mono)' }}>
+              {settings.country || 'VN'}
+            </div>
+          </div>
+
+          <div style={{ padding: '12px 16px', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
+            <div style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: 700, marginBottom: '4px' }}>
+              Cloudflare Ray ID
+            </div>
+            <div style={{ fontSize: '14px', fontWeight: 700, color: '#a855f7', fontFamily: 'var(--font-mono)' }}>
+              {settings.ray || 'Direct (Chưa qua Proxy)'}
+            </div>
+          </div>
+        </div>
+
+        {/* Turnstile Keys Form */}
+        <form onSubmit={handleSaveSettings} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr)) 160px', gap: '14px', alignItems: 'flex-end', marginBottom: '22px' }}>
+          <div>
+            <label className="neya-label">Cloudflare Turnstile Site Key</label>
+            <input
+              type="text"
+              value={settings.cloudflareTurnstileSiteKey}
+              onChange={(e) => setSettings({ ...settings, cloudflareTurnstileSiteKey: e.target.value })}
+              placeholder="1x00000000000000000000AA"
+              className="neya-input mono"
+              style={{ width: '100%', fontSize: '13px' }}
+            />
+          </div>
+
+          <div>
+            <label className="neya-label">
+              Turnstile Secret Key {settings.hasTurnstileSecret ? <span style={{ color: '#4ade80' }}>(Đã có: {settings.maskedTurnstileSecret})</span> : <span style={{ color: '#f87171' }}>(Chưa có)</span>}
+            </label>
+            <input
+              type="password"
+              value={settings.cloudflareTurnstileSecretKey}
+              onChange={(e) => setSettings({ ...settings, cloudflareTurnstileSecretKey: e.target.value })}
+              placeholder={settings.hasTurnstileSecret ? '•••••••••••••••• (Nhập nếu muốn đổi)' : 'Dán Secret Key vào đây...'}
+              className="neya-input mono"
+              style={{ width: '100%', fontSize: '13px' }}
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="btn-neya btn-pill"
+            style={{
+              padding: '10px 18px',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)',
+              color: '#ffffff',
+              border: 'none',
+              cursor: 'pointer'
+            }}
+          >
+            Lưu Cloudflare
+          </button>
+        </form>
+
+        {/* Live Turnstile Test Box */}
+        <div style={{
+          padding: '16px',
+          borderRadius: '10px',
+          background: 'rgba(255, 255, 255, 0.02)',
+          border: '1px solid rgba(255, 255, 255, 0.08)',
+          marginBottom: '20px'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
+            <span style={{ fontSize: '12.5px', fontWeight: 700, color: '#f8fafc' }}>
+              Kiểm Tra Trực Tiếp Cloudflare Turnstile (Live Anti-Bot Widget):
+            </span>
+            {turnstileTestStatus && (
+              <span style={{
+                fontSize: '12px',
+                fontWeight: 700,
+                color: turnstileTestStatus.success ? '#10b981' : '#f43f5e'
+              }}>
+                {turnstileTestStatus.message}
+              </span>
+            )}
+          </div>
+          <TurnstileWidget
+            siteKey={settings.cloudflareTurnstileSiteKey}
+            onVerify={handleTestTurnstile}
+            onError={() => setTurnstileTestStatus({ success: false, message: 'Lỗi tải widget Turnstile' })}
+          />
+        </div>
+
+        {/* Cloudflare Tunnel Guide */}
+        <div style={{
+          padding: '16px',
+          borderRadius: '10px',
+          background: 'rgba(56, 189, 248, 0.04)',
+          border: '1px solid rgba(56, 189, 248, 0.15)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+            <Terminal size={14} color="#38bdf8" />
+            <strong style={{ fontSize: '13px', color: '#38bdf8' }}>Khởi Động Cloudflare Tunnel (Đưa Web Ra Internet):</strong>
+          </div>
+          <p style={{ fontSize: '12px', color: '#cbd5e1', margin: '4px 0 10px' }}>
+            Để lấy link HTTPS công khai miễn phí (chống DDoS, dùng cho Discord OAuth2 redirect mà không cần mở port modem):
+          </p>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            background: '#090b10',
+            padding: '10px 14px',
+            borderRadius: '6px',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '12px',
+            color: '#4ade80'
+          }}>
+            <span>npm run tunnel &nbsp;<span style={{ color: '#94a3b8' }}>(hoặc nhấp đúp file <code style={{ color: '#f97316' }}>tunnel.bat</code>)</span></span>
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText('npm run tunnel');
+                toast('Đã copy lệnh npm run tunnel');
+              }}
+              style={{ background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px' }}
+            >
+              <Copy size={13} /> Copy
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* ========================================================
