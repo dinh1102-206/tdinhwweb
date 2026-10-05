@@ -115,7 +115,7 @@ export default function Dashboard({
 
   // Kiểm tra trạng thái mở khóa của tính năng
   const isFeatureActive = (id) => {
-    if (['overview', 'tokens', 'voice', 'credits', 'profile', 'admin', 'scraper'].includes(id)) return true;
+    if (['overview', 'tokens', 'changer', 'checker', 'voice', 'credits', 'profile', 'admin', 'scraper'].includes(id)) return true;
     if (isUserAdmin) return true;
     if (!featuresStatus) return false;
     return Boolean(featuresStatus?.features?.[id]?.unlocked);
@@ -187,7 +187,7 @@ export default function Dashboard({
       };
     }
 
-    if (['overview', 'tokens', 'voice', 'credits', 'profile', 'admin', 'scraper'].includes(item.id)) {
+    if (['overview', 'tokens', 'changer', 'checker', 'voice', 'credits', 'profile', 'admin', 'scraper'].includes(item.id)) {
       return null;
     }
 
@@ -500,12 +500,12 @@ export default function Dashboard({
           {activeTab === 'status' && renderLockedOrActiveView('status', <StatusRpcView sessions={sessions} onRefresh={fetchSessions} />)}
           {activeTab === 'ngon' && renderLockedOrActiveView('ngon', <NgonView sessions={sessions} onRefresh={fetchSessions} />)}
           {activeTab === 'autobot' && renderLockedOrActiveView('autobot', <AutoBotView sessions={sessions} onRefreshSessions={fetchSessions} />)}
-          {activeTab === 'checker' && renderLockedOrActiveView('checker', <TokenCheckerView sessions={sessions} />)}
+          {activeTab === 'checker' && <TokenCheckerView sessions={sessions} />}
+          {activeTab === 'changer' && <TokenChangerView sessions={sessions} onRefresh={fetchSessions} />}
           {activeTab === 'sniper' && renderLockedOrActiveView('sniper', <UsernameSniperView />)}
           {activeTab === 'scraper' && <ServerScraperView />}
           {activeTab === 'console' && renderLockedOrActiveView('console', <ConsoleView sessions={sessions} />)}
           {activeTab === 'webhook' && renderLockedOrActiveView('webhook', <WebhookView sessions={sessions} onRefreshSessions={fetchSessions} />)}
-          {activeTab === 'changer' && renderLockedOrActiveView('changer', <TokenChangerView sessions={sessions} onRefresh={fetchSessions} />)}
           {activeTab === 'obfuscator' && renderLockedOrActiveView('obfuscator', <ObfuscatorView />)}
           {activeTab === 'credits' && <CreditsView user={user} onRefreshUser={onRefreshUser} />}
           {activeTab === 'profile' && <CustomerProfileView user={user} sessions={sessions} onRefreshUser={onRefreshUser} onLogout={handleLogout} />}
