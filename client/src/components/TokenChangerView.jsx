@@ -54,14 +54,14 @@ export default function TokenChangerView({ sessions = [], onRefresh }) {
     let tokensToProcess = [];
     if (mode === 'pool') {
       if (!sessions || sessions.length === 0) {
-        alert('Kho token hiện đang trống! Hãy sang mục "Kho Token" để nạp token trước hoặc chọn chế độ "Nhập token tự do".');
+        toast('Kho token hiện đang trống! Hãy sang mục "Kho Token" để nạp token trước hoặc chọn chế độ "Nhập token tự do".', 'warning');
         return;
       }
       tokensToProcess = sessions.map(s => s.token).filter(Boolean);
     } else {
       tokensToProcess = customTokens.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
       if (tokensToProcess.length === 0) {
-        alert('Vui lòng nhập hoặc tải file danh sách token cần đổi!');
+        toast('Vui lòng nhập hoặc tải file danh sách token cần đổi!', 'warning');
         return;
       }
     }
@@ -93,10 +93,12 @@ export default function TokenChangerView({ sessions = [], onRefresh }) {
       if (!res.ok) throw new Error(data.error || 'Quá trình đổi token thất bại');
 
       setResults(data);
-      setStatusMsg(`Đổi token hoàn tất: ${data.successCount} thành công, ${data.failCount} thất bại.`);
+      const msg = `Đổi token hoàn tất: ${data.successCount} thành công, ${data.failCount} thất bại.`;
+      setStatusMsg(msg);
+      toast(msg, 'success');
       if (onRefresh) onRefresh();
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setLoading(false);
     }

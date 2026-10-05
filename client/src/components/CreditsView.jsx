@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useModal } from '../context/ModalContext';
 import { 
   ShieldCheck, 
   Coins, 
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 
 export default function CreditsView({ user, onRefreshUser }) {
+  const { toast } = useModal();
   const [packages, setPackages] = useState(null);
   const [buying, setBuying] = useState('');
   const [loadingLink, setLoadingLink] = useState(false);
@@ -44,10 +46,10 @@ export default function CreditsView({ user, onRefreshUser }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Nạp credit thất bại');
       
-      alert(`Đã cộng thành công +${data.added} credit! Dữ liệu đã lưu vào Firestore.`);
+      toast(`Đã cộng thành công +${data.added} credit! Dữ liệu đã lưu vào Firestore.`, 'success');
       if (onRefreshUser) onRefreshUser();
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setBuying('');
     }
@@ -60,9 +62,9 @@ export default function CreditsView({ user, onRefreshUser }) {
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || 'Lỗi khi tạo link rút gọn');
       window.open(data.shortUrl, '_blank', 'noopener,noreferrer');
-      alert('Đã mở liên kết Link4M! Sau khi hoàn thành vượt link, 10 Points sẽ tự động được cộng vào tài khoản của bạn.');
+      toast('Đã mở liên kết Link4M! Sau khi hoàn thành vượt link, 10 Points sẽ tự động được cộng vào tài khoản của bạn.', 'info');
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setLoadingLink(false);
     }

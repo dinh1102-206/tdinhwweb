@@ -424,10 +424,13 @@ class DiscordSession {
   }
 
   _clearTimers() {
-    for (const t of [this.heartbeatTimer, this.rotateTimer, this.spamTimer, this.voiceKeepTimer, this.autoTypingTimer, this.rpcImageTimer]) {
-      if (t) clearInterval(t);
+    for (const t of [this.heartbeatTimer, this.rotateTimer, this.spamTimer, this.voiceKeepTimer, this.autoTypingTimer, this.rpcImageTimer, this._voiceReconnectTimer]) {
+      if (t) {
+        clearInterval(t);
+        clearTimeout(t);
+      }
     }
-    this.heartbeatTimer = this.rotateTimer = this.spamTimer = this.voiceKeepTimer = this.autoTypingTimer = this.rpcImageTimer = null;
+    this.heartbeatTimer = this.rotateTimer = this.spamTimer = this.voiceKeepTimer = this.autoTypingTimer = this.rpcImageTimer = this._voiceReconnectTimer = null;
   }
 
   _startImageRotate() {
@@ -499,9 +502,30 @@ class DiscordSession {
             sessionId: this.id,
             sessionLabel: this.label || this.username,
             type: 'voice',
-            text: d.channel_id ? `Đã kết nối phòng Voice (${d.channel_id})` : `Đã rời phòng Voice`,
+            text: d.channel_id ? `Đã kết nối phòng Voice (${d.channel_id})` : `Đã rời phòng Voice (Sẵn sàng tự phục hồi)`,
             level: d.channel_id ? 'success' : 'warning'
           });
+
+          // Watchdog: Tự động phục hồi kết nối Voice nếu phòng bị disconnect bất ngờ
+          if (!d.channel_id && this.running && this.guildId && this.channelId) {
+            if (this._voiceReconnectTimer) clearTimeout(this._voiceReconnectTimer);
+            this._voiceReconnectTimer = setTimeout(() => {
+              if (this.running && this.guildId && this.channelId && this.voiceState !== 'connected') {
+                logger.add({
+                  sessionId: this.id,
+                  sessionLabel: this.label || this.username,
+                  type: 'voice',
+                  text: `Watchdog: Tự động kết nối lại phòng voice (${this.channelId})...`,
+                  level: 'info'
+                });
+                this.joinVoice(this.guildId, this.channelId);
+              }
+            }, 3500);
+          } else if (d.channel_id && this._voiceReconnectTimer) {
+            clearTimeout(this._voiceReconnectTimer);
+            this._voiceReconnectTimer = null;
+          }
+
           this._emit();
         } else if (t === 'MESSAGE_CREATE') {
           this._handleIncomingMessage(d);

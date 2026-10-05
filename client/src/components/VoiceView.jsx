@@ -30,7 +30,7 @@ export default function VoiceView({ sessions, onRefresh }) {
   const handleJoinAll = async (e) => {
     if (e) e.preventDefault();
     if (!guildId.trim() || !channelId.trim()) {
-      alert('Vui lòng nhập đầy đủ Server ID (Guild ID) và Voice Channel ID!');
+      toast('Vui lòng nhập đầy đủ Server ID (Guild ID) và Voice Channel ID!', 'warning');
       return;
     }
 
@@ -62,11 +62,13 @@ export default function VoiceView({ sessions, onRefresh }) {
         })
       });
       if (!res.ok) throw new Error('Thao tác thất bại');
-      setStatusMsg(`Đã lưu cấu hình vào Backend và kích hoạt Voice cho TẤT CẢ (${sessions?.length || 0}) token!`);
+      const msg = `Đã kết nối Voice thành công cho TẤT CẢ (${sessions?.length || 0}) token!`;
+      setStatusMsg(msg);
+      toast(msg, 'success');
       if (onRefresh) onRefresh();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setLoading(false);
     }

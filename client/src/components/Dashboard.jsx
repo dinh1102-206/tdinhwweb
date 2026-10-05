@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useModal } from '../context/ModalContext';
 import TokenManagerView from './TokenManagerView';
 import VoiceView from './VoiceView';
 import StatusRpcView from './StatusRpcView';
@@ -53,6 +54,7 @@ export default function Dashboard({
   onSelectTab: propOnSelectTab,
   onNavigateOverview
 }) {
+  const { toast } = useModal();
   const [internalTab, setInternalTab] = useState('overview');
   const activeTab = propActiveTab || internalTab;
   const setActiveTab = propOnSelectTab || setInternalTab;
@@ -126,9 +128,9 @@ export default function Dashboard({
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || 'Lỗi tạo link');
       window.open(data.shortUrl, '_blank', 'noopener,noreferrer');
-      alert('Đã mở liên kết Link4M! Sau khi hoàn thành vượt link, bạn sẽ nhận được +10 Points để mở khóa tính năng.');
+      toast('Đã mở liên kết Link4M! Sau khi hoàn thành vượt link, bạn sẽ nhận được +10 Points để mở khóa tính năng.', 'success');
     } catch (err) {
-      alert('Lỗi Link4M: ' + err.message);
+      toast('Lỗi Link4M: ' + err.message, 'error');
     } finally {
       setGeneratingLink(false);
     }

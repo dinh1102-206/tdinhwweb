@@ -9,6 +9,7 @@ import PartnerServersSection from './components/PartnerServersSection';
 import TermsOfService from './components/TermsOfService';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import Footer from './components/Footer';
+import FaqSection from './components/FaqSection';
 import CursorFollower from './components/CursorFollower';
 import { getBackendBase, setBackendBase, isHostedOnPages, resolveBackendUrl } from './utils/backendConfig';
 import { parseCurrentRoute, updateUrl } from './utils/router';
@@ -281,6 +282,7 @@ export default function App() {
           <RpcShowcaseSection onGetStarted={() => handleSelectView('dashboard', 'status')} />
           <PartnerServersSection onNavigateAdmin={() => handleSelectView('dashboard', 'admin')} />
           <Features onNavigate={(view) => handleSelectView(view)} />
+          <FaqSection onGetStarted={() => handleSelectView('dashboard')} />
           <Footer onNavigate={(v) => handleSelectView(v)} />
         </>
       ) : (

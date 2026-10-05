@@ -411,7 +411,7 @@ export default function StatusRpcView({ sessions, onRefresh }) {
   const handleSaveCurrentAsTemplate = async () => {
     const name = newTemplateName.trim();
     if (!name) {
-      alert('Vui lòng nhập tên cho mẫu của bạn!');
+      toast('Vui lòng nhập tên cho mẫu của bạn!', 'warning');
       return;
     }
 
@@ -437,10 +437,12 @@ export default function StatusRpcView({ sessions, onRefresh }) {
       setNewTemplateName('');
       setShowSaveModal(false);
       setActiveTemplateTab('custom');
-      setStatusMsg(`🎉 Đã lưu thành công mẫu "${name}" vào Kho Mẫu Của Bạn!`);
+      const msg = `🎉 Đã lưu thành công mẫu "${name}" vào Kho Mẫu Của Bạn!`;
+      setStatusMsg(msg);
+      toast(msg, 'success');
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert('Lỗi lưu mẫu: ' + err.message);
+      toast('Lỗi lưu mẫu: ' + err.message, 'error');
     }
   };
 
@@ -902,10 +904,12 @@ if __name__ == "__main__":
           label: parsed.template?.name || parsed.name || file.name.replace('.json', ''),
           ...configToApply
         });
-        setStatusMsg(`📥 Đã tải lên và áp dụng mẫu từ file "${file.name}"!`);
+        const msg = `📥 Đã tải lên và áp dụng mẫu từ file "${file.name}"!`;
+        setStatusMsg(msg);
+        toast(msg, 'success');
         setTimeout(() => setStatusMsg(''), 4500);
       } catch (err) {
-        alert('Không thể đọc file mẫu: ' + err.message);
+        toast('Không thể đọc file mẫu: ' + err.message, 'error');
       } finally {
         e.target.value = '';
       }
@@ -1023,7 +1027,7 @@ if __name__ == "__main__":
   // Kích hoạt Bot VR riêng biệt
   const handleStartBotVr = async () => {
     if (!botTokenInput.trim() && !botVrStatus.hasToken) {
-      alert('Vui lòng paste Discord Bot Token vào ô nhập!');
+      toast('Vui lòng paste Discord Bot Token vào ô nhập!', 'warning');
       return;
     }
     setLoadingBot(true);
@@ -1042,10 +1046,12 @@ if __name__ == "__main__":
       if (!res.ok) throw new Error(data.error || 'Khởi động Bot VR thất bại');
       setBotVrStatus(data.data);
       setBotTokenInput('');
-      setBotFeedback('🚀 Đã kích hoạt Bot VR thành công! Bot đang mang huy hiệu kính VR xanh trên Discord.');
+      const msg = '🚀 Đã kích hoạt Bot VR thành công! Bot đang mang huy hiệu kính VR xanh trên Discord.';
+      setBotFeedback(msg);
+      toast(msg, 'success');
       setTimeout(() => setBotFeedback(''), 6000);
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setLoadingBot(false);
     }
@@ -1059,10 +1065,12 @@ if __name__ == "__main__":
       const res = await fetch('/api/bot-vr/stop', { method: 'POST' });
       const data = await res.json();
       setBotVrStatus(data.data);
-      setBotFeedback('⏹️ Đã dừng Bot VR Gateway.');
+      const msg = '⏹️ Đã dừng Bot VR Gateway.';
+      setBotFeedback(msg);
+      toast(msg, 'info');
       setTimeout(() => setBotFeedback(''), 4000);
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setLoadingBot(false);
     }
@@ -1082,10 +1090,12 @@ if __name__ == "__main__":
       });
       const data = await res.json();
       setBotVrStatus(data.data);
-      setBotFeedback('✅ Đã cập nhật trạng thái hiển thị cho Bot VR');
+      const msg = '✅ Đã cập nhật trạng thái hiển thị cho Bot VR';
+      setBotFeedback(msg);
+      toast(msg, 'success');
       setTimeout(() => setBotFeedback(''), 4000);
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setLoadingBot(false);
     }

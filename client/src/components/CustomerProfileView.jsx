@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useModal } from '../context/ModalContext';
 import { 
   User, 
   ShieldCheck, 
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 
 export default function CustomerProfileView({ user, sessions, onRefreshUser, onLogout }) {
+  const { toast } = useModal();
   const [customNick, setCustomNick] = useState(user?.customNick || '');
   const [contact, setContact] = useState(user?.contact || '');
   const [notes, setNotes] = useState(user?.notes || '');
@@ -33,11 +35,13 @@ export default function CustomerProfileView({ user, sessions, onRefreshUser, onL
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Cập nhật thất bại');
-      setMsg('Đã lưu thông tin khách hàng thành công vào hệ thống!');
+      const successText = 'Đã lưu thông tin khách hàng thành công vào hệ thống!';
+      setMsg(successText);
+      toast(successText, 'success');
       if (onRefreshUser) onRefreshUser();
       setTimeout(() => setMsg(''), 4000);
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setSaving(false);
     }

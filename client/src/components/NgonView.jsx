@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useModal } from '../context/ModalContext';
 import { 
   Pin, 
   Repeat, 
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 
 export default function NgonView({ sessions, onRefresh }) {
+  const { toast } = useModal();
   const [spamType, setSpamType] = useState('tru'); // 'tru' or 'ngon'
   const [textChannelId, setTextChannelId] = useState('');
   const [spamInterval, setSpamInterval] = useState(8);
@@ -79,11 +81,11 @@ export default function NgonView({ sessions, onRefresh }) {
   const handleToggleSpamAll = async (action) => {
     if (action === 'start') {
       if (!textChannelId.trim()) {
-        alert('Vui lòng nhập Text Channel ID (ID kênh chat Discord)!');
+        toast('Vui lòng nhập Text Channel ID (ID kênh chat Discord)!', 'warning');
         return;
       }
       if (!messageContent.trim()) {
-        alert(spamType === 'tru' ? 'Vui lòng nhập nội dung tin nhắn trụ cần lặp lại!' : 'Vui lòng nhập hoặc tải danh sách câu ngôn!');
+        toast(spamType === 'tru' ? 'Vui lòng nhập nội dung tin nhắn trụ cần lặp lại!' : 'Vui lòng nhập hoặc tải danh sách câu ngôn!', 'warning');
         return;
       }
     }
@@ -123,14 +125,16 @@ export default function NgonView({ sessions, onRefresh }) {
       });
       if (!res.ok) throw new Error('Thao tác thất bại');
 
-      setStatusMsg(action === 'start'
+      const msg = action === 'start'
         ? `Đã lưu Backend và kích hoạt [${spamType === 'tru' ? 'Treo Trụ' : 'Treo Ngôn'}] cho TẤT CẢ (${sessions?.length || 0}) token!`
-        : 'Đã dừng spam trên TẤT CẢ token!');
+        : 'Đã dừng spam trên TẤT CẢ token!';
+      setStatusMsg(msg);
+      toast(msg, 'success');
 
       if (onRefresh) onRefresh();
       setTimeout(() => setStatusMsg(''), 4000);
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setLoading(false);
     }

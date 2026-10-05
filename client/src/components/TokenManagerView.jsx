@@ -55,7 +55,7 @@ export default function TokenManagerView({ sessions, onRefresh }) {
   const handleSaveTokens = async (e) => {
     e.preventDefault();
     if (!tokenText.trim()) {
-      alert('Vui lòng paste danh sách token hoặc tải file .txt lên!');
+      toast('Vui lòng paste danh sách token hoặc tải file .txt lên!', 'warning');
       return;
     }
 
@@ -105,9 +105,10 @@ export default function TokenManagerView({ sessions, onRefresh }) {
     setLoading(true);
     try {
       await fetch('/api/sessions/start-all', { method: 'POST' });
+      toast('Đã kích hoạt toàn bộ token trong kho thành công!', 'success');
       if (onRefresh) onRefresh();
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setLoading(false);
     }
@@ -118,9 +119,10 @@ export default function TokenManagerView({ sessions, onRefresh }) {
     setLoading(true);
     try {
       await fetch('/api/sessions/stop-all', { method: 'POST' });
+      toast('Đã dừng toàn bộ token trong kho thành công!', 'info');
       if (onRefresh) onRefresh();
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setLoading(false);
     }
@@ -154,7 +156,7 @@ export default function TokenManagerView({ sessions, onRefresh }) {
   // Tải danh sách token về máy tính
   const handleExportTokens = () => {
     if (!sessions || sessions.length === 0) {
-      alert('Chưa có token nào trong kho để tải về!');
+      toast('Chưa có token nào trong kho để tải về!', 'warning');
       return;
     }
     const lines = sessions.map(s => s.token || s.tokenPreview).join('\n');
@@ -165,6 +167,7 @@ export default function TokenManagerView({ sessions, onRefresh }) {
     a.download = `tdintasked-tokens-${Date.now()}.txt`;
     a.click();
     URL.revokeObjectURL(url);
+    toast('Đã tải xuống danh sách token thành công!', 'success');
   };
 
   // Sao chép 1 token
@@ -172,15 +175,17 @@ export default function TokenManagerView({ sessions, onRefresh }) {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
+    toast('Đã sao chép token vào bộ nhớ tạm!', 'success');
   };
 
   // Xóa lẻ 1 token
   const handleDeleteSingle = async (id) => {
     try {
       await fetch(`/api/sessions/${id}`, { method: 'DELETE' });
+      toast('Đã gỡ bỏ token khỏi kho!', 'info');
       if (onRefresh) onRefresh();
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     }
   };
 

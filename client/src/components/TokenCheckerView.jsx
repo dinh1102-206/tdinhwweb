@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useModal } from '../context/ModalContext';
 import { 
   ShieldCheck, 
   Search, 
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 
 export default function TokenCheckerView({ sessions = [] }) {
+  const { toast } = useModal();
   const [tokenInput, setTokenInput] = useState('');
   const [checking, setChecking] = useState(false);
   const [results, setResults] = useState([]);
@@ -25,7 +27,7 @@ export default function TokenCheckerView({ sessions = [] }) {
   const handleScanExisting = () => {
     const existingTokens = sessions.map(s => s.token).filter(Boolean);
     if (existingTokens.length === 0) {
-      alert('Chưa có token nào trong kho!');
+      toast('Chưa có token nào trong kho để quét!', 'warning');
       return;
     }
     setTokenInput(existingTokens.join('\n'));
@@ -35,7 +37,7 @@ export default function TokenCheckerView({ sessions = [] }) {
   const handleScanInput = () => {
     const tokens = tokenInput.split('\n').map(t => t.trim()).filter(Boolean);
     if (tokens.length === 0) {
-      alert('Vui lòng nhập ít nhất 1 token');
+      toast('Vui lòng nhập ít nhất 1 token!', 'warning');
       return;
     }
     runCheck(tokens);
@@ -52,11 +54,13 @@ export default function TokenCheckerView({ sessions = [] }) {
       const data = await res.json();
       if (data.ok) {
         setResults(data.results || []);
+        const liveCnt = (data.results || []).filter(r => r.valid).length;
+        toast(`Đã quét xong: ${liveCnt}/${data.results?.length || 0} token còn sống!`, 'success');
       } else {
-        alert(data.error || 'Kiểm tra thất bại');
+        toast(data.error || 'Kiểm tra thất bại', 'error');
       }
     } catch (err) {
-      alert('Lỗi kết nối kiểm tra token: ' + err.message);
+      toast('Lỗi kết nối kiểm tra token: ' + err.message, 'error');
     } finally {
       setChecking(false);
     }
@@ -352,7 +356,7 @@ export default function TokenCheckerView({ sessions = [] }) {
                       type="button"
                       onClick={() => {
                         navigator.clipboard.writeText(r.token);
-                        alert('Đã copy token!');
+                        toast('Đã sao chép token vào bộ nhớ tạm!', 'success');
                       }}
                       className="btn-neya btn-neya-ghost"
                       style={{ padding: '5px 10px', fontSize: '11px', fontFamily: 'var(--font-mono)' }}

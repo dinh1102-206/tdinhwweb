@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useModal } from '../context/ModalContext';
 import { 
   PlusCircle, 
   Sparkles, 
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 
 export default function AddTokensView({ onDone }) {
+  const { toast } = useModal();
   const [formData, setFormData] = useState({
     tokens: '',
     label: 'tok',
@@ -51,7 +53,7 @@ export default function AddTokensView({ onDone }) {
     reader.onload = (event) => {
       const content = event.target.result;
       handleChange('ngonText', content);
-      alert(`Đã nạp file ngôn: ${file.name} (${content.split('\n').filter(Boolean).length} dòng)`);
+      toast(`Đã nạp file ngôn: ${file.name} (${content.split('\n').filter(Boolean).length} dòng)`, 'info');
     };
     reader.readAsText(file);
   };
@@ -59,7 +61,7 @@ export default function AddTokensView({ onDone }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.tokens.trim()) {
-      alert('Vui lòng nhập ít nhất 1 token!');
+      toast('Vui lòng nhập ít nhất 1 token!', 'warning');
       return;
     }
     setLoading(true);
@@ -79,10 +81,10 @@ export default function AddTokensView({ onDone }) {
         );
       }
 
-      alert(`Đã thêm và kích hoạt ${data.count || 1} session thành công!`);
+      toast(`Đã thêm và kích hoạt ${data.count || 1} session thành công!`, 'success');
       if (onDone) onDone();
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     } finally {
       setLoading(false);
     }

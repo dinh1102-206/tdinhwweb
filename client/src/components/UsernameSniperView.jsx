@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useModal } from '../context/ModalContext';
 import { 
   Target, 
   ShieldCheck, 
@@ -29,6 +30,7 @@ import {
 } from 'lucide-react';
 
 export default function UsernameSniperView() {
+  const { toast } = useModal();
   const [usernamesText, setUsernamesText] = useState('tdinh\nrare\nanime');
   const [proxiesText, setProxiesText] = useState('');
   const [token, setToken] = useState('');
@@ -224,7 +226,7 @@ export default function UsernameSniperView() {
   const handleTestProxies = async () => {
     const list = proxiesText.split('\n').map(s => s.trim()).filter(Boolean);
     if (list.length === 0) {
-      alert('Vui lòng paste ít nhất 1 dòng Proxy vào ô nhập!');
+      toast('Vui lòng paste ít nhất 1 dòng Proxy vào ô nhập!', 'warning');
       return;
     }
 
@@ -255,13 +257,13 @@ export default function UsernameSniperView() {
   const handleStartSniper = async () => {
     const rawUsernames = usernamesText.split(/[\n,]/).map(s => s.trim()).filter(Boolean);
     if (rawUsernames.length === 0) {
-      alert('Vui lòng nhập ít nhất 1 username mục tiêu!');
+      toast('Vui lòng nhập ít nhất 1 username mục tiêu!', 'warning');
       return;
     }
 
     const rawProxies = proxiesText.split('\n').map(s => s.trim()).filter(Boolean);
     if (rawProxies.length === 0) {
-      alert('BẮT BUỘC: Bạn phải nhập danh sách Proxy! Hệ thống tuyệt đối không dùng IP của Web/Host để check Discord.');
+      toast('BẮT BUỘC: Bạn phải nhập danh sách Proxy! Hệ thống tuyệt đối không dùng IP của Web/Host để check Discord.', 'warning');
       return;
     }
 

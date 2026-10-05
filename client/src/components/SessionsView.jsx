@@ -76,18 +76,20 @@ export default function SessionsView({ sessions, onRefresh }) {
   const handleStartAll = async () => {
     try {
       await fetch('/api/sessions/start-all', { method: 'POST' });
+      toast('Đã khởi chạy kết nối tất cả session!', 'success');
       onRefresh();
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     }
   };
 
   const handleStopAll = async () => {
     try {
       await fetch('/api/sessions/stop-all', { method: 'POST' });
+      toast('Đã dừng tất cả session!', 'info');
       onRefresh();
     } catch (err) {
-      alert('Lỗi: ' + err.message);
+      toast('Lỗi: ' + err.message, 'error');
     }
   };
 
