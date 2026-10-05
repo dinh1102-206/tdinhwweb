@@ -67,7 +67,7 @@ export default function RpcShowcaseSection({ onGetStarted }) {
         width: '92%',
         maxWidth: '1100px',
         height: '420px',
-        background: 'radial-gradient(ellipse at center, rgba(0, 242, 254, 0.12) 0%, rgba(99, 102, 241, 0.06) 45%, transparent 75%)',
+        background: 'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.05) 0%, rgba(203, 213, 225, 0.02) 45%, transparent 75%)',
         filter: 'blur(75px)',
         pointerEvents: 'none',
         zIndex: 0

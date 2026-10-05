@@ -118,12 +118,12 @@ export default function Hero({ user, onGetStarted }) {
       }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: '7px', color: '#ffffff', fontWeight: 700 }}>
           <span style={{ 
-            width: '8px', 
-            height: '8px', 
+            width: '7px', 
+            height: '7px', 
             borderRadius: '50%', 
             background: '#10b981', 
-            boxShadow: '0 0 12px #10b981, 0 0 20px #10b981', 
-            animation: 'livePulse 1.8s infinite' 
+            boxShadow: '0 0 8px rgba(16, 185, 129, 0.6)', 
+            animation: 'livePulse 2s infinite' 
           }} />
           LIVE DISCORD CLOUD
         </span>

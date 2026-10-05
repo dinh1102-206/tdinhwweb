@@ -39,7 +39,7 @@ export default function Features({ onNavigate }) {
         width: '90%',
         maxWidth: '1100px',
         height: '450px',
-        background: 'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.10) 0%, rgba(56, 189, 248, 0.06) 45%, transparent 75%)',
+        background: 'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.05) 0%, rgba(203, 213, 225, 0.02) 45%, transparent 75%)',
         filter: 'blur(80px)',
         pointerEvents: 'none',
         zIndex: 0

@@ -90,7 +90,7 @@ export default function PartnerServersSection({ onNavigateAdmin }) {
         width: '85%',
         maxWidth: '1200px',
         height: '380px',
-        background: 'radial-gradient(ellipse at center, rgba(56, 189, 248, 0.10) 0%, rgba(139, 92, 246, 0.05) 50%, transparent 75%)',
+        background: 'radial-gradient(ellipse at center, rgba(255, 255, 255, 0.04) 0%, rgba(203, 213, 225, 0.02) 50%, transparent 75%)',
         filter: 'blur(80px)',
         pointerEvents: 'none',
         zIndex: 0

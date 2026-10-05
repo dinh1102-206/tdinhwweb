@@ -402,28 +402,27 @@
   background: transparent;
 }
 
-/* 1. Hiệu ứng ánh sáng theo con trỏ chuột (Mouse Cursor Spotlight) */
+/* 1. Hiệu ứng ánh sáng theo con trỏ chuột (Mouse Cursor Spotlight - Tinh Tế, Không Màu Mè) */
 .hero-cursor-spotlight {
   position: absolute;
-  width: 650px;
-  height: 650px;
+  width: 580px;
+  height: 580px;
   border-radius: 50%;
   pointer-events: none;
   transform: translate(-50%, -50%);
   background: radial-gradient(
     circle,
-    rgba(0, 242, 254, 0.12) 0%,
-    rgba(56, 189, 248, 0.06) 30%,
-    rgba(99, 102, 241, 0.02) 55%,
-    transparent 75%
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(255, 255, 255, 0.02) 35%,
+    transparent 70%
   );
-  filter: blur(55px);
+  filter: blur(45px);
   z-index: 1;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.35s ease;
   will-change: transform, left, top;
 }
 
-/* 2. Ánh sáng mượt mà phía sau chữ thương hiệu (Smooth Ambient Aura) */
+/* 2. Ánh sáng mượt mà phía sau chữ thương hiệu (Smooth Ambient Aura - Sang Trọng Tối Giản) */
 .hero-ambient-aura {
   position: absolute;
   top: 42%;
@@ -445,7 +444,7 @@
   width: 440px;
   height: 220px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 242, 254, 0.28) 0%, rgba(56, 189, 248, 0.18) 35%, rgba(99, 102, 241, 0.10) 65%, transparent 80%);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.10) 0%, rgba(203, 213, 225, 0.05) 40%, transparent 75%);
   filter: blur(55px);
   animation: auraPulse 6s ease-in-out infinite alternate;
 }
@@ -455,7 +454,7 @@
   width: 720px;
   height: 360px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.20) 0%, rgba(56, 189, 248, 0.12) 45%, transparent 80%);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.05) 0%, rgba(203, 213, 225, 0.02) 45%, transparent 80%);
   filter: blur(85px);
   animation: auraFloat 8s ease-in-out infinite alternate;
 }
@@ -464,7 +463,7 @@
   position: absolute;
   width: 880px;
   height: 160px;
-  background: linear-gradient(90deg, transparent 5%, rgba(0, 242, 254, 0.16) 50%, transparent 95%);
+  background: linear-gradient(90deg, transparent 5%, rgba(255, 255, 255, 0.04) 50%, transparent 95%);
   filter: blur(35px);
   transform: rotate(-2deg);
   animation: auraShimmer 10s ease-in-out infinite alternate;
@@ -523,10 +522,10 @@
   letter-spacing: -0.04em;
   line-height: 1;
   text-transform: uppercase;
-  background: linear-gradient(180deg, #ffffff 20%, #cbd5e1 70%, rgba(255, 255, 255, 0.65) 100%);
+  background: linear-gradient(180deg, #ffffff 20%, #e2e8f0 70%, rgba(203, 213, 225, 0.7) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 45px rgba(255, 255, 255, 0.35));
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.75));
 }
 
 .brand-subtitle-line {
@@ -555,13 +554,13 @@
 
 /* Nút bấm tinh chỉnh hiệu ứng chuyển sắc sang trọng */
 .hero-btn-brand {
-  box-shadow: 0 0 25px rgba(255, 255, 255, 0.25), 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
   transition: transform 0.2s ease, box-shadow 0.2s ease !important;
 }
 
 .hero-btn-brand:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 35px rgba(255, 255, 255, 0.45), 0 12px 30px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 16px rgba(255, 255, 255, 0.18) !important;
 }
 
 .hero-btn-secondary {
