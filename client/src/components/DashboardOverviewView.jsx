@@ -1,7 +1,20 @@
 import React from 'react';
 import { 
   ArrowRight, 
-  Activity
+  Activity, 
+  Sparkles, 
+  Volume2, 
+  ShieldCheck, 
+  Key, 
+  Clock, 
+  Crown, 
+  Zap, 
+  Radio,
+  Sliders,
+  Terminal,
+  Cpu,
+  Layers,
+  CheckCircle2
 } from 'lucide-react';
 
 export default function DashboardOverviewView({ user, sessions = [], onSelectTab }) {
@@ -10,245 +23,500 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
   const onlineSessions = sessions.filter(s => s.state === 'online');
   const totalTokens = sessions.length;
 
-  const statCards = [
-    {
-      id: 'status',
-      title: 'RPC',
-      count: rpcSessions.length,
-      tag: 'đang chạy',
-      color: '#f43f5e',
-      tab: 'status'
-    },
-    {
-      id: 'voice',
-      title: 'Voice',
-      count: voiceSessions.length,
-      tag: 'đang chạy',
-      color: '#38bdf8',
-      tab: 'voice'
-    },
-    {
-      id: 'tokens',
-      title: 'Token Online',
-      count: onlineSessions.length,
-      tag: 'đang chạy',
-      color: '#10b981',
-      tab: 'tokens'
-    },
-    {
-      id: 'autobot',
-      title: 'Giveaway / Bot',
-      count: 0,
-      tag: 'đang chạy',
-      color: '#ec4899',
-      tab: 'autobot'
-    },
-    {
-      id: 'ngon',
-      title: 'Auto Quest',
-      count: 0,
-      tag: 'đang chạy',
-      color: '#a855f7',
-      tab: 'ngon'
-    },
-    {
-      id: 'uptime',
-      title: 'Online lâu nhất',
-      count: onlineSessions.length > 0 ? `${onlineSessions.length} phiên` : '—',
-      tag: '24/7 Cloud',
-      color: '#94a3b8',
-      tab: 'tokens'
-    },
-    {
-      id: 'plan',
-      title: 'Gói hiện tại',
-      count: user?.role === 'super_owner' ? 'Root Super' : (user?.role === 'admin' ? 'Admin Pro' : 'Free (2 Token)'),
-      tag: 'Gói thành viên',
-      color: '#fbbf24',
-      tab: 'credits'
-    }
-  ];
-
   return (
-    <div className="clean-overview-container">
-      {/* 1. Header Lời Chào (Welcome Banner) */}
-      <div className="overview-welcome-banner">
-        <h1 className="overview-welcome-title">
-          Chào mừng trở lại, {user?.customNick || user?.username || 'td!102'} 👋
-        </h1>
-        <p className="overview-welcome-desc">
-          Theo dõi tất cả các phiên Discord đang hoạt động của bạn dưới đây.
-        </p>
-      </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+      {/* 1. ARCHITECTURE COMMAND BANNER (Hero Panel phong cách Obsidian) */}
+      <div className="glass-panel" style={{
+        padding: '30px 32px',
+        borderRadius: '22px',
+        position: 'relative',
+        background: 'linear-gradient(135deg, rgba(16, 20, 28, 0.92) 0%, rgba(8, 10, 15, 0.95) 100%)',
+        border: '1px solid rgba(255, 255, 255, 0.14)',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '24px'
+      }}>
+        {/* Left Side: Welcoming & User Details */}
+        <div style={{ maxWidth: '640px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+            <span style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '4px 12px',
+              borderRadius: '999px',
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid rgba(255, 255, 255, 0.16)',
+              fontSize: '11px',
+              fontFamily: 'var(--font-mono, monospace)',
+              fontWeight: 700,
+              color: '#ffffff',
+              letterSpacing: '0.04em'
+            }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 8px #10b981' }} />
+              OBSIDIAN CLUSTER LIVE
+            </span>
 
-      {/* 2. Dàn Stat Cards 7 Cột (Giống giao diện mẫu BunnySayMeow) */}
-      <div className="overview-stat-grid">
-        {statCards.map((card) => (
-          <div 
-            key={card.id} 
-            className="overview-stat-card"
-            onClick={() => onSelectTab && onSelectTab(card.tab)}
-            style={{ cursor: 'pointer' }}
+            <span style={{
+              fontSize: '11px',
+              padding: '4px 10px',
+              borderRadius: '999px',
+              background: 'rgba(255, 255, 255, 0.04)',
+              color: '#94a3b8',
+              border: '1px solid rgba(255, 255, 255, 0.08)'
+            }}>
+              {user?.role === 'super_owner' ? '★ ROOT ARCHITECT' : (user?.role === 'admin' ? '★ PRO ADMIN' : 'STANDARD OPERATOR')}
+            </span>
+          </div>
+
+          <h1 style={{ 
+            fontSize: '28px', 
+            fontWeight: 850, 
+            letterSpacing: '-0.03em', 
+            color: '#ffffff',
+            margin: '0 0 8px 0',
+            lineHeight: 1.2
+          }}>
+            Trung Tâm Điều Hành <span style={{
+              background: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #64748b 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent'
+            }}>{user?.customNick || user?.username || 'Chủ Tài Khoản'}</span>
+          </h1>
+
+          <p style={{ fontSize: '13.5px', color: '#94a3b8', margin: 0, lineHeight: 1.6 }}>
+            Theo dõi, định tuyến và tối ưu hóa toàn bộ các tiến trình Discord độc lập. Hạ tầng tự phục hồi 24/7 bảo vệ tối đa tính liên tục của kết nối.
+          </p>
+        </div>
+
+        {/* Right Side: Quick Action Pills */}
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            onClick={() => onSelectTab && onSelectTab('voice')}
+            className="btn-glow-primary"
+            style={{
+              padding: '12px 22px',
+              fontSize: '13px',
+              fontWeight: 700,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              cursor: 'pointer'
+            }}
           >
-            <div className="stat-card-header">
-              <span className="stat-card-label">{card.title}</span>
-              <span className="stat-card-dot" style={{ background: card.color, boxShadow: `0 0 6px ${card.color}` }} />
-            </div>
-            <div className="stat-card-value">{card.count}</div>
-            <div className="stat-card-status">
-              <span>{card.tag}</span>
-            </div>
-          </div>
-        ))}
+            <Volume2 size={15} />
+            <span>Kích Hoạt Voice 24/7</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectTab && onSelectTab('tokens')}
+            className="btn-neya-ghost"
+            style={{
+              padding: '12px 20px',
+              fontSize: '13px',
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              cursor: 'pointer'
+            }}
+          >
+            <Key size={15} />
+            <span>Quản Lý Token ({totalTokens})</span>
+          </button>
+        </div>
       </div>
 
-      {/* 3. Khung Bố Cục Chính 2 Cột: Phiên đang hoạt động (Trái) & Phân bổ + Truy cập nhanh (Phải) */}
-      <div className="overview-main-columns">
-        {/* Cột Trái: Danh sách phiên đang chạy */}
-        <div className="overview-sessions-panel">
-          <div className="panel-header">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h3 className="panel-title">Phiên đang hoạt động</h3>
+      {/* 2. METRIC TILES MATRIX (Phong cách gờ kim loại Obsidian nguyên khối) */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+        gap: '16px'
+      }}>
+        {/* Tile 1: Voice 24/7 */}
+        <div 
+          onClick={() => onSelectTab && onSelectTab('voice')}
+          className="glass-panel" 
+          style={{
+            padding: '22px 24px',
+            borderRadius: '18px',
+            cursor: 'pointer',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            minHeight: '135px'
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '12px', fontWeight: 700, color: '#94a3b8', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+              VOICE SIGNALING
+            </span>
+            <div style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '9px',
+              background: 'rgba(56, 189, 248, 0.1)',
+              border: '1px solid rgba(56, 189, 248, 0.25)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#38bdf8'
+            }}>
+              <Volume2 size={16} />
             </div>
-            <span className="panel-badge">{onlineSessions.length}</span>
           </div>
-
-          <div className="panel-body">
-            {onlineSessions.length === 0 ? (
-              <div className="empty-sessions-box">
-                <div className="empty-radar-circle">
-                  <Activity size={20} color="#f43f5e" />
-                </div>
-                <div className="empty-title">Chưa có phiên nào hoạt động</div>
-                <div className="empty-desc">
-                  Chuyển sang tab Token, Voice, Status hoặc AutoBot để bắt đầu.
-                </div>
-                <button 
-                  type="button" 
-                  onClick={() => onSelectTab && onSelectTab('tokens')}
-                  className="btn-glow-primary"
-                  style={{ marginTop: '16px', padding: '9px 20px', fontSize: '13px', cursor: 'pointer' }}
-                >
-                  Quản lý Kho Token
-                </button>
-              </div>
-            ) : (
-              <div className="active-sessions-list">
-                {onlineSessions.map((session, idx) => (
-                  <div key={session.token || idx} className="active-session-row">
-                    <div className="session-user-info">
-                      <img 
-                        src={session.user?.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} 
-                        alt="Avatar" 
-                        className="session-avatar"
-                      />
-                      <div>
-                        <div className="session-name">
-                          {session.user?.username || `Token #${idx + 1}`}
-                        </div>
-                        <div className="session-sub">
-                          {session.voiceState === 'connected' ? '🔊 Đang treo voice' : (session.customStatus || '🟢 Đang trực tuyến')}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="session-actions">
-                      <button 
-                        type="button"
-                        onClick={() => onSelectTab && onSelectTab('voice')}
-                        className="btn-ghost"
-                        style={{ padding: '6px 12px', fontSize: '12px' }}
-                      >
-                        Chi tiết
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+          <div>
+            <div style={{ fontSize: '28px', fontWeight: 850, color: '#ffffff', letterSpacing: '-0.02em', margin: '6px 0 2px' }} className="mono">
+              {voiceSessions.length}
+            </div>
+            <div style={{ fontSize: '11.5px', color: '#64748b', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: voiceSessions.length ? '#10b981' : '#64748b' }} />
+              {voiceSessions.length ? 'Đang truyền tín hiệu phòng' : 'Chưa có phòng kết nối'}
+            </div>
           </div>
         </div>
 
-        {/* Cột Phải: Phân bổ phiên & Truy cập nhanh */}
-        <div className="overview-sidebar-column">
-          {/* Box 1: Phân bổ phiên */}
-          <div className="overview-side-panel">
-            <h4 className="side-panel-title">PHÂN BỔ PHIÊN</h4>
-            
-            <div className="distribution-list">
-              <div className="distribution-item">
-                <span className="dist-left">
-                  <span className="dist-dot" style={{ background: '#f43f5e' }} />
-                  RPC
-                </span>
-                <span className="dist-right">{rpcSessions.length}/{Math.max(totalTokens, 1)}</span>
-              </div>
-
-              <div className="distribution-item">
-                <span className="dist-left">
-                  <span className="dist-dot" style={{ background: '#38bdf8' }} />
-                  Voice
-                </span>
-                <span className="dist-right">{voiceSessions.length}/{Math.max(totalTokens, 1)}</span>
-              </div>
-
-              <div className="distribution-item">
-                <span className="dist-left">
-                  <span className="dist-dot" style={{ background: '#fbbf24' }} />
-                  Status
-                </span>
-                <span className="dist-right">{rpcSessions.length}/{Math.max(totalTokens, 1)}</span>
-              </div>
-
-              <div className="distribution-item">
-                <span className="dist-left">
-                  <span className="dist-dot" style={{ background: '#ec4899' }} />
-                  Giveaway
-                </span>
-                <span className="dist-right">0/{Math.max(totalTokens, 1)}</span>
-              </div>
-
-              <div className="distribution-item">
-                <span className="dist-left">
-                  <span className="dist-dot" style={{ background: '#10b981' }} />
-                  Auto Quest
-                </span>
-                <span className="dist-right">0/{Math.max(totalTokens, 1)}</span>
-              </div>
+        {/* Tile 2: Rich Presence */}
+        <div 
+          onClick={() => onSelectTab && onSelectTab('status')}
+          className="glass-panel" 
+          style={{
+            padding: '22px 24px',
+            borderRadius: '18px',
+            cursor: 'pointer',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            minHeight: '135px'
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '12px', fontWeight: 700, color: '#94a3b8', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+              CUSTOM RICH PRESENCE
+            </span>
+            <div style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '9px',
+              background: 'rgba(255, 255, 255, 0.08)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#ffffff'
+            }}>
+              <Sparkles size={16} />
             </div>
           </div>
+          <div>
+            <div style={{ fontSize: '28px', fontWeight: 850, color: '#ffffff', letterSpacing: '-0.02em', margin: '6px 0 2px' }} className="mono">
+              {rpcSessions.length}
+            </div>
+            <div style={{ fontSize: '11.5px', color: '#64748b', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: rpcSessions.length ? '#10b981' : '#64748b' }} />
+              {rpcSessions.length ? 'Trạng thái phát trực tiếp' : 'Chưa gán activity'}
+            </div>
+          </div>
+        </div>
 
-          {/* Box 2: Truy cập nhanh */}
-          <div className="overview-side-panel">
-            <h4 className="side-panel-title">TRUY CẬP NHANH</h4>
+        {/* Tile 3: Live Tokens */}
+        <div 
+          onClick={() => onSelectTab && onSelectTab('tokens')}
+          className="glass-panel" 
+          style={{
+            padding: '22px 24px',
+            borderRadius: '18px',
+            cursor: 'pointer',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            minHeight: '135px'
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '12px', fontWeight: 700, color: '#94a3b8', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+              GATEWAY SESSIONS
+            </span>
+            <div style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '9px',
+              background: 'rgba(16, 185, 129, 0.1)',
+              border: '1px solid rgba(16, 185, 129, 0.25)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#10b981'
+            }}>
+              <ShieldCheck size={16} />
+            </div>
+          </div>
+          <div>
+            <div style={{ fontSize: '28px', fontWeight: 850, color: '#ffffff', letterSpacing: '-0.02em', margin: '6px 0 2px' }} className="mono">
+              {onlineSessions.length}<span style={{ fontSize: '16px', color: '#64748b', fontWeight: 600 }}>/{totalTokens}</span>
+            </div>
+            <div style={{ fontSize: '11.5px', color: '#64748b', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: onlineSessions.length ? '#10b981' : '#64748b' }} />
+              {onlineSessions.length ? 'Đang duy trì heartbeat' : 'Tất cả đang offline'}
+            </div>
+          </div>
+        </div>
 
-            <div className="quick-access-list">
+        {/* Tile 4: Service Level & Tier */}
+        <div 
+          onClick={() => onSelectTab && onSelectTab('credits')}
+          className="glass-panel" 
+          style={{
+            padding: '22px 24px',
+            borderRadius: '18px',
+            cursor: 'pointer',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            minHeight: '135px'
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '12px', fontWeight: 700, color: '#94a3b8', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+              HẠ TẦNG DỊCH VỤ
+            </span>
+            <div style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '9px',
+              background: 'rgba(251, 191, 36, 0.1)',
+              border: '1px solid rgba(251, 191, 36, 0.25)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#fbbf24'
+            }}>
+              <Crown size={16} />
+            </div>
+          </div>
+          <div>
+            <div style={{ fontSize: '20px', fontWeight: 850, color: '#ffffff', letterSpacing: '-0.01em', margin: '6px 0 2px' }}>
+              {user?.role === 'super_owner' ? 'Root Super' : (user?.role === 'admin' ? 'Admin Pro' : 'Free Tier')}
+            </div>
+            <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+              {user?.points ?? 0} Points khả dụng
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. DUAL ARCHITECTURE MONITOR (Cột Trái: Trạng thái phiên trực tiếp | Cột Phải: Bộ điều hướng nhanh) */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: '1fr 340px',
+        gap: '20px',
+        alignItems: 'flex-start'
+      }}>
+        {/* Left Console: Phiên đang chạy */}
+        <div className="glass-panel" style={{
+          padding: '24px 26px',
+          borderRadius: '20px',
+          minHeight: '380px'
+        }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: '20px',
+            paddingBottom: '16px',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
+          }}>
+            <div>
+              <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+                Giám Sát Phiên Thời Gian Thực
+              </h3>
+              <p style={{ fontSize: '12px', color: '#64748b', margin: '4px 0 0' }}>
+                Danh sách các tài khoản đang giữ kết nối liên tục với hệ thống
+              </p>
+            </div>
+            <span style={{
+              fontSize: '11px',
+              fontFamily: 'var(--font-mono, monospace)',
+              fontWeight: 700,
+              padding: '3px 10px',
+              borderRadius: '999px',
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              color: '#ffffff'
+            }}>
+              {onlineSessions.length} RUNNING
+            </span>
+          </div>
+
+          {onlineSessions.length === 0 ? (
+            <div style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '50px 20px',
+              textAlign: 'center'
+            }}>
+              <div style={{
+                width: '56px',
+                height: '56px',
+                borderRadius: '50%',
+                background: 'rgba(255, 255, 255, 0.03)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: '16px',
+                boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)'
+              }}>
+                <Activity size={22} color="#94a3b8" />
+              </div>
+              <div style={{ fontSize: '15px', fontWeight: 750, color: '#f1f5f9', marginBottom: '6px' }}>
+                Chưa có phiên Discord nào được kích hoạt
+              </div>
+              <p style={{ fontSize: '12.5px', color: '#64748b', maxWidth: '360px', margin: '0 0 18px', lineHeight: 1.5 }}>
+                Bạn có thể nạp token vào kho để kích hoạt Treo Voice 24/7 hoặc tạo Rich Presence độc bản ngay lập tức.
+              </p>
               <button 
                 type="button" 
-                onClick={() => onSelectTab && onSelectTab('status')}
-                className="quick-access-btn"
+                onClick={() => onSelectTab && onSelectTab('tokens')}
+                className="btn-glow-primary"
+                style={{ padding: '10px 24px', fontSize: '13px', cursor: 'pointer' }}
               >
-                <span>Rich Presence</span>
-                <ArrowRight size={13} color="#64748b" />
+                Mở Kho Quản Lý Token
               </button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {onlineSessions.map((session, idx) => (
+                <div 
+                  key={session.token || idx} 
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '14px 16px',
+                    borderRadius: '14px',
+                    background: 'rgba(255, 255, 255, 0.02)',
+                    border: '1px solid rgba(255, 255, 255, 0.06)'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <img 
+                      src={session.user?.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"} 
+                      alt="Avatar" 
+                      style={{ width: '36px', height: '36px', borderRadius: '50%', border: '1px solid rgba(255, 255, 255, 0.2)' }}
+                    />
+                    <div>
+                      <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffffff' }}>
+                        {session.user?.username || `Session #${idx + 1}`}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '2px' }}>
+                        {session.voiceState === 'connected' ? '🔊 Đang kết nối phòng Voice' : (session.customStatus || '🟢 Gateway duy trì trực tuyến')}
+                      </div>
+                    </div>
+                  </div>
 
+                  <button 
+                    type="button"
+                    onClick={() => onSelectTab && onSelectTab('voice')}
+                    className="btn-neya-ghost"
+                    style={{ padding: '7px 14px', fontSize: '12px' }}
+                  >
+                    Xem chi tiết
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Right Console: Command Router Quick Access */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          {/* Box 1: Điều hướng nhanh */}
+          <div className="glass-panel" style={{ padding: '22px 20px', borderRadius: '20px' }}>
+            <h4 style={{ 
+              fontSize: '11px', 
+              fontWeight: 800, 
+              color: '#94a3b8', 
+              letterSpacing: '0.08em', 
+              textTransform: 'uppercase',
+              margin: '0 0 16px' 
+            }}>
+              LỐI TẮT HỆ THỐNG
+            </h4>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <button 
                 type="button" 
                 onClick={() => onSelectTab && onSelectTab('voice')}
                 className="quick-access-btn"
+                style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}
               >
-                <span>Treo Voice</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <Volume2 size={15} color="#38bdf8" />
+                  <span style={{ fontSize: '13px', fontWeight: 600 }}>Treo Voice 24/7 Cloud</span>
+                </div>
                 <ArrowRight size={13} color="#64748b" />
               </button>
 
               <button 
                 type="button" 
-                onClick={() => onSelectTab && onSelectTab('tokens')}
+                onClick={() => onSelectTab && onSelectTab('status')}
                 className="quick-access-btn"
+                style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}
               >
-                <span>Kho Token</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <Sparkles size={15} color="#ffffff" />
+                  <span style={{ fontSize: '13px', fontWeight: 600 }}>Tạo Rich Presence VIP</span>
+                </div>
+                <ArrowRight size={13} color="#64748b" />
+              </button>
+
+              <button 
+                type="button" 
+                onClick={() => onSelectTab && onSelectTab('sniper')}
+                className="quick-access-btn"
+                style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <Zap size={15} color="#f43f5e" />
+                  <span style={{ fontSize: '13px', fontWeight: 600 }}>Username Sniper (Proxy)</span>
+                </div>
+                <ArrowRight size={13} color="#64748b" />
+              </button>
+
+              <button 
+                type="button" 
+                onClick={() => onSelectTab && onSelectTab('checker')}
+                className="quick-access-btn"
+                style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <ShieldCheck size={15} color="#10b981" />
+                  <span style={{ fontSize: '13px', fontWeight: 600 }}>Token Checker Pro</span>
+                </div>
                 <ArrowRight size={13} color="#64748b" />
               </button>
             </div>
+          </div>
+
+          {/* Box 2: Thông tin an toàn & bảo mật */}
+          <div className="glass-panel" style={{ padding: '20px', borderRadius: '20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+              <ShieldCheck size={16} color="#10b981" />
+              <span style={{ fontSize: '12.5px', fontWeight: 750, color: '#f8fafc' }}>
+                Bảo Vệ Token Đa Tầng
+              </span>
+            </div>
+            <p style={{ fontSize: '12px', color: '#94a3b8', margin: 0, lineHeight: 1.55 }}>
+              Mọi token lưu trữ đều được cô lập độc lập trên bộ nhớ tiến trình, tự phát hiện khi pass đổi để ngắt phiên tức thì.
+            </p>
           </div>
         </div>
       </div>
