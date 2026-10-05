@@ -31,19 +31,24 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
           style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}
         >
           <div style={{
-            width: '22px',
-            height: '22px',
-            borderRadius: '4px',
-            background: '#161b22',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
+            width: '26px',
+            height: '26px',
+            borderRadius: '7px',
+            background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 100%)',
+            border: '1px solid rgba(255, 255, 255, 0.25)',
+            boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 12px rgba(0, 0, 0, 0.5)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center'
           }}>
-            <Terminal size={12} color="#ffffff" />
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+              <line x1="12" y1="22" x2="12" y2="15.5"></line>
+              <polyline points="22 8.5 12 15.5 2 8.5"></polyline>
+            </svg>
           </div>
-          <span style={{ fontWeight: 700, fontSize: '14px', letterSpacing: '-0.02em', color: '#f8fafc' }}>
-            tdintasked<span style={{ color: '#ffffff' }}>.</span>
+          <span style={{ fontWeight: 800, fontSize: '15px', letterSpacing: '-0.03em', color: '#f8fafc' }}>
+            TDINTASKED<span style={{ color: '#94a3b8', fontSize: '12px', marginLeft: '2px', fontWeight: 600 }}>OS</span>
           </span>
         </div>
       </div>

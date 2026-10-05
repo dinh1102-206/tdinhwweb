@@ -121,24 +121,30 @@ export default function Hero({ user, onGetStarted }) {
          ======================================================== */}
       <div className="hero-center-brand-wrap" style={{ position: 'relative', zIndex: 6 }}>
         {/* Brand Tag Pill */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px' }}>
-          <span className="hero-brand-pill">
-            <Sparkles size={13} style={{ color: '#ffffff' }} />
-            <span>NEXT-GEN CLOUD PRESENCE</span>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '18px' }}>
+          <span className="hero-brand-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ 
+              width: '6px', 
+              height: '6px', 
+              borderRadius: '50%', 
+              background: '#ffffff', 
+              boxShadow: '0 0 10px #ffffff' 
+            }} />
+            <span>DARK OBSIDIAN SIGNATURE ARCHITECTURE</span>
           </span>
         </div>
 
         {/* Chữ Thương Hiệu Lớn & Sống Động Ở Chính Giữa */}
         <h1 className="hero-main-heading">
-          <span className="brand-title-line">TDINTASKED</span>
+          <span className="brand-title-line" style={{ letterSpacing: '-0.04em' }}>TDINTASKED</span>
           <span className="brand-subtitle-line">
-            Giữ Discord của bạn <span className="brand-highlight">luôn sống động.</span>
+            Đẳng cấp tự động hóa Discord <span className="brand-highlight">hoàn toàn độc bản.</span>
           </span>
         </h1>
 
         {/* Mô Tả Ngắn Gọn */}
         <p className="hero-brand-description">
-          Hạ tầng đám mây giữ kết nối voice channel 24/7 liên tục, đồng bộ Rich Presence đa nền tảng và quản lý token độc lập ở một nơi duy nhất.
+          Hạ tầng đám mây độc lập: giữ kết nối Voice 24/7 siêu ổn định, đồng bộ hoá Rich Presence cao cấp và kiểm soát danh mục Token chuẩn mã hóa.
         </p>
       </div>
 

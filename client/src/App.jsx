@@ -17,6 +17,7 @@ import './styles/neya-theme.css';
 import './styles/winter-polish.css';
 import './styles/dark-theme.css';
 import './styles/hero-centerpiece.css';
+import './styles/obsidian-luxury.css';
 export default function App() {
   const initialRoute = parseCurrentRoute();
   const [user, setUser] = useState(null);

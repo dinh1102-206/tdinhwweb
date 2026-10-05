@@ -25,20 +25,20 @@ export default function Footer({ onNavigate }) {
         {/* Brand & Description */}
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-            <span style={{ fontWeight: 800, fontSize: '16px', color: '#ffffff', letterSpacing: '-0.02em' }}>
-              tdintasked<span style={{ color: '#38bdf8' }}>.</span>
+            <span style={{ fontWeight: 800, fontSize: '16px', color: '#ffffff', letterSpacing: '-0.03em' }}>
+              TDINTASKED<span style={{ color: '#94a3b8', fontSize: '13px', marginLeft: '2px', fontWeight: 600 }}>OS</span>
             </span>
             <span style={{
               fontSize: '10px',
               fontFamily: 'var(--font-mono)',
               fontWeight: 700,
-              padding: '2px 6px',
-              borderRadius: '4px',
-              background: 'rgba(56, 189, 248, 0.1)',
-              color: '#38bdf8',
-              border: '1px solid rgba(56, 189, 248, 0.25)'
+              padding: '2px 8px',
+              borderRadius: '999px',
+              background: 'rgba(255, 255, 255, 0.05)',
+              color: '#e2e8f0',
+              border: '1px solid rgba(255, 255, 255, 0.15)'
             }}>
-              BOT VERIFIED COMPLIANT
+              OBSIDIAN CLOUD v5.2
             </span>
           </div>
           <p style={{ color: '#64748b', fontSize: '12.5px', margin: 0, maxWidth: '420px', lineHeight: 1.5 }}>

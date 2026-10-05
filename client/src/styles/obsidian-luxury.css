@@ -1,0 +1,339 @@
+/* ==========================================================================
+   DARK OBSIDIAN LUXURY — CUSTOM SIGNATURE DESIGN SYSTEM
+   Phong cách Độc Bản: Đen sâu bóng kính Obsidian, Viền Kim Loại Phay Xước,
+   Ánh sáng băng Titanium / Ice White, Typography Sang Trọng & Hoàn Toàn Tách Biệt
+   ========================================================================== */
+
+:root {
+  /* Obsidian Core Palette */
+  --obsidian-bg: #050608;
+  --obsidian-surface: #0a0c10;
+  --obsidian-panel: rgba(11, 14, 20, 0.78);
+  --obsidian-panel-hover: rgba(16, 20, 28, 0.88);
+  --obsidian-glass: rgba(13, 17, 24, 0.65);
+  
+  /* Metallic Brushed & Chrome Edge Borders */
+  --obsidian-border-subtle: rgba(255, 255, 255, 0.08);
+  --obsidian-border-metal: rgba(226, 232, 240, 0.18);
+  --obsidian-border-chrome: rgba(255, 255, 255, 0.32);
+  --obsidian-border-glow: rgba(255, 255, 255, 0.55);
+
+  /* Ice Titanium Accents */
+  --obsidian-titanium: #f8fafc;
+  --obsidian-silver: #cbd5e1;
+  --obsidian-steel: #94a3b8;
+  --obsidian-graphite: #64748b;
+  --obsidian-charcoal: #334155;
+
+  /* Subtle Ice-Breeze Highlights */
+  --obsidian-ice: #e0f2fe;
+  --obsidian-ice-glow: rgba(224, 242, 254, 0.15);
+
+  /* Status Tokens */
+  --obsidian-emerald: #10b981;
+  --obsidian-ruby: #f43f5e;
+  --obsidian-gold: #fbbf24;
+
+  /* Typography */
+  --font-obsidian-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-obsidian-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Dynamic Transition curve */
+  --obsidian-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+   1. OBSIDIAN GLASS SURFACE & PANELS
+   ========================================================================== */
+.glass-panel,
+.card-neya,
+.stat-card-glow,
+.cockpit-telemetry-hud,
+.titanium-feature-card,
+.pricing-card {
+  background: var(--obsidian-panel) !important;
+  backdrop-filter: blur(28px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(135%) !important;
+  border: 1px solid var(--obsidian-border-metal) !important;
+  border-radius: 18px !important;
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 20px rgba(255, 255, 255, 0.015),
+    0 16px 40px -12px rgba(0, 0, 0, 0.85) !important;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.28s var(--obsidian-ease) !important;
+}
+
+/* Kim loại phay xước viền trên khi hover */
+.glass-panel::before,
+.titanium-feature-card::before,
+.pricing-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  transition: left 0.65s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.glass-panel:hover::before,
+.titanium-feature-card:hover::before,
+.pricing-card:hover::before {
+  left: 100%;
+}
+
+.glass-panel:hover,
+.card-neya:hover,
+.stat-card-glow:hover,
+.titanium-feature-card:hover,
+.pricing-card:hover {
+  background: var(--obsidian-panel-hover) !important;
+  border-color: var(--obsidian-border-chrome) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 25px rgba(255, 255, 255, 0.025),
+    0 24px 50px -12px rgba(0, 0, 0, 0.95),
+    0 0 30px rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ==========================================================================
+   2. OBSIDIAN LUXURY BUTTONS
+   ========================================================================== */
+.btn-neya-primary,
+.btn-glow-primary,
+.hero-btn-brand {
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%) !important;
+  color: #030508 !important;
+  font-weight: 750 !important;
+  letter-spacing: -0.01em;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  border-radius: 12px !important;
+  box-shadow: 
+    inset 0 1px 0 #ffffff,
+    0 4px 16px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(255, 255, 255, 0.15) !important;
+  transition: transform 0.22s var(--obsidian-ease), box-shadow 0.22s var(--obsidian-ease), filter 0.22s !important;
+}
+
+.btn-neya-primary:hover,
+.btn-glow-primary:hover,
+.hero-btn-brand:hover {
+  background: #ffffff !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 
+    inset 0 1px 0 #ffffff,
+    0 8px 26px rgba(0, 0, 0, 0.7),
+    0 0 30px rgba(255, 255, 255, 0.28) !important;
+  filter: brightness(1.04) !important;
+}
+
+.btn-neya-ghost,
+.btn-glow-ghost,
+.btn-ghost,
+.hero-btn-secondary {
+  background: rgba(18, 22, 31, 0.7) !important;
+  color: var(--obsidian-silver) !important;
+  border: 1px solid var(--obsidian-border-metal) !important;
+  border-radius: 12px !important;
+  backdrop-filter: blur(14px) !important;
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 14px rgba(0, 0, 0, 0.4) !important;
+  transition: all 0.22s var(--obsidian-ease) !important;
+}
+
+.btn-neya-ghost:hover,
+.btn-glow-ghost:hover,
+.btn-ghost:hover,
+.hero-btn-secondary:hover {
+  background: rgba(28, 34, 48, 0.85) !important;
+  border-color: var(--obsidian-border-chrome) !important;
+  color: #ffffff !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 8px 24px rgba(0, 0, 0, 0.6),
+    0 0 18px rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ==========================================================================
+   3. OBSIDIAN LUXURY SIDEBAR & DASHBOARD NAVIGATION
+   ========================================================================== */
+.dashboard-sidebar {
+  background: rgba(7, 9, 14, 0.88) !important;
+  backdrop-filter: blur(32px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(150%) !important;
+  border-right: 1px solid var(--obsidian-border-metal) !important;
+  box-shadow: 12px 0 45px rgba(0, 0, 0, 0.85) !important;
+}
+
+.sidebar-nav-item {
+  color: var(--obsidian-steel) !important;
+  border-radius: 12px !important;
+  border: 1px solid transparent !important;
+  padding: 9px 14px !important;
+  font-size: 13px !important;
+  transition: all 0.2s var(--obsidian-ease) !important;
+}
+
+.sidebar-nav-item:hover {
+  background: rgba(255, 255, 255, 0.045) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.07) !important;
+  transform: translateX(2px) !important;
+}
+
+.sidebar-nav-item.active {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
+  border: 1px solid var(--obsidian-border-chrome) !important;
+  border-left: 3px solid #ffffff !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 4px 18px rgba(0, 0, 0, 0.5) !important;
+}
+
+.sidebar-nav-item.active .nav-icon-box {
+  color: #ffffff !important;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
+}
+
+/* ==========================================================================
+   4. OBSIDIAN TOPBAR & CAPSULE HEADER
+   ========================================================================== */
+.topbar-header {
+  background: rgba(6, 8, 12, 0.88) !important;
+  border-bottom: 1px solid var(--obsidian-border-subtle) !important;
+  backdrop-filter: blur(28px) saturate(140%) !important;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.6) !important;
+}
+
+.quick-nav-pill {
+  background: rgba(18, 22, 31, 0.6) !important;
+  border: 1px solid var(--obsidian-border-subtle) !important;
+  color: var(--obsidian-steel) !important;
+  border-radius: 9999px !important;
+  padding: 6px 14px !important;
+  font-size: 12px !important;
+  transition: all 0.2s var(--obsidian-ease) !important;
+}
+
+.quick-nav-pill:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: var(--obsidian-border-metal) !important;
+  color: #ffffff !important;
+}
+
+.quick-nav-pill.active {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: var(--obsidian-border-glow) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.15) !important;
+}
+
+/* ==========================================================================
+   5. OBSIDIAN INPUTS & FORM CONTROLS
+   ========================================================================== */
+.neya-input,
+.neya-select,
+.neya-textarea,
+.input-neya {
+  background: rgba(10, 13, 19, 0.88) !important;
+  border: 1px solid var(--obsidian-border-metal) !important;
+  border-radius: 12px !important;
+  color: #ffffff !important;
+  box-shadow: 
+    inset 0 2px 4px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+}
+
+.neya-input:focus,
+.neya-select:focus,
+.neya-textarea:focus,
+.input-neya:focus {
+  border-color: var(--obsidian-border-glow) !important;
+  box-shadow: 
+    inset 0 1px 3px rgba(0, 0, 0, 0.7),
+    0 0 0 3px rgba(255, 255, 255, 0.12),
+    0 0 20px rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ==========================================================================
+   6. OBSIDIAN DASHBOARD OVERVIEW CARDS
+   ========================================================================== */
+.overview-stat-card {
+  background: var(--obsidian-panel) !important;
+  border: 1px solid var(--obsidian-border-metal) !important;
+  border-radius: 16px !important;
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 10px 30px -8px rgba(0, 0, 0, 0.85) !important;
+}
+
+.overview-stat-card:hover {
+  background: var(--obsidian-panel-hover) !important;
+  border-color: var(--obsidian-border-chrome) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    0 18px 45px -10px rgba(0, 0, 0, 0.95),
+    0 0 25px rgba(255, 255, 255, 0.05) !important;
+}
+
+.active-session-row,
+.quick-access-btn {
+  background: rgba(16, 20, 29, 0.55) !important;
+  border: 1px solid var(--obsidian-border-subtle) !important;
+  border-radius: 14px !important;
+  transition: all 0.22s var(--obsidian-ease) !important;
+}
+
+.active-session-row:hover,
+.quick-access-btn:hover {
+  background: rgba(24, 30, 44, 0.8) !important;
+  border-color: var(--obsidian-border-metal) !important;
+  transform: translateY(-1.5px) !important;
+}
+
+/* ==========================================================================
+   7. BRAND CENTER HERO TYPOGRAPHY & AMBIENT AURA
+   ========================================================================== */
+.hero-brand-pill {
+  background: rgba(18, 22, 32, 0.72) !important;
+  border: 1px solid var(--obsidian-border-chrome) !important;
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 8px 24px rgba(0, 0, 0, 0.7),
+    0 0 20px rgba(255, 255, 255, 0.05) !important;
+  letter-spacing: 0.12em !important;
+}
+
+.brand-title-line {
+  background: linear-gradient(180deg, #ffffff 15%, #cbd5e1 65%, #64748b 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.9)) !important;
+}
+
+.brand-highlight {
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 40%, #94a3b8 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* Subtle Ice-Breeze Aura behind Centerpiece */
+.aura-core {
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.12) 0%, rgba(226, 232, 240, 0.05) 45%, transparent 75%) !important;
+}
+
+.aura-halo {
+  background: radial-gradient(ellipse at center, rgba(224, 242, 254, 0.06) 0%, rgba(203, 213, 225, 0.02) 50%, transparent 80%) !important;
+}
