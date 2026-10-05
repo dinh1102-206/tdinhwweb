@@ -41,7 +41,8 @@ import {
   Server,
   Compass,
   ChevronRight,
-  Activity
+  Activity,
+  Info
 } from 'lucide-react';
 
 export default function Dashboard({ 
@@ -147,7 +148,8 @@ export default function Dashboard({
       title: 'CORE SERVICES',
       items: [
         { id: 'tokens', icon: <Key size={14} />, label: 'Kho Token (Quản lý)', badge: sessions?.length ? `${sessions.length}` : null },
-        { id: 'changer', icon: <RefreshCw size={14} color="#38bdf8" />, label: 'Token Changer (Đổi Token)', badge: 'HOT', badgeColor: '#38bdf8', badgeBg: 'rgba(56, 189, 248, 0.15)' },
+        { id: 'changer', icon: <RefreshCw size={14} color="#38bdf8" />, label: 'Token Changer (Đổi Token Riêng)', badge: 'REGEN', badgeColor: '#38bdf8', badgeBg: 'rgba(56, 189, 248, 0.15)' },
+        { id: 'checker', icon: <Info size={14} color="#10b981" />, label: 'Token Informater (Trích Xuất Thông Tin)', badge: 'INFO', badgeColor: '#10b981', badgeBg: 'rgba(16, 185, 129, 0.12)' },
         { id: 'voice', icon: <Volume2 size={14} color="#10b981" />, label: 'Treo Voice 24/7', badge: 'FREE', badgeColor: '#10b981', badgeBg: 'rgba(16, 185, 129, 0.12)' },
         { id: 'status', icon: <Sparkles size={14} />, label: 'Status & RPC' },
         { id: 'ngon', icon: <Repeat size={14} />, label: 'Treo Trụ & Treo Ngôn' },
@@ -158,7 +160,6 @@ export default function Dashboard({
       items: [
         { id: 'scraper', icon: <Server size={14} color="#818cf8" />, label: 'Server Scraper', badge: 'PRO', badgeColor: '#818cf8', badgeBg: 'rgba(129, 140, 248, 0.15)' },
         { id: 'autobot', icon: <Bot size={14} />, label: 'AutoBot & Tương Tác' },
-        { id: 'checker', icon: <ShieldCheck size={14} color="#10b981" />, label: 'Token Checker Pro' },
         { id: 'sniper', icon: <Target size={14} color="#f43f5e" />, label: 'Username Sniper', badge: 'PROXY', badgeColor: '#f43f5e', badgeBg: 'rgba(244, 63, 94, 0.15)' },
         { id: 'obfuscator', icon: <Shield size={14} color="#38bdf8" />, label: 'Python Obfuscator' },
         { id: 'webhook', icon: <Bell size={14} />, label: 'Discord Webhook' },
@@ -244,11 +245,11 @@ export default function Dashboard({
     ngon: { label: 'Treo Trụ & Treo Ngôn', category: 'CORE SERVICES' },
     scraper: { label: 'Server Scraper Pro', category: 'AUTOMATION' },
     autobot: { label: 'AutoBot & Tương Tác', category: 'AUTOMATION' },
-    checker: { label: 'Token Checker Pro', category: 'SECURITY' },
+    checker: { label: 'Token Informater Pro (Trích Xuất Hồ Sơ & Thông Số)', category: 'CORE SERVICES' },
     sniper: { label: 'Username Sniper Proxy', category: 'SECURITY' },
     obfuscator: { label: 'Python Obfuscator', category: 'SECURITY' },
     webhook: { label: 'Discord Webhook Hub', category: 'AUTOMATION' },
-    changer: { label: 'Token Changer Hub (Đổi Tên & Tái Tạo Token)', category: 'CORE SERVICES' },
+    changer: { label: 'Token Changer Hub (Đổi Token Riêng)', category: 'CORE SERVICES' },
     console: { label: 'Live Console Logs', category: 'SYSTEM & LOGS' },
     credits: { label: 'Nạp Credit & Điểm Thưởng', category: 'BILLING & POINTS' },
     profile: { label: 'Hồ Sơ Khách Hàng', category: 'ACCOUNT' },

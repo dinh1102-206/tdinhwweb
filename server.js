@@ -1475,6 +1475,50 @@ app.post('/api/tokens/check-batch', requireAuth, async (req, res) => {
           createdAt = new Date(timestamp).toLocaleDateString('vi-VN');
         } catch (_) {}
 
+        // Fetch deep profile details (Bio, Pronouns, Guilds, Badges)
+        let bio = u.bio || '';
+        let pronouns = u.pronouns || '';
+        let guildCount = 0;
+        let paymentSourcesCount = 0;
+        let badges = [];
+
+        // Check Discord Flags / Badges
+        const flags = u.flags || u.public_flags || 0;
+        if (flags & 1) badges.push('Discord Employee');
+        if (flags & 2) badges.push('Partnered Server Owner');
+        if (flags & 4) badges.push('HypeSquad Events');
+        if (flags & 8) badges.push('Bug Hunter Level 1');
+        if (flags & 64) badges.push('HypeSquad Bravery');
+        if (flags & 128) badges.push('HypeSquad Brilliance');
+        if (flags & 256) badges.push('HypeSquad Balance');
+        if (flags & 512) badges.push('Early Supporter');
+        if (flags & 16384) badges.push('Bug Hunter Level 2');
+        if (flags & 131072) badges.push('Active Developer');
+
+        // Check Guilds count (Server Count)
+        try {
+          const gResp = await fetch('https://discord.com/api/v9/users/@me/guilds?with_counts=false', {
+            headers: { Authorization: cleanToken },
+            signal: AbortSignal.timeout(3500)
+          });
+          if (gResp.ok) {
+            const gList = await gResp.json();
+            if (Array.isArray(gList)) guildCount = gList.length;
+          }
+        } catch (_) {}
+
+        // Check Payment methods (Billing cards / paypal linked)
+        try {
+          const pResp = await fetch('https://discord.com/api/v9/users/@me/billing/payment-sources', {
+            headers: { Authorization: cleanToken },
+            signal: AbortSignal.timeout(3500)
+          });
+          if (pResp.ok) {
+            const pList = await pResp.json();
+            if (Array.isArray(pList)) paymentSourcesCount = pList.length;
+          }
+        } catch (_) {}
+
         results.push({
           token: cleanToken,
           valid: true,
@@ -1484,12 +1528,21 @@ app.post('/api/tokens/check-batch', requireAuth, async (req, res) => {
           globalName: u.global_name || u.username,
           discriminator: u.discriminator,
           avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png` : null,
+          banner: u.banner ? `https://cdn.discordapp.com/banners/${u.id}/${u.banner}.png` : null,
+          bannerColor: u.banner_color || '#1e293b',
+          bio: bio || 'Chưa thiết lập',
+          pronouns: pronouns || 'Chưa thiết lập',
+          guildCount,
+          paymentSourcesCount,
+          hasBilling: paymentSourcesCount > 0,
+          badges: badges.length ? badges : ['Thành viên'],
           phone: u.phone ? (u.phone.slice(0, 4) + '****' + u.phone.slice(-3)) : 'Chưa liên kết',
           email: u.email ? (u.email.slice(0, 3) + '***@' + (u.email.split('@')[1] || 'mail.com')) : 'Không rõ',
           mfaEnabled: Boolean(u.mfa_enabled),
           nitro: nitroTypes[u.premium_type] || 'Không có',
           hasNitro: u.premium_type > 0,
           verified: Boolean(u.verified),
+          locale: u.locale || 'en-US',
           createdAt
         });
       } else {
