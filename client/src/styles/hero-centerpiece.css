@@ -402,27 +402,7 @@
   background: transparent;
 }
 
-/* 1. Hiệu ứng ánh sáng theo con trỏ chuột (Mouse Cursor Spotlight - Tinh Tế, Không Màu Mè) */
-.hero-cursor-spotlight {
-  position: absolute;
-  width: 580px;
-  height: 580px;
-  border-radius: 50%;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.065) 0%,
-    rgba(255, 255, 255, 0.02) 35%,
-    transparent 70%
-  );
-  filter: blur(45px);
-  z-index: 1;
-  transition: opacity 0.35s ease;
-  will-change: transform, left, top;
-}
-
-/* 2. Ánh sáng mượt mà phía sau chữ thương hiệu (Smooth Ambient Aura - Sang Trọng Tối Giản) */
+/* 1. Ánh sáng mượt mà phía sau chữ thương hiệu (Smooth Ambient Aura - Sang Trọng Tối Giản) */
 .hero-ambient-aura {
   position: absolute;
   top: 42%;

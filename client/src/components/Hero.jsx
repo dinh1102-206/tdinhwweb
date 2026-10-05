@@ -12,7 +12,6 @@ import { resolveBackendUrl } from '../utils/backendConfig';
 export default function Hero({ user, onGetStarted }) {
   const containerRef = useRef(null);
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
-  const [cursorGlow, setCursorGlow] = useState({ x: -1000, y: -1000, opacity: 0 });
 
   // Real statistics from backend
   const [stats, setStats] = useState({
@@ -44,7 +43,7 @@ export default function Hero({ user, onGetStarted }) {
     return () => clearInterval(interval);
   }, []);
 
-  // Hiệu ứng tương tác con trỏ chuột mượt mà (Mouse glow & spotlight)
+  // Parallax nhe nhang cho aura phong nen
   const handleMouseMove = (e) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
@@ -56,31 +55,15 @@ export default function Hero({ user, onGetStarted }) {
     const py = (y / rect.height) * 100;
     
     setMousePos({ x: px, y: py });
-    setCursorGlow({ x, y, opacity: 1 });
-  };
-
-  const handleMouseLeave = () => {
-    setCursorGlow(prev => ({ ...prev, opacity: 0 }));
   };
 
   return (
     <section 
       ref={containerRef}
       onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
       className="hero-section-container hero-brand-centered"
     >
-      {/* 1. Ánh sáng mượt mà theo con trỏ chuột (Mouse Cursor Spotlight) */}
-      <div 
-        className="hero-cursor-spotlight"
-        style={{
-          left: `${cursorGlow.x}px`,
-          top: `${cursorGlow.y}px`,
-          opacity: cursorGlow.opacity,
-        }}
-      />
-
-      {/* 2. Ánh sáng nền đa tầng mềm mại mượt mà (Ambient Aura Glow behind brand) */}
+      {/* Ánh sáng nền thương hiệu mềm mại (Ambient Aura Glow behind brand) */}
       <div 
         className="hero-ambient-aura"
         style={{
