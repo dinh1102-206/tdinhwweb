@@ -290,24 +290,98 @@ export default function Dashboard({
             </div>
           )}
 
+          {/* Obsidian Sidebar Brand Header */}
+          <div style={{
+            padding: '6px 8px 16px',
+            marginBottom: '14px',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '10px',
+                background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%)',
+                border: '1px solid rgba(255, 255, 255, 0.22)',
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.5)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#ffffff'
+              }}>
+                <Shield size={16} />
+              </div>
+              <div>
+                <div style={{ fontSize: '13px', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
+                  tdintasked <span style={{ color: '#94a3b8', fontWeight: 500 }}>OS</span>
+                </div>
+                <div style={{ fontSize: '10px', color: '#64748b', fontFamily: 'var(--font-mono, monospace)', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '2px' }}>
+                  <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 6px #10b981' }} />
+                  OBSIDIAN CLUSTER
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleQuickLink4M}
+              disabled={generatingLink}
+              title="Nhận +10 Points miễn phí (Link4M)"
+              style={{
+                padding: '4px 8px',
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                color: '#cbd5e1',
+                fontSize: '10px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}
+            >
+              <Coins size={11} color="#fbbf24" />
+              <span>+10 PTS</span>
+            </button>
+          </div>
+
           {navSections.map((section, sIdx) => (
             <div key={sIdx} style={{ marginBottom: '12px' }}>
               <div className="sidebar-section-title">{section.title}</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 {section.items.map(item => {
                   const badge = getNavBadge(item);
                   const isLocked = !isFeatureActive(item.id);
+                  const isActive = activeTab === item.id;
 
                   return (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => handleSelectTab(item.id)}
-                      className={`sidebar-nav-item ${activeTab === item.id ? 'active' : ''}`}
+                      className={`sidebar-nav-item ${isActive ? 'active' : ''}`}
                       style={{
-                        opacity: isLocked && activeTab !== item.id ? 0.7 : 1
+                        opacity: isLocked && !isActive ? 0.65 : 1,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px'
                       }}
                     >
+                      <span className="nav-icon-box" style={{ 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        justifyContent: 'center', 
+                        width: '18px', 
+                        height: '18px', 
+                        flexShrink: 0,
+                        color: isActive ? '#ffffff' : '#94a3b8'
+                      }}>
+                        {item.icon}
+                      </span>
                       <span style={{ flex: 1, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {item.label}
                       </span>

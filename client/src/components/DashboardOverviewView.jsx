@@ -144,13 +144,13 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* 1. ARCHITECTURE COMMAND BANNER (Hero Panel phong cách Obsidian) */}
-      <div className="glass-panel" style={{
-        padding: '30px 32px',
-        borderRadius: '22px',
+      <div className="obsidian-console-panel" style={{
+        padding: '32px 34px',
+        borderRadius: '24px',
         position: 'relative',
-        background: 'linear-gradient(135deg, rgba(16, 20, 28, 0.92) 0%, rgba(8, 10, 15, 0.95) 100%)',
-        border: '1px solid rgba(255, 255, 255, 0.14)',
-        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
+        background: 'radial-gradient(ellipse at 15% 30%, rgba(255, 255, 255, 0.06) 0%, transparent 60%), linear-gradient(135deg, rgba(14, 18, 26, 0.95) 0%, rgba(7, 9, 14, 0.98) 100%)',
+        border: '1px solid rgba(255, 255, 255, 0.16)',
+        boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 24px 60px rgba(0, 0, 0, 0.9)',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -251,13 +251,7 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
       </div>
 
       {/* 1.5. 1-CLICK MASTER CONTROL (BULK OPERATIONS NHANH TRỰC TIẾP) */}
-      <div className="glass-panel" style={{
-        padding: '20px 24px',
-        borderRadius: '20px',
-        background: 'linear-gradient(135deg, rgba(14, 18, 26, 0.88) 0%, rgba(8, 11, 16, 0.92) 100%)',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
-        boxShadow: '0 12px 36px rgba(0, 0, 0, 0.6)'
-      }}>
+      <div className="obsidian-console-panel">
         <div style={{
           display: 'flex',
           justifyContent: 'space-between',
@@ -266,26 +260,31 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
           gap: '12px',
           marginBottom: '16px',
           paddingBottom: '12px',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.06)'
+          borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div style={{
               width: '32px',
               height: '32px',
               borderRadius: '9px',
-              background: 'rgba(56, 189, 248, 0.12)',
-              border: '1px solid rgba(56, 189, 248, 0.25)',
+              background: 'rgba(255, 255, 255, 0.08)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#38bdf8'
+              color: '#ffffff'
             }}>
               <Zap size={16} />
             </div>
             <div>
-              <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
-                Điều Khiển Master Cấp Tốc (1-Click Bulk Operations)
-              </h3>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+                  Điều Khiển Master Cấp Tốc (1-Click Bulk Operations)
+                </h3>
+                <span style={{ fontSize: '9.5px', fontFamily: 'var(--font-mono, monospace)', padding: '2px 6px', borderRadius: '4px', background: 'rgba(255, 255, 255, 0.06)', border: '1px solid rgba(255, 255, 255, 0.12)', color: '#cbd5e1', fontWeight: 700 }}>
+                  CLUSTER COMMAND
+                </span>
+              </div>
               <p style={{ fontSize: '11.5px', color: '#64748b', margin: '2px 0 0' }}>
                 Thao tác hàng loạt cho toàn bộ {totalTokens} token đang có trong hệ thống ngay tại Tổng quan
               </p>
@@ -398,19 +397,16 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
         {/* Tile 1: Voice 24/7 */}
         <div 
           onClick={() => onSelectTab && onSelectTab('voice')}
-          className="glass-panel" 
+          className="obsidian-monolith-tile"
           style={{
-            padding: '22px 24px',
-            borderRadius: '18px',
-            cursor: 'pointer',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            minHeight: '135px'
+            minHeight: '140px'
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#94a3b8', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '11.5px', fontWeight: 800, color: '#94a3b8', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
               VOICE SIGNALING
             </span>
             <div style={{
@@ -428,7 +424,7 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '28px', fontWeight: 850, color: '#ffffff', letterSpacing: '-0.02em', margin: '6px 0 2px' }} className="mono">
+            <div style={{ fontSize: '32px', fontWeight: 850, color: '#ffffff', letterSpacing: '-0.03em', margin: '6px 0 2px' }} className="mono">
               {voiceSessions.length}
             </div>
             <div style={{ fontSize: '11.5px', color: '#64748b', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -441,19 +437,16 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
         {/* Tile 2: Rich Presence */}
         <div 
           onClick={() => onSelectTab && onSelectTab('status')}
-          className="glass-panel" 
+          className="obsidian-monolith-tile"
           style={{
-            padding: '22px 24px',
-            borderRadius: '18px',
-            cursor: 'pointer',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            minHeight: '135px'
+            minHeight: '140px'
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#94a3b8', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '11.5px', fontWeight: 800, color: '#94a3b8', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
               CUSTOM RICH PRESENCE
             </span>
             <div style={{
@@ -471,7 +464,7 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '28px', fontWeight: 850, color: '#ffffff', letterSpacing: '-0.02em', margin: '6px 0 2px' }} className="mono">
+            <div style={{ fontSize: '32px', fontWeight: 850, color: '#ffffff', letterSpacing: '-0.03em', margin: '6px 0 2px' }} className="mono">
               {rpcSessions.length}
             </div>
             <div style={{ fontSize: '11.5px', color: '#64748b', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -484,19 +477,16 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
         {/* Tile 3: Live Tokens */}
         <div 
           onClick={() => onSelectTab && onSelectTab('tokens')}
-          className="glass-panel" 
+          className="obsidian-monolith-tile"
           style={{
-            padding: '22px 24px',
-            borderRadius: '18px',
-            cursor: 'pointer',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            minHeight: '135px'
+            minHeight: '140px'
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#94a3b8', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '11.5px', fontWeight: 800, color: '#94a3b8', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
               GATEWAY SESSIONS
             </span>
             <div style={{
@@ -514,7 +504,7 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '28px', fontWeight: 850, color: '#ffffff', letterSpacing: '-0.02em', margin: '6px 0 2px' }} className="mono">
+            <div style={{ fontSize: '32px', fontWeight: 850, color: '#ffffff', letterSpacing: '-0.03em', margin: '6px 0 2px' }} className="mono">
               {onlineSessions.length}<span style={{ fontSize: '16px', color: '#64748b', fontWeight: 600 }}>/{totalTokens}</span>
             </div>
             <div style={{ fontSize: '11.5px', color: '#64748b', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -527,19 +517,16 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
         {/* Tile 4: Service Level & Tier */}
         <div 
           onClick={() => onSelectTab && onSelectTab('credits')}
-          className="glass-panel" 
+          className="obsidian-monolith-tile"
           style={{
-            padding: '22px 24px',
-            borderRadius: '18px',
-            cursor: 'pointer',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            minHeight: '135px'
+            minHeight: '140px'
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, color: '#94a3b8', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '11.5px', fontWeight: 800, color: '#94a3b8', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
               HẠ TẦNG DỊCH VỤ
             </span>
             <div style={{
@@ -557,7 +544,7 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '20px', fontWeight: 850, color: '#ffffff', letterSpacing: '-0.01em', margin: '6px 0 2px' }}>
+            <div style={{ fontSize: '22px', fontWeight: 850, color: '#ffffff', letterSpacing: '-0.02em', margin: '6px 0 2px' }}>
               {user?.role === 'super_owner' ? 'Root Super' : (user?.role === 'admin' ? 'Admin Pro' : 'Free Tier')}
             </div>
             <div style={{ fontSize: '11.5px', color: '#64748b' }}>
@@ -575,11 +562,7 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
         alignItems: 'flex-start'
       }}>
         {/* Left Console: Phiên đang chạy */}
-        <div className="glass-panel" style={{
-          padding: '24px 26px',
-          borderRadius: '20px',
-          minHeight: '380px'
-        }}>
+        <div className="obsidian-console-panel" style={{ minHeight: '380px' }}>
           <div style={{
             display: 'flex',
             justifyContent: 'space-between',
@@ -653,14 +636,13 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
               {onlineSessions.map((session, idx) => (
                 <div 
                   key={session.token || idx} 
+                  className="active-session-row"
                   style={{
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '14px 16px',
-                    borderRadius: '14px',
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid rgba(255, 255, 255, 0.06)'
+                    borderRadius: '14px'
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -696,13 +678,13 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
         {/* Right Console: Command Router Quick Access */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
           {/* Box 1: Điều hướng nhanh */}
-          <div className="glass-panel" style={{ padding: '22px 20px', borderRadius: '20px' }}>
+          <div className="obsidian-console-panel" style={{ padding: '22px 20px' }}>
             <h4 style={{ 
               fontSize: '11px', 
               fontWeight: 800, 
               color: '#94a3b8', 
               letterSpacing: '0.08em', 
-              textTransform: 'uppercase',
+              textTransform: 'uppercase', 
               margin: '0 0 16px' 
             }}>
               LỐI TẮT HỆ THỐNG
@@ -764,7 +746,7 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
           </div>
 
           {/* Box 2: Thông tin an toàn & bảo mật */}
-          <div className="glass-panel" style={{ padding: '20px', borderRadius: '20px' }}>
+          <div className="obsidian-console-panel" style={{ padding: '20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
               <ShieldCheck size={16} color="#10b981" />
               <span style={{ fontSize: '12.5px', fontWeight: 750, color: '#f8fafc' }}>
