@@ -493,6 +493,7 @@ export default function Dashboard({
               user={user} 
               sessions={sessions} 
               onSelectTab={handleSelectTab} 
+              onRefresh={fetchSessions}
             />
           )}
           {activeTab === 'tokens' && <TokenManagerView sessions={sessions} onRefresh={fetchSessions} />}

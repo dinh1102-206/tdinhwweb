@@ -1,5 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { Volume2, Radio, Square, Play, MicOff, Headphones, CheckCircle2, AlertCircle, Save } from 'lucide-react';
+import { 
+  Volume2, 
+  Radio, 
+  Square, 
+  Play, 
+  MicOff, 
+  Headphones, 
+  CheckCircle2, 
+  AlertCircle, 
+  Save,
+  Clock,
+  Shield,
+  Coffee,
+  RotateCcw,
+  Sparkles
+} from 'lucide-react';
 import { useModal } from '../context/ModalContext';
 
 export default function VoiceView({ sessions, onRefresh }) {
@@ -10,6 +25,93 @@ export default function VoiceView({ sessions, onRefresh }) {
   const [deaf, setDeaf] = useState(true);
   const [loading, setLoading] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
+
+  // --- OPTION 3: SMART SLEEP TIMER & HUMANIZED CYCLE ---
+  const [sleepTimerOption, setSleepTimerOption] = useState(() => {
+    return localStorage.getItem('neya_voice_sleep_mode') || 'none';
+  });
+  const [customSleepMinutes, setCustomSleepMinutes] = useState(60);
+  const [sleepSecondsLeft, setSleepSecondsLeft] = useState(null);
+
+  const [humanCycleEnabled, setHumanCycleEnabled] = useState(() => {
+    return localStorage.getItem('neya_voice_human_cycle') === 'true';
+  });
+  const [stayMinutes, setStayMinutes] = useState(240); // 4 tiếng
+  const [restMinutes, setRestMinutes] = useState(10);  // 10 phút nghỉ
+  const [cyclePhase, setCyclePhase] = useState('active'); // 'active' | 'resting'
+  const [cycleSecondsLeft, setCycleSecondsLeft] = useState(240 * 60);
+
+  const formatTimer = (sec) => {
+    if (sec == null || sec < 0) return '00:00:00';
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  // Đếm ngược Hẹn Giờ Tắt (Sleep Timer)
+  useEffect(() => {
+    if (sleepSecondsLeft === null || sleepSecondsLeft <= 0) return;
+    const interval = setInterval(() => {
+      setSleepSecondsLeft(prev => {
+        if (prev <= 1) {
+          fetch('/api/sessions/voice-all', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'leave' })
+          }).then(() => {
+            if (onRefresh) onRefresh();
+            toast('⏰ Hết giờ hẹn (Sleep Timer)! Đã tự động cho toàn bộ token rời Voice.', 'info');
+          }).catch(() => {});
+          return null;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [sleepSecondsLeft]);
+
+  // Vòng lặp Anti-Ban Mô Phỏng Người Dùng Thật
+  useEffect(() => {
+    if (!humanCycleEnabled || !guildId || !channelId) return;
+    const interval = setInterval(() => {
+      setCycleSecondsLeft(prev => {
+        if (prev <= 1) {
+          if (cyclePhase === 'active') {
+            fetch('/api/sessions/voice-all', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'leave' })
+            }).then(() => {
+              if (onRefresh) onRefresh();
+              toast(`☕ Chu kỳ mô phỏng: Đang tạm nghỉ ${restMinutes} phút để tránh bị Discord nghi ngờ!`, 'info');
+            }).catch(() => {});
+            setCyclePhase('resting');
+            return restMinutes * 60;
+          } else {
+            fetch('/api/sessions/voice-all', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'join',
+                guildId: guildId.trim(),
+                channelId: channelId.trim(),
+                mute,
+                deaf
+              })
+            }).then(() => {
+              if (onRefresh) onRefresh();
+              toast('🟢 Chu kỳ mô phỏng: Hết giờ giải lao, đã tự động vào lại Voice!', 'success');
+            }).catch(() => {});
+            setCyclePhase('active');
+            return stayMinutes * 60;
+          }
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [humanCycleEnabled, cyclePhase, guildId, channelId, mute, deaf, stayMinutes, restMinutes]);
 
   // Tự động load cấu hình đã lưu từ Backend
   useEffect(() => {
@@ -62,6 +164,25 @@ export default function VoiceView({ sessions, onRefresh }) {
         })
       });
       if (!res.ok) throw new Error('Thao tác thất bại');
+
+      // Khởi động Sleep Timer nếu được kích hoạt
+      if (sleepTimerOption !== 'none') {
+        let secs = 3600;
+        if (sleepTimerOption === '2h') secs = 7200;
+        else if (sleepTimerOption === '4h') secs = 14400;
+        else if (sleepTimerOption === '8h') secs = 28800;
+        else if (sleepTimerOption === 'custom') secs = (Number(customSleepMinutes) || 60) * 60;
+        setSleepSecondsLeft(secs);
+      } else {
+        setSleepSecondsLeft(null);
+      }
+
+      // Khởi động chu kỳ Anti-Ban nếu bật
+      if (humanCycleEnabled) {
+        setCyclePhase('active');
+        setCycleSecondsLeft(stayMinutes * 60);
+      }
+
       const msg = `Đã kết nối Voice thành công cho TẤT CẢ (${sessions?.length || 0}) token!`;
       setStatusMsg(msg);
       toast(msg, 'success');
@@ -94,6 +215,11 @@ export default function VoiceView({ sessions, onRefresh }) {
         body: JSON.stringify({ action: 'leave' })
       });
       if (!res.ok) throw new Error('Thao tác thất bại');
+      
+      // Hủy đồng hồ hẹn giờ và chu kỳ
+      setSleepSecondsLeft(null);
+      setCyclePhase('idle');
+
       toast('Đã cho TẤT CẢ token rời phòng voice thành công!', 'success');
       if (onRefresh) onRefresh();
     } catch (err) {
@@ -227,6 +353,183 @@ export default function VoiceView({ sessions, onRefresh }) {
               <Headphones size={14} color={deaf ? "#38bdf8" : "#94a3b8"} />
               Tắt tai nghe (Self Deafen)
             </label>
+          </div>
+
+          {/* OPTION 3: HẸN GIỜ TẮT & CHU KỲ MÔ PHỎNG NGƯỜI THẬT */}
+          <div style={{
+            padding: '16px 18px',
+            borderRadius: '14px',
+            background: 'rgba(255, 255, 255, 0.02)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            marginBottom: '20px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '14px'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Clock size={16} color="#38bdf8" />
+                <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#f8fafc' }}>
+                  Hẹn Giờ Tắt (Sleep Timer) &amp; Chu Kỳ Chống Ban Người Thật
+                </span>
+              </div>
+
+              {/* Realtime Badges */}
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                {sleepSecondsLeft !== null && (
+                  <span style={{
+                    fontSize: '11px',
+                    fontFamily: 'var(--font-mono, monospace)',
+                    fontWeight: 700,
+                    padding: '3px 10px',
+                    borderRadius: '999px',
+                    background: 'rgba(56, 189, 248, 0.15)',
+                    border: '1px solid rgba(56, 189, 248, 0.35)',
+                    color: '#38bdf8',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '5px'
+                  }}>
+                    <Clock size={11} /> Tự tắt sau: {formatTimer(sleepSecondsLeft)}
+                  </span>
+                )}
+
+                {humanCycleEnabled && (
+                  <span style={{
+                    fontSize: '11px',
+                    fontFamily: 'var(--font-mono, monospace)',
+                    fontWeight: 700,
+                    padding: '3px 10px',
+                    borderRadius: '999px',
+                    background: cyclePhase === 'active' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
+                    border: cyclePhase === 'active' ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid rgba(245, 158, 11, 0.35)',
+                    color: cyclePhase === 'active' ? '#10b981' : '#f59e0b',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '5px'
+                  }}>
+                    {cyclePhase === 'active' ? <Radio size={11} /> : <Coffee size={11} />}
+                    {cyclePhase === 'active' ? `Mô phỏng treo (${formatTimer(cycleSecondsLeft)} nghỉ)` : `Đang nghỉ (${formatTimer(cycleSecondsLeft)} vào)`}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
+              {/* Box A: Hẹn Giờ Tự Tắt (Sleep Timer) */}
+              <div>
+                <label className="neya-label">Hẹn Giờ Tự Rời Voice</label>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <select
+                    className="neya-select"
+                    value={sleepTimerOption}
+                    onChange={e => {
+                      setSleepTimerOption(e.target.value);
+                      localStorage.setItem('neya_voice_sleep_mode', e.target.value);
+                      if (e.target.value === 'none') {
+                        setSleepSecondsLeft(null);
+                      } else {
+                        let secs = 3600;
+                        if (e.target.value === '2h') secs = 7200;
+                        else if (e.target.value === '4h') secs = 14400;
+                        else if (e.target.value === '8h') secs = 28800;
+                        else if (e.target.value === 'custom') secs = (Number(customSleepMinutes) || 60) * 60;
+                        setSleepSecondsLeft(secs);
+                      }
+                    }}
+                    style={{ fontSize: '12px', flex: 1 }}
+                  >
+                    <option value="none">Treo vĩnh viễn (Không hẹn giờ)</option>
+                    <option value="1h">Tự tắt sau 1 Tiếng</option>
+                    <option value="2h">Tự tắt sau 2 Tiếng</option>
+                    <option value="4h">Tự tắt sau 4 Tiếng</option>
+                    <option value="8h">Tự tắt sau 8 Tiếng</option>
+                    <option value="custom">Tự chọn thời gian (phút)</option>
+                  </select>
+
+                  {sleepTimerOption === 'custom' && (
+                    <input
+                      type="number"
+                      min="1"
+                      className="neya-input mono"
+                      value={customSleepMinutes}
+                      onChange={e => {
+                        const val = Math.max(1, Number(e.target.value) || 1);
+                        setCustomSleepMinutes(val);
+                        setSleepSecondsLeft(val * 60);
+                      }}
+                      style={{ width: '80px', fontSize: '12px' }}
+                      title="Số phút"
+                      placeholder="Phút"
+                    />
+                  )}
+                </div>
+                <span style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', display: 'block' }}>
+                  Tự động gọi lệnh rời toàn bộ voice khi đồng hồ đếm ngược kết thúc
+                </span>
+              </div>
+
+              {/* Box B: Humanized Anti-Ban Cycling */}
+              <div>
+                <label className="neya-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>Mô Phỏng Người Thật (Humanized Cycle)</span>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', margin: 0 }}>
+                    <input
+                      type="checkbox"
+                      checked={humanCycleEnabled}
+                      onChange={e => {
+                        setHumanCycleEnabled(e.target.checked);
+                        localStorage.setItem('neya_voice_human_cycle', e.target.checked ? 'true' : 'false');
+                        if (e.target.checked) {
+                          setCyclePhase('active');
+                          setCycleSecondsLeft(stayMinutes * 60);
+                          toast('Đã kích hoạt chu kỳ mô phỏng người thật chống ban', 'success');
+                        } else {
+                          setCyclePhase('idle');
+                        }
+                      }}
+                      style={{ accentColor: '#10b981', cursor: 'pointer' }}
+                    />
+                    <span style={{ fontSize: '11px', color: humanCycleEnabled ? '#10b981' : '#64748b', fontWeight: 600 }}>
+                      {humanCycleEnabled ? 'ĐANG BẬT' : 'TẮT'}
+                    </span>
+                  </label>
+                </label>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255, 255, 255, 0.03)', padding: '6px 10px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <span style={{ fontSize: '11px', color: '#94a3b8', whiteSpace: 'nowrap' }}>Treo:</span>
+                    <input
+                      type="number"
+                      min="10"
+                      disabled={!humanCycleEnabled}
+                      className="neya-input mono"
+                      value={stayMinutes}
+                      onChange={e => setStayMinutes(Math.max(10, Number(e.target.value) || 60))}
+                      style={{ fontSize: '11px', padding: '2px 6px', height: '24px' }}
+                    />
+                    <span style={{ fontSize: '11px', color: '#64748b' }}>phút</span>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255, 255, 255, 0.03)', padding: '6px 10px', borderRadius: '8px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
+                    <span style={{ fontSize: '11px', color: '#94a3b8', whiteSpace: 'nowrap' }}>Nghỉ:</span>
+                    <input
+                      type="number"
+                      min="1"
+                      disabled={!humanCycleEnabled}
+                      className="neya-input mono"
+                      value={restMinutes}
+                      onChange={e => setRestMinutes(Math.max(1, Number(e.target.value) || 5))}
+                      style={{ fontSize: '11px', padding: '2px 6px', height: '24px' }}
+                    />
+                    <span style={{ fontSize: '11px', color: '#64748b' }}>phút</span>
+                  </div>
+                </div>
+                <span style={{ fontSize: '11px', color: '#64748b', marginTop: '4px', display: 'block' }}>
+                  Tự động out voice 5-10 phút sau mỗi 4 tiếng rồi tự vào lại, giảm nguy cơ rate limit
+                </span>
+              </div>
+            </div>
           </div>
 
           {/* Action Buttons */}

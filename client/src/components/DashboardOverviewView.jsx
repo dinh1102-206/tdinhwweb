@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ArrowRight, 
   Activity, 
@@ -14,10 +14,128 @@ import {
   Terminal,
   Cpu,
   Layers,
-  CheckCircle2
+  CheckCircle2,
+  Play,
+  Square,
+  RotateCcw,
+  Trash2,
+  Server
 } from 'lucide-react';
+import { useModal } from '../context/ModalContext';
 
-export default function DashboardOverviewView({ user, sessions = [], onSelectTab }) {
+export default function DashboardOverviewView({ user, sessions = [], onSelectTab, onRefresh }) {
+  const { confirm, toast } = useModal();
+  const [guildId, setGuildId] = useState('');
+  const [channelId, setChannelId] = useState('');
+  const [bulkLoading, setBulkLoading] = useState(false);
+  const [bulkStatusMsg, setBulkStatusMsg] = useState('');
+
+  // Tự nạp Server ID & Channel ID đã lưu từ trước
+  useEffect(() => {
+    fetch('/api/config')
+      .then(res => res.json())
+      .then(data => {
+        if (data.ok && data.config) {
+          if (data.config.guildId) setGuildId(data.config.guildId);
+          if (data.config.channelId) setChannelId(data.config.channelId);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleBulkVoiceJoin = async () => {
+    if (!guildId.trim() || !channelId.trim()) {
+      toast('Vui lòng nhập Server ID và Voice Channel ID!', 'warning');
+      return;
+    }
+    setBulkLoading(true);
+    setBulkStatusMsg('Đang gửi lệnh kết nối Voice cả dàn...');
+    try {
+      await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ guildId: guildId.trim(), channelId: channelId.trim(), mute: true, deaf: true })
+      });
+      const res = await fetch('/api/sessions/voice-all', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'join', guildId: guildId.trim(), channelId: channelId.trim() })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Lỗi thao tác');
+      toast(`✅ Đã kết nối Voice thành công cho ${data.count || sessions.length} token!`, 'success');
+      if (onRefresh) onRefresh();
+    } catch (err) {
+      toast('Lỗi: ' + err.message, 'error');
+    } finally {
+      setBulkLoading(false);
+      setBulkStatusMsg('');
+    }
+  };
+
+  const handleBulkVoiceLeave = async () => {
+    const ok = await confirm({
+      title: 'Giải Tán Voice Cả Dàn',
+      message: 'Bạn có chắc chắn muốn cho TẤT CẢ các token rời khỏi phòng thoại ngay lập tức không?',
+      confirmText: 'Rời Voice Cả Dàn',
+      cancelText: 'Huỷ Bỏ',
+      danger: true
+    });
+    if (!ok) return;
+
+    setBulkLoading(true);
+    try {
+      const res = await fetch('/api/sessions/voice-all', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'leave' })
+      });
+      const data = await res.json();
+      toast(`✅ Toàn bộ ${data.count || 0} token đã rời phòng voice.`, 'info');
+      if (onRefresh) onRefresh();
+    } catch (err) {
+      toast('Lỗi: ' + err.message, 'error');
+    } finally {
+      setBulkLoading(false);
+    }
+  };
+
+  const handleBulkStart = async () => {
+    setBulkLoading(true);
+    try {
+      const res = await fetch('/api/sessions/start-all', { method: 'POST' });
+      const data = await res.json();
+      toast(`⚡ Đã kích hoạt Gateway Heartbeat cho ${data.count || sessions.length} token!`, 'success');
+      if (onRefresh) onRefresh();
+    } catch (err) {
+      toast('Lỗi: ' + err.message, 'error');
+    } finally {
+      setBulkLoading(false);
+    }
+  };
+
+  const handleBulkStop = async () => {
+    const ok = await confirm({
+      title: 'Tạm Dừng Tất Cả Token',
+      message: 'Ngắt kết nối Gateway và tạm dừng hoạt động của toàn bộ token trong hệ thống?',
+      confirmText: 'Tạm Dừng Tất Cả',
+      cancelText: 'Huỷ Bỏ',
+      danger: true
+    });
+    if (!ok) return;
+
+    setBulkLoading(true);
+    try {
+      const res = await fetch('/api/sessions/stop-all', { method: 'POST' });
+      const data = await res.json();
+      toast(`⏹️ Đã tạm dừng toàn bộ ${data.count || 0} token.`, 'info');
+      if (onRefresh) onRefresh();
+    } catch (err) {
+      toast('Lỗi: ' + err.message, 'error');
+    } finally {
+      setBulkLoading(false);
+    }
+  };
   const rpcSessions = sessions.filter(s => s.customStatus || s.rpcState || s.activityName);
   const voiceSessions = sessions.filter(s => s.voiceState === 'connected' || s.voiceState === 'joining');
   const onlineSessions = sessions.filter(s => s.state === 'online');
@@ -128,6 +246,145 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
           >
             <Key size={15} />
             <span>Quản Lý Token ({totalTokens})</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 1.5. 1-CLICK MASTER CONTROL (BULK OPERATIONS NHANH TRỰC TIẾP) */}
+      <div className="glass-panel" style={{
+        padding: '20px 24px',
+        borderRadius: '20px',
+        background: 'linear-gradient(135deg, rgba(14, 18, 26, 0.88) 0%, rgba(8, 11, 16, 0.92) 100%)',
+        border: '1px solid rgba(255, 255, 255, 0.1)',
+        boxShadow: '0 12px 36px rgba(0, 0, 0, 0.6)'
+      }}>
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '12px',
+          marginBottom: '16px',
+          paddingBottom: '12px',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.06)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '9px',
+              background: 'rgba(56, 189, 248, 0.12)',
+              border: '1px solid rgba(56, 189, 248, 0.25)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#38bdf8'
+            }}>
+              <Zap size={16} />
+            </div>
+            <div>
+              <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
+                Điều Khiển Master Cấp Tốc (1-Click Bulk Operations)
+              </h3>
+              <p style={{ fontSize: '11.5px', color: '#64748b', margin: '2px 0 0' }}>
+                Thao tác hàng loạt cho toàn bộ {totalTokens} token đang có trong hệ thống ngay tại Tổng quan
+              </p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              type="button"
+              disabled={bulkLoading}
+              onClick={handleBulkStart}
+              className="btn-neya btn-neya-ghost"
+              style={{ padding: '6px 12px', fontSize: '11.5px', gap: '6px' }}
+              title="Khởi chạy gateway heartbeat cho tất cả token"
+            >
+              <Play size={12} fill="currentColor" /> Chạy Lại Tất Cả
+            </button>
+
+            <button
+              type="button"
+              disabled={bulkLoading}
+              onClick={handleBulkStop}
+              className="btn-neya btn-neya-danger"
+              style={{ padding: '6px 12px', fontSize: '11.5px', gap: '6px' }}
+              title="Tạm dừng toàn bộ token"
+            >
+              <Square size={12} fill="currentColor" /> Tạm Dừng Tất Cả
+            </button>
+          </div>
+        </div>
+
+        {/* Inline Fast Voice Connection Form */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(180px, 1fr) minmax(180px, 1fr) auto auto',
+          gap: '12px',
+          alignItems: 'center'
+        }}>
+          <div>
+            <input 
+              type="text" 
+              className="neya-input mono" 
+              value={guildId}
+              onChange={e => setGuildId(e.target.value)}
+              placeholder="Server ID (Guild ID)"
+              style={{ fontSize: '12px', padding: '8px 12px' }}
+            />
+          </div>
+
+          <div>
+            <input 
+              type="text" 
+              className="neya-input mono" 
+              value={channelId}
+              onChange={e => setChannelId(e.target.value)}
+              placeholder="Voice Channel ID (Phòng thoại)"
+              style={{ fontSize: '12px', padding: '8px 12px' }}
+            />
+          </div>
+
+          <button
+            type="button"
+            disabled={bulkLoading || totalTokens === 0}
+            onClick={handleBulkVoiceJoin}
+            className="btn-glow-primary"
+            style={{
+              padding: '8px 18px',
+              fontSize: '12px',
+              fontWeight: 700,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            <Volume2 size={13} />
+            <span>{bulkLoading ? 'Đang gửi...' : 'Vào Voice Cả Dàn'}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={bulkLoading}
+            onClick={handleBulkVoiceLeave}
+            className="btn-neya btn-neya-ghost"
+            style={{
+              padding: '8px 14px',
+              fontSize: '12px',
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              color: '#f43f5e',
+              border: '1px solid rgba(244, 63, 94, 0.25)',
+              whiteSpace: 'nowrap'
+            }}
+          >
+            <Square size={12} fill="currentColor" />
+            <span>Giải Tán Voice</span>
           </button>
         </div>
       </div>
