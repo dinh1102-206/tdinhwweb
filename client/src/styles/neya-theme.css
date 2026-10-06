@@ -1411,3 +1411,250 @@ h1, h2, h3, h4, h5, h6 {
   transform: translateX(3px);
   color: #ffffff;
 }
+
+/* ==========================================================================
+   MOBILE FIRST & TOUCH ERGONOMICS (TỐI ƯU GIAO DIỆN DI ĐỘNG CAO CẤP)
+   ========================================================================== */
+
+/* Chống tràn ngang tuyệt đối trên di động */
+html, body, #root {
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+/* Thanh điều hướng dưới đáy màn hình phong cách Native App (Mobile Bottom Nav) */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(58px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: rgba(10, 14, 23, 0.94);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.7);
+  z-index: 999;
+  align-items: center;
+  justify-content: space-around;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.mobile-bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 52px;
+  color: #8b949e;
+  font-size: 10px;
+  font-weight: 600;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-bottom-nav-item svg {
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.mobile-bottom-nav-item:active {
+  transform: scale(0.92);
+}
+
+.mobile-bottom-nav-item.active {
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+.mobile-bottom-nav-item.active svg {
+  color: #38bdf8;
+  transform: translateY(-2px);
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+}
+
+.mobile-bottom-nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  width: 16px;
+  height: 3px;
+  border-radius: 9999px;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+}
+
+.mobile-nav-badge {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  background: #22c55e;
+  color: #041f0f;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 4.5px;
+  border-radius: 9999px;
+  line-height: 1.1;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.8);
+}
+
+/* Các lớp bố cục lưới co giãn thông minh cho Mobile */
+.rpc-responsive-layout {
+  display: grid;
+  grid-template-columns: minmax(360px, 1fr) 350px;
+  gap: 16px;
+  align-items: start;
+}
+
+.rpc-row-responsive {
+  display: grid;
+  gap: 12px;
+}
+
+.obf-grid-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+.overview-dual-monitor {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.overview-fast-voice-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.telemetry-chips-scroller {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Breakpoint điện thoại & máy tính bảng nhỏ (<= 980px) */
+@media (max-width: 980px) {
+  .rpc-responsive-layout {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .overview-dual-monitor {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+}
+
+/* Breakpoint điện thoại di động (<= 768px) */
+@media (max-width: 768px) {
+  /* Hiển thị Mobile Bottom Navigation Bar */
+  .mobile-bottom-nav {
+    display: flex !important;
+  }
+
+  /* Tạo khoảng trống đáy trang để không bị che bởi Bottom Nav */
+  .dashboard-main {
+    padding-bottom: calc(75px + env(safe-area-inset-bottom, 12px)) !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  /* Telemetry HUD Header: Tiêu đề vừa mắt và cuộn chip ngang bằng ngón tay */
+  .cockpit-telemetry-hud {
+    padding: 12px 14px !important;
+    border-radius: 14px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .cockpit-telemetry-hud h2 {
+    font-size: 17px !important;
+  }
+
+  .telemetry-chips-scroller {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    flex-wrap: nowrap !important;
+    padding-bottom: 4px;
+    width: 100%;
+    scrollbar-width: none;
+  }
+
+  .telemetry-chips-scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .telemetry-stat-chip {
+    flex-shrink: 0 !important;
+    padding: 5px 9px !important;
+    font-size: 11px !important;
+  }
+
+  /* Form RPC chuyển thành 1 cột */
+  .rpc-row-responsive {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .obf-grid-container {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .overview-fast-voice-grid {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  /* Nút bấm và inputs thân thiện ngón tay cảm ứng */
+  .btn-neya {
+    min-height: 36px;
+  }
+
+  .neya-input, .neya-select {
+    min-height: 38px;
+    font-size: 13px !important;
+  }
+
+  /* Glass panels thu nhỏ padding vừa phải cho điện thoại */
+  .glass-panel {
+    padding: 14px 12px !important;
+    border-radius: 12px !important;
+  }
+
+  .mobile-toggle-btn {
+    padding: 7px 10px !important;
+    border-radius: 8px !important;
+  }
+}
+
+/* Breakpoint màn hình siêu nhỏ (<= 480px: iPhone SE, v.v.) */
+@media (max-width: 480px) {
+  .cockpit-telemetry-hud h2 {
+    font-size: 15.5px !important;
+  }
+
+  .sidebar-section-title {
+    font-size: 9.5px;
+    padding: 10px 8px 4px;
+  }
+
+  .sidebar-nav-item {
+    font-size: 12.5px;
+    padding: 8px 10px;
+  }
+}
+

@@ -293,6 +293,7 @@ export default function App() {
           onLogout={handleLogout}
           mobileSidebarOpen={mobileSidebarOpen}
           onCloseMobileSidebar={() => setMobileSidebarOpen(false)}
+          onToggleMobileSidebar={() => setMobileSidebarOpen(prev => !prev)}
           activeTab={activeTab}
           onSelectTab={handleSelectTab}
           onNavigateOverview={() => handleSelectView('landing')}

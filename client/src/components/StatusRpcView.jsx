@@ -1463,7 +1463,7 @@ if __name__ == "__main__":
       {/* TAB 1: DEDICATED BOT VR (CHẠY ĐỘC LẬP, KHÔNG LƯU VÀO TOKEN MANAGER)   */}
       {/* ==================================================================== */}
       {activeSubTab === 'botVr' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(380px, 1fr) 360px', gap: '16px', alignItems: 'start' }}>
+        <div className="rpc-responsive-layout">
           {/* Left: Bot VR Control Box */}
           <div className="glass-panel" style={{ padding: '20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
@@ -1657,7 +1657,7 @@ if __name__ == "__main__":
       {/* TAB 2: RICH PRESENCE CHO DANH SÁCH TOKEN (ĐÃ FIX TRIỆT ĐỂ LỖI RPC)     */}
       {/* ==================================================================== */}
       {activeSubTab === 'userRpc' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(380px, 1fr) 360px', gap: '16px', alignItems: 'start' }}>
+        <div className="rpc-responsive-layout">
           
           {/* LEFT: Controls & Form */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -2072,7 +2072,7 @@ if __name__ == "__main__":
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {/* Row 1: Name, Type, AppId */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 140px 140px', gap: '12px' }}>
+                <div className="rpc-row-responsive" style={{ display: 'grid', gridTemplateColumns: '1fr 140px 140px', gap: '12px' }}>
                   <div>
                     <label className="neya-label">Tên Game / Ứng Dụng (rpcName)</label>
                     <input 
@@ -2113,7 +2113,7 @@ if __name__ == "__main__":
                 </div>
 
                 {/* Row 2: Details & State */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div className="rpc-row-responsive" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
                     <label className="neya-label">Dòng 1: Chi tiết (Details)</label>
                     <input 
@@ -2138,7 +2138,7 @@ if __name__ == "__main__":
                 </div>
 
                 {/* Row 3: Time Counter & Custom Timer Modes */}
-                <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: '12px', alignItems: 'end' }}>
+                <div className="rpc-row-responsive" style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: '12px', alignItems: 'end' }}>
                   <div>
                     <label className="neya-label">Bộ đếm thời gian chơi</label>
                     <select 
@@ -2227,7 +2227,7 @@ if __name__ == "__main__":
                 )}
 
                 {/* Row 4: Images with direct upload & thumbnail preview */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div className="rpc-row-responsive" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   {/* Large Image */}
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
@@ -2493,7 +2493,7 @@ if __name__ == "__main__":
                 </div>
 
                 {/* Row 5: Buttons */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div className="rpc-row-responsive" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
                     <label className="neya-label">Nút bấm 1 (Nhãn &amp; Link)</label>
                     <div style={{ display: 'flex', gap: '6px' }}>

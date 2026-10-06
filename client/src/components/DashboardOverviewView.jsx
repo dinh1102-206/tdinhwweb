@@ -317,7 +317,7 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
         </div>
 
         {/* Inline Fast Voice Connection Form */}
-        <div style={{
+        <div className="overview-fast-voice-grid" style={{
           display: 'grid',
           gridTemplateColumns: 'minmax(180px, 1fr) minmax(180px, 1fr) auto auto',
           gap: '12px',
@@ -555,7 +555,7 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
       </div>
 
       {/* 3. DUAL ARCHITECTURE MONITOR (Cột Trái: Trạng thái phiên trực tiếp | Cột Phải: Bộ điều hướng nhanh) */}
-      <div style={{
+      <div className="overview-dual-monitor" style={{
         display: 'grid',
         gridTemplateColumns: '1fr 340px',
         gap: '20px',

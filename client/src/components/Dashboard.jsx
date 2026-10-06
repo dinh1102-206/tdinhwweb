@@ -42,7 +42,8 @@ import {
   Compass,
   ChevronRight,
   Activity,
-  Info
+  Info,
+  Menu
 } from 'lucide-react';
 
 export default function Dashboard({ 
@@ -51,6 +52,7 @@ export default function Dashboard({
   onLogout, 
   mobileSidebarOpen, 
   onCloseMobileSidebar,
+  onToggleMobileSidebar,
   activeTab: propActiveTab,
   onSelectTab: propOnSelectTab,
   onNavigateOverview
@@ -524,8 +526,8 @@ export default function Dashboard({
               </div>
             </div>
 
-            {/* Right Status Clusters */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            {/* Right Status Clusters (Hỗ trợ vuốt ngang mượt mà trên Mobile) */}
+            <div className="telemetry-chips-scroller">
               <div className="telemetry-stat-chip">
                 <span className="beacon-pulse-wrapper" style={{ width: '8px', height: '8px' }}>
                   <span className="beacon-pulse-dot" style={{ width: '6px', height: '6px' }} />
@@ -551,7 +553,7 @@ export default function Dashboard({
                   if (onRefreshUser) onRefreshUser();
                 }}
                 className="btn-neya btn-neya-ghost"
-                style={{ padding: '7px 11px', borderRadius: '10px', fontSize: '11px' }}
+                style={{ padding: '7px 11px', borderRadius: '10px', fontSize: '11px', flexShrink: 0 }}
                 title="Làm mới trạng thái cluster"
               >
                 <RefreshCw size={13} className={loading ? 'spinning' : ''} />
@@ -587,6 +589,67 @@ export default function Dashboard({
           {activeTab === 'admin' && isUserAdmin && <AdminView user={user} onRefreshUser={onRefreshUser} />}
         </div>
       </main>
+
+      {/* ==================================================================== */}
+      {/* MOBILE BOTTOM NAVIGATION BAR (ĐỘC QUYỀN TRẢI NGHIỆM ĐIỆN THOẠI CAO CẤP)  */}
+      {/* ==================================================================== */}
+      <nav className="mobile-bottom-nav">
+        <button
+          type="button"
+          className={`mobile-bottom-nav-item ${activeTab === 'overview' ? 'active' : ''}`}
+          onClick={() => handleSelectTab('overview')}
+        >
+          <Compass size={18} />
+          <span>Tổng quan</span>
+        </button>
+
+        <button
+          type="button"
+          className={`mobile-bottom-nav-item ${activeTab === 'tokens' ? 'active' : ''}`}
+          onClick={() => handleSelectTab('tokens')}
+        >
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Key size={18} />
+            {sessions?.length > 0 && (
+              <span className="mobile-nav-badge">{sessions.length}</span>
+            )}
+          </div>
+          <span>Token</span>
+        </button>
+
+        <button
+          type="button"
+          className={`mobile-bottom-nav-item ${activeTab === 'voice' ? 'active' : ''}`}
+          onClick={() => handleSelectTab('voice')}
+        >
+          <Volume2 size={18} />
+          <span>Voice</span>
+        </button>
+
+        <button
+          type="button"
+          className={`mobile-bottom-nav-item ${activeTab === 'status' ? 'active' : ''}`}
+          onClick={() => handleSelectTab('status')}
+        >
+          <Sparkles size={18} />
+          <span>RPC Status</span>
+        </button>
+
+        <button
+          type="button"
+          className={`mobile-bottom-nav-item ${mobileSidebarOpen ? 'active' : ''}`}
+          onClick={() => {
+            if (onToggleMobileSidebar) {
+              onToggleMobileSidebar();
+            } else if (onCloseMobileSidebar && mobileSidebarOpen) {
+              onCloseMobileSidebar();
+            }
+          }}
+        >
+          <Menu size={18} />
+          <span>Menu</span>
+        </button>
+      </nav>
     </div>
   );
 }
