@@ -2172,9 +2172,11 @@ if __name__ == '__main__':
             a_req = data.get("antiRequests", False)
             
             res = obfuscate_code(code, more_obf=m_obf, anti_debug=a_dbg, anti_requests=a_req)
-            print(json.dumps({"ok": True, "result": res}))
+            sys.stdout.write("\n__JSON_RESPONSE_START__\n" + json.dumps({"ok": True, "result": res}) + "\n__JSON_RESPONSE_END__\n")
+            sys.stdout.flush()
         except Exception as e:
-            print(json.dumps({"ok": False, "error": str(e)}))
+            sys.stdout.write("\n__JSON_RESPONSE_START__\n" + json.dumps({"ok": False, "error": str(e)}) + "\n__JSON_RESPONSE_END__\n")
+            sys.stdout.flush()
         sys.exit(0)
 
     if args.input:

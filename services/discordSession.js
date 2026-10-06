@@ -307,10 +307,6 @@ class DiscordSession {
         }
       }
 
-      if (!validAppId && (this.rpcLargeImage || this.rpcSmallImage || this.rpcButton1Label)) {
-        validAppId = '1196417382218084422'; // Default Fallback Rich Presence Application ID
-      }
-
       if (validAppId) {
         a.application_id = validAppId;
       }
@@ -370,14 +366,47 @@ class DiscordSession {
         a.metadata = { button_urls: urls };
       }
       
-      // Assets (gửi khi có ảnh và khi có app_id để render rich image)
+      // Assets (xử lý thông minh cho VS Code và các application assets)
       const assets = {};
-      if (this.rpcLargeImage) {
-        assets.large_image = String(this.rpcLargeImage).trim();
+      let largeImg = this.rpcLargeImage ? String(this.rpcLargeImage).trim() : '';
+      let smallImg = this.rpcSmallImage ? String(this.rpcSmallImage).trim() : '';
+
+      // Tự động chuẩn hóa Asset Keys khi dùng App ID của Visual Studio Code (383226320970055681)
+      // Tránh tuyệt đối lỗi hiện icon xúc xắc dấu hỏi do Discord không tìm thấy asset
+      if (validAppId === '383226320970055681') {
+        const normalizeVsAsset = (val, defaultKey) => {
+          if (!val) return defaultKey;
+          const low = val.toLowerCase();
+          if (low.includes('python') || low.includes('.py')) return 'python';
+          if (low.includes('react')) return 'react';
+          if (low.includes('typescript') || low.includes('.ts') || low === 'ts') return 'ts';
+          if (low.includes('javascript') || low.includes('.js') || low.includes('node') || low === 'js') return 'js';
+          if (low.includes('html')) return 'html';
+          if (low.includes('css')) return 'css';
+          if (low.includes('cpp') || low.includes('c++')) return 'cpp';
+          if (low.includes('csharp') || low.includes('c#')) return 'csharp';
+          if (low.includes('rust')) return 'rust';
+          if (low.includes('golang') || low.includes('go')) return 'go';
+          if (low.includes('java')) return 'java';
+          if (low.includes('docker')) return 'docker';
+          if (low.includes('git')) return 'git';
+          if (low.includes('json')) return 'json';
+          if (low.includes('insider')) return 'vscode_insiders';
+          // Nếu người dùng nhập URL hoặc tên không hợp lệ, fallback về defaultKey hợp lệ trong asset VS Code
+          if (low.startsWith('http://') || low.startsWith('https://')) return defaultKey;
+          return val;
+        };
+
+        if (largeImg) largeImg = normalizeVsAsset(largeImg, 'vscode');
+        if (smallImg) smallImg = normalizeVsAsset(smallImg, 'js');
+      }
+
+      if (largeImg) {
+        assets.large_image = largeImg;
         if (this.rpcLargeText) assets.large_text = String(this.rpcLargeText).slice(0, 128);
       }
-      if (this.rpcSmallImage) {
-        assets.small_image = String(this.rpcSmallImage).trim();
+      if (smallImg) {
+        assets.small_image = smallImg;
         if (this.rpcSmallText) assets.small_text = String(this.rpcSmallText).slice(0, 128);
       }
       if (Object.keys(assets).length > 0) {

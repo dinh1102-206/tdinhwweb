@@ -133,6 +133,44 @@ function AvatarStatusBadge({ status, size = 18 }) {
   );
 }
 
+// Thư viện hình ảnh preview chuẩn cho các Asset Keys của VS Code Discord RPC
+export const VSCODE_ASSET_ICONS = {
+  vscode: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/vscode.svg',
+  vscode_insiders: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/vscode.svg',
+  js: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_js.svg',
+  javascript: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_js.svg',
+  python: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_python.svg',
+  ts: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_typescript.svg',
+  typescript: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_typescript.svg',
+  react: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_reactjs.svg',
+  html: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_html.svg',
+  css: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_css.svg',
+  cpp: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_cpp.svg',
+  csharp: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_csharp.svg',
+  c: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_c.svg',
+  rust: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_rust.svg',
+  go: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_go.svg',
+  golang: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_go.svg',
+  java: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_java.svg',
+  docker: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_docker.svg',
+  git: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_git.svg',
+  github: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_git.svg',
+  json: 'https://raw.githubusercontent.com/vscode-icons/vscode-icons/master/icons/file_type_json.svg'
+};
+
+export function resolvePreviewImage(src) {
+  if (!src) return '';
+  const s = String(src).trim();
+  if (s.startsWith('http://') || s.startsWith('https://') || s.startsWith('data:')) {
+    return s;
+  }
+  const low = s.toLowerCase();
+  if (VSCODE_ASSET_ICONS[low]) {
+    return VSCODE_ASSET_ICONS[low];
+  }
+  return s;
+}
+
 export default function StatusRpcView({ sessions, onRefresh }) {
   const { confirm, toast } = useModal();
   // Tab chính: Cấu hình Rich Presence (User Token) HOẶC Bot VR Riêng Biệt (Không lưu vào manager)
@@ -1141,9 +1179,9 @@ if __name__ == "__main__":
       rpcType: 0,
       rpcDetails: 'Workspace: tdintasked-web',
       rpcState: 'Editing server.js:450 (Node.js)',
-      rpcLargeImage: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&auto=format&fit=crop',
+      rpcLargeImage: 'vscode',
       rpcLargeText: 'Visual Studio Code',
-      rpcSmallImage: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=200&auto=format&fit=crop',
+      rpcSmallImage: 'js',
       rpcSmallText: 'Node.js / React 19',
       rpcTimeMode: 'live',
       rpcButton1Label: 'Xem Repository',
@@ -2202,16 +2240,16 @@ if __name__ == "__main__":
                       {formData.rpcLargeImage && (
                         <div style={{ position: 'relative', width: '38px', height: '38px', flexShrink: 0 }}>
                           <img
-                            src={formData.rpcLargeImage}
+                            src={resolvePreviewImage(formData.rpcLargeImage)}
                             alt="Large Preview"
-                            style={{ width: '38px', height: '38px', borderRadius: '4px', objectFit: 'cover', border: '1px solid var(--border-subtle)' }}
+                            style={{ width: '38px', height: '38px', borderRadius: '4px', objectFit: 'cover', border: '1px solid var(--border-subtle)', background: 'rgba(0,0,0,0.3)' }}
                           />
                         </div>
                       )}
                       <input 
                         type="text"
                         className="neya-input"
-                        placeholder="Dán link ảnh hoặc nhấn Tải ảnh lên"
+                        placeholder="Dán link ảnh hoặc Asset Key (VD: vscode, js)"
                         value={formData.rpcLargeImage}
                         onChange={e => handleChange('rpcLargeImage', e.target.value)}
                         style={{ flex: 1 }}
@@ -2238,22 +2276,94 @@ if __name__ == "__main__":
                       {formData.rpcSmallImage && (
                         <div style={{ position: 'relative', width: '38px', height: '38px', flexShrink: 0 }}>
                           <img
-                            src={formData.rpcSmallImage}
+                            src={resolvePreviewImage(formData.rpcSmallImage)}
                             alt="Small Preview"
-                            style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--border-subtle)' }}
+                            style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--border-subtle)', background: 'rgba(0,0,0,0.3)' }}
                           />
                         </div>
                       )}
                       <input 
                         type="text"
                         className="neya-input"
-                        placeholder="Dán link ảnh hoặc nhấn Tải ảnh lên"
+                        placeholder="Dán link ảnh hoặc Asset Key (VD: js, python)"
                         value={formData.rpcSmallImage}
                         onChange={e => handleChange('rpcSmallImage', e.target.value)}
                         style={{ flex: 1 }}
                       />
                     </div>
                   </div>
+                </div>
+
+                {/* Chọn nhanh Biểu tượng VS Code khi dùng App ID VS Code */}
+                {(formData.rpcAppId === '383226320970055681' || String(formData.rpcName).toLowerCase().includes('code')) && (
+                  <div style={{
+                    padding: '8px 10px',
+                    borderRadius: '6px',
+                    background: 'rgba(56, 189, 248, 0.05)',
+                    border: '1px solid rgba(56, 189, 248, 0.2)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '6px'
+                  }}>
+                    <div style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Code2 size={13} /> Biểu tượng chính thức của Visual Studio Code (Bấm để chọn):
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      {[
+                        { key: 'vscode', label: 'VS Code' },
+                        { key: 'js', label: 'JavaScript' },
+                        { key: 'python', label: 'Python' },
+                        { key: 'ts', label: 'TypeScript' },
+                        { key: 'react', label: 'React' },
+                        { key: 'html', label: 'HTML5' },
+                        { key: 'css', label: 'CSS3' },
+                        { key: 'cpp', label: 'C++' },
+                        { key: 'csharp', label: 'C#' },
+                        { key: 'rust', label: 'Rust' },
+                        { key: 'go', label: 'Go' },
+                        { key: 'java', label: 'Java' },
+                        { key: 'docker', label: 'Docker' },
+                        { key: 'git', label: 'Git' },
+                        { key: 'json', label: 'JSON' }
+                      ].map(item => (
+                        <div key={item.key} style={{ display: 'flex', alignItems: 'center', gap: '3px', background: 'rgba(255, 255, 255, 0.04)', padding: '2px 6px', borderRadius: '4px', border: '1px solid var(--border-subtle)' }}>
+                          <img src={VSCODE_ASSET_ICONS[item.key]} alt={item.key} style={{ width: '13px', height: '13px', objectFit: 'contain' }} />
+                          <span style={{ fontSize: '11px', color: '#cbd5e1' }}>{item.label}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleChange('rpcLargeImage', item.key)}
+                            style={{ background: 'none', border: 'none', color: '#38bdf8', fontSize: '10px', cursor: 'pointer', padding: '1px 3px', fontWeight: 600 }}
+                            title="Đặt làm Ảnh Lớn"
+                          >
+                            [Lớn]
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleChange('rpcSmallImage', item.key)}
+                            style={{ background: 'none', border: 'none', color: '#22c55e', fontSize: '10px', cursor: 'pointer', padding: '1px 3px', fontWeight: 600 }}
+                            title="Đặt làm Ảnh Nhỏ"
+                          >
+                            [Nhỏ]
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Hướng dẫn hiển thị ảnh Rich Presence chuẩn */}
+                <div style={{
+                  padding: '7px 10px',
+                  borderRadius: '6px',
+                  background: 'rgba(255, 255, 255, 0.02)',
+                  border: '1px solid var(--border-subtle)',
+                  fontSize: '11px',
+                  lineHeight: '1.45',
+                  color: '#94a3b8'
+                }}>
+                  <div>💡 <b>Lưu ý hiển thị ảnh Discord:</b></div>
+                  <div>• <b>VS Code (App ID 383226320970055681):</b> Discord chỉ nhận Asset Key chính thức (<code style={{ color: '#38bdf8' }}>vscode</code>, <code style={{ color: '#38bdf8' }}>js</code>, <code style={{ color: '#38bdf8' }}>python</code>...). Nếu dán link web vào App này Discord sẽ hiện xúc xắc ❓. Hệ thống đã tự động bảo vệ và tối ưu hiển thị cho bạn.</div>
+                  <div>• <b>Dùng ảnh từ máy tính / link web tự do:</b> Bấm <b>Tải ảnh lên</b> (hệ thống tự lưu ảnh lên CDN công khai vĩnh viễn) và <u>để trống ô Application ID</u> hoặc dùng App ID riêng của bạn từ Discord Developer Portal.</div>
                 </div>
 
                 {/* Tooltips / Chú thích ảnh lớn & nhỏ */}
@@ -2583,7 +2693,7 @@ if __name__ == "__main__":
                         {/* Image Asset */}
                         <div style={{ position: 'relative', width: '48px', height: '48px', flexShrink: 0 }}>
                           <img 
-                            src={displayLargeImage || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=100"} 
+                            src={resolvePreviewImage(displayLargeImage) || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=100"} 
                             alt="RPC Large"
                             style={{ width: '48px', height: '48px', borderRadius: '6px', objectFit: 'cover' }}
                           />
@@ -2606,7 +2716,7 @@ if __name__ == "__main__":
                           )}
                           {formData.rpcSmallImage && (
                             <img 
-                              src={formData.rpcSmallImage} 
+                              src={resolvePreviewImage(formData.rpcSmallImage)} 
                               alt="RPC Small"
                               style={{
                                 position: 'absolute',

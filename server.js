@@ -1204,8 +1204,9 @@ app.post('/api/upload-image', async (req, res) => {
     const localFullUrl = `${protocol}://${host}/uploads/${safeName}`;
     const relativeUrl = `/uploads/${safeName}`;
 
-    // Upload to Catbox CDN or Litterbox CDN so image is 100% accessible to Discord cloud image proxy
+    // Upload to Catbox CDN, Litterbox CDN or Tmpfiles CDN so image is 100% accessible to Discord cloud image proxy
     let publicCdnUrl = null;
+    const uaHeader = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36' };
 
     // 1. Try Catbox (Permanent CDN)
     try {
@@ -1216,6 +1217,7 @@ app.post('/api/upload-image', async (req, res) => {
 
       const catboxRes = await fetch('https://catbox.moe/user/api.php', {
         method: 'POST',
+        headers: uaHeader,
         body: form,
         signal: AbortSignal.timeout(12000)
       });
@@ -1240,6 +1242,7 @@ app.post('/api/upload-image', async (req, res) => {
 
         const litterRes = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', {
           method: 'POST',
+          headers: uaHeader,
           body: form,
           signal: AbortSignal.timeout(12000)
         });
@@ -1250,7 +1253,31 @@ app.post('/api/upload-image', async (req, res) => {
           }
         }
       } catch (lErr) {
-        console.warn('Litterbox upload fallback:', lErr.message);
+        console.warn('Litterbox upload fallback, trying Tmpfiles:', lErr.message);
+      }
+    }
+
+    // 3. Try Tmpfiles fallback (Direct download proxy link)
+    if (!publicCdnUrl) {
+      try {
+        const blob = new Blob([buffer], { type: mimeType });
+        const form = new FormData();
+        form.append('file', blob, safeName);
+
+        const tmpRes = await fetch('https://tmpfiles.org/api/v1/upload', {
+          method: 'POST',
+          headers: uaHeader,
+          body: form,
+          signal: AbortSignal.timeout(12000)
+        });
+        if (tmpRes.ok) {
+          const tmpData = await tmpRes.json();
+          if (tmpData?.data?.url) {
+            publicCdnUrl = String(tmpData.data.url).replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+          }
+        }
+      } catch (tErr) {
+        console.warn('Tmpfiles upload fallback failed:', tErr.message);
       }
     }
 
@@ -1634,8 +1661,24 @@ app.post('/api/obfuscate', requireAuth, (req, res) => {
           return res.status(500).json({ error: 'Lỗi engine obfuscator: ' + (stderr || 'Exit code ' + exitCode) });
         }
         try {
-          const jsonMatch = stdout.match(/\{[\s\S]*"ok"[\s\S]*\}/);
-          const parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : JSON.parse(stdout);
+          let jsonString = '';
+          const startMarker = '__JSON_RESPONSE_START__';
+          const endMarker = '__JSON_RESPONSE_END__';
+          const sIdx = stdout.indexOf(startMarker);
+          const eIdx = stdout.indexOf(endMarker);
+          if (sIdx !== -1 && eIdx !== -1 && eIdx > sIdx) {
+            jsonString = stdout.slice(sIdx + startMarker.length, eIdx).trim();
+          } else {
+            const needle = '{"ok":';
+            const lastOpen = stdout.lastIndexOf(needle);
+            if (lastOpen !== -1) {
+              jsonString = stdout.slice(lastOpen).trim();
+            } else {
+              const jsonMatch = stdout.match(/\{[\s\S]*"ok"[\s\S]*\}/);
+              jsonString = jsonMatch ? jsonMatch[0] : stdout.trim();
+            }
+          }
+          const parsed = JSON.parse(jsonString);
           if (!parsed.ok) {
             return res.status(400).json({ error: parsed.error || 'Obfuscation thất bại' });
           }
@@ -1647,7 +1690,7 @@ app.post('/api/obfuscate', requireAuth, (req, res) => {
             sizeAfter: (parsed.result || '').length
           });
         } catch (err) {
-          res.status(500).json({ error: 'Không thể phân tích phản hồi engine: ' + stdout });
+          res.status(500).json({ error: 'Không thể phân tích phản hồi engine: ' + (stdout ? stdout.slice(-200) : err.message) });
         }
       });
 
