@@ -618,7 +618,7 @@ class DiscordSession {
     });
   }
 
-  clearRpc() {
+  clearRpc(options = {}) {
     if (this.rpcImageTimer) clearInterval(this.rpcImageTimer);
     this.rpcImageTimer = null;
     this.rpcRotateImages = false;
@@ -640,22 +640,49 @@ class DiscordSession {
     this.rpcPartyMax = null;
     this.rpcTimeMode = 'none';
 
-    // 1. Gửi Opcode 3 với mảng activities rỗng lập tức
-    this._send(3, {
+    if (options.clearCustomStatus) {
+      this.customStatus = '';
+    }
+
+    // Gói presence xóa sạch hoàn toàn activity
+    const clearPayload = {
       status: this.status === 'vr' ? 'online' : (this.status || 'online'),
       since: 0,
-      activities: [],
+      activities: this.customStatus && !options.clearCustomStatus ? [
+        { id: 'custom', name: 'Custom Status', type: 4, state: String(this.customStatus).slice(0, 128) }
+      ] : [],
       afk: false
-    });
+    };
 
-    // 2. Tái kết nối Gateway: IDENTIFY với presence rỗng ép Discord Gateway xóa triệt để Game Presence bị lưu cache
-    if (this.running && this.ws) {
+    // 1. Nếu session chưa chạy, tự động khởi động để kết nối Discord Gateway xóa sạch presence
+    if (!this.running) {
+      this.start();
+      this.lastMessage = 'Đang kết nối lại Discord Gateway để xóa sạch RPC cũ...';
+      this._emit();
+      return;
+    }
+
+    // 2. Gửi Opcode 3 với mảng activities rỗng lập tức và gửi nhắc lại sau 400ms và 1200ms
+    // TUYỆT ĐỐI KHÔNG ĐÓNG SOCKET: Giữ nguyên WebSocket để Discord Gateway lập tức nhận và broadcast Presence rỗng
+    this._send(3, clearPayload);
+    setTimeout(() => this._send(3, clearPayload), 400);
+    setTimeout(() => this._send(3, clearPayload), 1200);
+
+    // 3. Nếu là User token và yêu cầu xóa Custom Status: gọi REST API xóa Settings trên Discord
+    if (options.clearCustomStatus && !this.isBot && this.token) {
       try {
-        this.ws.close(1000, 'RPC Cleared');
+        fetch('https://discord.com/api/v9/users/@me/settings', {
+          method: 'PATCH',
+          headers: {
+            'Authorization': this.token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ custom_status: null })
+        }).catch(() => {});
       } catch (_) {}
     }
 
-    this.lastMessage = 'Đã xóa sạch Activity & Rich Presence cũ (Gateway Reconnected)';
+    this.lastMessage = '✅ Đã xóa sạch toàn bộ Rich Presence & Game Activity cũ khỏi Discord Gateway';
     this._emit();
   }
 

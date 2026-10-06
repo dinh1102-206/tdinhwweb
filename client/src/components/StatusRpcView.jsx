@@ -958,8 +958,8 @@ if __name__ == "__main__":
   // Xóa sạch RPC cũ / Reset Presence triệt để
   const handleClearAllRpc = async () => {
     const ok = await confirm({
-      title: 'Xóa Sạch RPC & Activity',
-      message: 'Bạn có chắc chắn muốn XÓA SẠCH toàn bộ Rich Presence & Activity đang treo trên Discord không? Hành động này sẽ gỡ bỏ ngay lập tức hoạt động chơi game / nghe nhạc trên các tài khoản.',
+      title: 'Xóa Sạch Toàn Bộ RPC & Activity',
+      message: 'Bạn có chắc chắn muốn XÓA SẠCH toàn bộ Rich Presence & Game Activity đang treo trên Discord không? Hành động này sẽ gửi lệnh Opcode 3 rỗng để Discord Gateway gỡ bỏ ngay lập tức hoạt động chơi game / nghe nhạc trên các tài khoản.',
       confirmText: 'Xóa Sạch Ngay',
       cancelText: 'Huỷ Bỏ',
       danger: true
@@ -970,11 +970,16 @@ if __name__ == "__main__":
     setStatusMsg('');
     setErrorMsg('');
     try {
-      const res = await fetch('/api/sessions/clear-rpc', { method: 'POST' });
+      const res = await fetch('/api/sessions/clear-rpc', { 
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clearCustomStatus: true })
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Lỗi khi xóa RPC');
       
       const emptyState = {
+        customStatus: '',
         rpcName: '',
         rpcDetails: '',
         rpcState: '',
@@ -1012,9 +1017,11 @@ if __name__ == "__main__":
       });
 
       if (onRefresh) await onRefresh();
+      toast('✅ Đã xóa sạch toàn bộ Rich Presence cũ khỏi Discord Gateway & Database!', 'success');
       setStatusMsg('✅ Đã xóa sạch toàn bộ Rich Presence & Game Activity cũ khỏi Discord Gateway & Database!');
       setTimeout(() => setStatusMsg(''), 5000);
     } catch (err) {
+      toast('Lỗi khi xóa RPC: ' + err.message, 'error');
       setErrorMsg('Lỗi: ' + err.message);
     } finally {
       setClearing(false);

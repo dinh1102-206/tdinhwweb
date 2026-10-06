@@ -955,9 +955,12 @@ app.post('/api/sessions/:id/update', requireAuth, (req, res) => {
 });
 
 app.post('/api/sessions/:id/clear-rpc', requireAuth, (req, res) => {
-  const s = sessionManager.get(req.params.id, req.session.discordId);
+  const isSuper = db.isSuperOwner(req.session.discordId);
+  const s = isSuper ? sessionManager.get(req.params.id) : sessionManager.get(req.params.id, req.session.discordId);
   if (!s) return res.status(404).json({ error: 'not found' });
-  s.clearRpc();
+  const clearCustomStatus = req.body?.clearCustomStatus === true;
+  s.clearRpc({ clearCustomStatus });
+  sessionManager._save();
   res.json({ ok: true, session: s.toJSON() });
 });
 
@@ -1028,7 +1031,8 @@ app.post('/api/sessions/stop-all', requireAuth, (req, res) => {
 
 app.post('/api/sessions/clear-rpc', requireAuth, (req, res) => {
   const isSuper = db.isSuperOwner(req.session.discordId);
-  const count = sessionManager.clearRpcAll(req.session.discordId, isSuper);
+  const clearCustomStatus = req.body?.clearCustomStatus === true;
+  const count = sessionManager.clearRpcAll(req.session.discordId, isSuper, { clearCustomStatus });
 
   // Xóa trắng cấu hình RPC đã lưu của user trong DB để khi reload trang không bị khôi phục lại
   const user = db.getUser(req.session.discordId);
@@ -1052,6 +1056,9 @@ app.post('/api/sessions/clear-rpc', requireAuth, (req, res) => {
       rpcRotateImages: false,
       rpcImageList: []
     };
+    if (clearCustomStatus) {
+      clearedConfig.customStatus = '';
+    }
     db.updateUser(req.session.discordId, { config: clearedConfig });
   }
 

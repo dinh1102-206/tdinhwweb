@@ -138,11 +138,11 @@ class SessionManager {
     return true;
   }
 
-  clearRpcAll(ownerId) {
+  clearRpcAll(ownerId, isSuper = false, options = {}) {
     let count = 0;
     for (const s of this.sessions.values()) {
-      if (s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
-        s.clearRpc();
+      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
+        s.clearRpc(options);
         count++;
       }
     }
@@ -150,10 +150,10 @@ class SessionManager {
     return count;
   }
 
-  startAll(ownerId) {
+  startAll(ownerId, isSuper = false) {
     let count = 0;
     for (const s of this.sessions.values()) {
-      if (s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
+      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
         s.start();
         count++;
       }
@@ -162,10 +162,10 @@ class SessionManager {
     return count;
   }
 
-  stopAll(ownerId) {
+  stopAll(ownerId, isSuper = false) {
     let count = 0;
     for (const s of this.sessions.values()) {
-      if (s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
+      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
         s.stop();
         count++;
       }
@@ -174,10 +174,10 @@ class SessionManager {
     return count;
   }
 
-  updateAll(ownerId, patch, clearFirst = false) {
+  updateAll(ownerId, patch, clearFirst = false, isSuper = false) {
     let count = 0;
     for (const s of this.sessions.values()) {
-      if (s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
+      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
         s.updateConfig(patch, clearFirst);
         count++;
       }
@@ -186,10 +186,10 @@ class SessionManager {
     return count;
   }
 
-  voiceAll(ownerId, action = 'join', guildId, channelId) {
+  voiceAll(ownerId, action = 'join', guildId, channelId, isSuper = false) {
     let count = 0;
     for (const s of this.sessions.values()) {
-      if (s.ownerId === ownerId) {
+      if (isSuper || s.ownerId === ownerId) {
         if (action === 'leave') {
           s.leaveVoice();
         } else {
@@ -202,10 +202,10 @@ class SessionManager {
     return count;
   }
 
-  spamAll(ownerId, start = true) {
+  spamAll(ownerId, start = true, isSuper = false) {
     let count = 0;
     for (const s of this.sessions.values()) {
-      if (s.ownerId === ownerId) {
+      if (isSuper || s.ownerId === ownerId) {
         if (start) s.startSpam();
         else s.stopSpam();
         count++;
