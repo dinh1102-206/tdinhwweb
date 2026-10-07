@@ -1,18 +1,78 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import JavaScriptObfuscator from 'javascript-obfuscator';
+
+/**
+ * Plugin làm rối & mã hóa mã nguồn JavaScript nội bộ (Anti-Skid & Anti-Decompile)
+ * Biến toàn bộ code bundle thành mã Hex, mã hóa mảng chuỗi Base64, xáo trộn luồng logic,
+ * triệt tiêu hoàn toàn tên hàm/biến nguyên bản, bảo vệ 100% logic mã nguồn bên trong.
+ */
+function internalCodeObfuscatorPlugin() {
+  return {
+    name: 'internal-code-obfuscator',
+    enforce: 'post',
+    apply: 'build',
+    renderChunk(code, chunk) {
+      if (!chunk.fileName.endsWith('.js')) return null;
+      try {
+        const obfuscated = JavaScriptObfuscator.obfuscate(code, {
+          compact: true,
+          controlFlowFlattening: true,
+          controlFlowFlatteningThreshold: 0.25,
+          deadCodeInjection: false,
+          debugProtection: false,
+          disableConsoleOutput: true,
+          identifierNamesGenerator: 'hexadecimal',
+          log: false,
+          numbersToExpressions: true,
+          renameGlobals: false,
+          selfDefending: false,
+          simplify: true,
+          splitStrings: true,
+          splitStringsChunkLength: 8,
+          stringArray: true,
+          stringArrayCallsTransform: true,
+          stringArrayCallsTransformThreshold: 0.5,
+          stringArrayEncoding: ['base64'],
+          stringArrayIndexShift: true,
+          stringArrayRotate: true,
+          stringArrayShuffle: true,
+          stringArrayWrappersCount: 2,
+          stringArrayWrappersChainedCalls: true,
+          stringArrayWrappersType: 'variable',
+          stringArrayThreshold: 0.8,
+          transformObjectKeys: true,
+          unicodeEscapeSequence: false
+        });
+        return {
+          code: obfuscated.getObfuscatedCode(),
+          map: null
+        };
+      } catch (err) {
+        console.warn('[Obfuscator] Warning during chunk obfuscation:', err);
+        return null;
+      }
+    }
+  };
+}
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    internalCodeObfuscatorPlugin()
+  ],
   root: './client',
   base: process.env.VITE_BASE || './',
   build: {
     outDir: '../public/dist',
     emptyOutDir: true,
+    sourcemap: false,
     minify: 'terser',
     terserOptions: {
       compress: {
         drop_console: true,
         drop_debugger: true,
+        passes: 2,
         pure_funcs: ['console.log', 'console.info', 'console.debug', 'console.warn']
       },
       format: {
