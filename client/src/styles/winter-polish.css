@@ -488,3 +488,27 @@ h1, h2 { text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) {
   .sunbeam-ray, .partner-marquee-track { animation: none; }
 }
+
+/* ==========================================================================
+   DESKTOP NAV & SPOTLIGHT SEARCH PILL
+   ========================================================================== */
+.desktop-nav-menu {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .desktop-nav-menu {
+    display: flex !important;
+  }
+}
+
+.desktop-search-pill {
+  display: inline-flex;
+}
+
+@media (max-width: 680px) {
+  .desktop-search-pill .search-pill-text {
+    display: none;
+  }
+}
+

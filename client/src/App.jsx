@@ -11,6 +11,9 @@ import PrivacyPolicy from './components/PrivacyPolicy';
 import Footer from './components/Footer';
 import FaqSection from './components/FaqSection';
 import CursorFollower from './components/CursorFollower';
+import CyberCanvas from './components/CyberCanvas';
+import CommandPaletteModal from './components/CommandPaletteModal';
+import ProfileComparisonSection from './components/ProfileComparisonSection';
 import { getBackendBase, setBackendBase, isHostedOnPages, resolveBackendUrl } from './utils/backendConfig';
 import { parseCurrentRoute, updateUrl } from './utils/router';
 import './styles/neya-theme.css';
@@ -26,6 +29,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState('');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [showConfigModal, setShowConfigModal] = useState(false);
   const [backendInput, setBackendInput] = useState(getBackendBase());
   const isPages = isHostedOnPages();
@@ -175,6 +179,18 @@ export default function App() {
     };
   }, []);
 
+  // Global Shortcut: Ctrl+K / Cmd+K to open Command Palette
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   const handleSelectView = (view, tab) => {
     if (view === 'dashboard' && !user) {
       window.location.href = '/auth/discord';
@@ -207,6 +223,24 @@ export default function App() {
     <div>
       {/* Vệt bụi sao li ti tối giản theo chuyển động chuột (Không có vòng tròn) */}
       <CursorFollower />
+
+      {/* Cyber Constellation Particle Network (60fps Canvas) */}
+      <CyberCanvas />
+
+      {/* Command Palette Modal (Ctrl + K / Raycast Spotlight) */}
+      <CommandPaletteModal
+        isOpen={isPaletteOpen}
+        onClose={() => setIsPaletteOpen(false)}
+        onSelectAction={(actionId) => {
+          setIsPaletteOpen(false);
+          if (actionId === 'landing') {
+            handleSelectView('landing');
+          } else {
+            handleSelectView('dashboard', actionId);
+          }
+        }}
+        user={user}
+      />
 
       {/* Background Container & Landing Ambient Lighting */}
       <div className="app-bg-solid-wrapper">
@@ -270,6 +304,7 @@ export default function App() {
         activeTab={activeView}
         onToggleMobileSidebar={() => setMobileSidebarOpen(prev => !prev)}
         onLogout={handleLogout}
+        onOpenPalette={() => setIsPaletteOpen(true)}
       />
 
       {/* View Switcher */}
@@ -279,7 +314,14 @@ export default function App() {
         <PrivacyPolicy onBack={() => handleSelectView(user ? 'dashboard' : 'landing')} />
       ) : activeView === 'landing' || !user ? (
         <>
-          <Hero user={user} onGetStarted={() => handleSelectView('dashboard')} />
+          <Hero 
+            user={user} 
+            onGetStarted={() => handleSelectView('dashboard')} 
+            onOpenPalette={() => setIsPaletteOpen(true)}
+          />
+          <ProfileComparisonSection 
+            onGetStarted={() => handleSelectView('dashboard')} 
+          />
           <RpcShowcaseSection onGetStarted={() => handleSelectView('dashboard', 'status')} />
           <PartnerServersSection onNavigateAdmin={() => handleSelectView('dashboard', 'admin')} />
           <Features onNavigate={(view) => handleSelectView(view)} />

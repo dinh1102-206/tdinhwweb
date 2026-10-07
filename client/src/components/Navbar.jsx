@@ -9,13 +9,15 @@ import {
   Users, 
   HelpCircle, 
   ShieldCheck, 
-  ArrowRight,
-  Zap,
-  Coins
+  ArrowRight, 
+  Zap, 
+  Coins, 
+  Search 
 } from 'lucide-react';
 import { resolveBackendUrl } from '../utils/backendConfig';
+import { cyberAudio } from '../utils/cyberAudio';
 
-export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSidebar }) {
+export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSidebar, onOpenPalette }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -138,13 +140,16 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
 
         {/* Center: Desktop Navigation Links (when on landing page) */}
         {activeTab === 'landing' && (
-          <nav className="desktop-nav-menu" style={{ display: 'none' }}>
+          <nav className="desktop-nav-menu">
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               {navLinks.map((link, idx) => (
                 <button
                   key={idx}
                   type="button"
-                  onClick={() => handleLinkClick(link)}
+                  onClick={() => {
+                    cyberAudio.playClick();
+                    handleLinkClick(link);
+                  }}
                   style={{
                     background: 'transparent',
                     border: 'none',
@@ -160,8 +165,9 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
                     gap: '6px'
                   }}
                   onMouseEnter={(e) => {
+                    cyberAudio.playHover();
                     e.currentTarget.style.color = '#ffffff';
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
+                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.color = '#94a3b8';
@@ -177,6 +183,53 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
 
         {/* Right: Quick CTA Buttons & Mobile Drawer Toggle */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          {onOpenPalette && (
+            <button
+              type="button"
+              onClick={() => {
+                cyberAudio.playClick();
+                onOpenPalette();
+              }}
+              className="desktop-search-pill"
+              title="Mở bảng lệnh nhanh (Ctrl + K)"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '6px 12px',
+                borderRadius: '8px',
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                color: '#94a3b8',
+                fontSize: '12px',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease'
+              }}
+              onMouseEnter={(e) => {
+                cyberAudio.playHover();
+                e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+                e.currentTarget.style.color = '#ffffff';
+                e.currentTarget.style.background = 'rgba(56, 189, 248, 0.08)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+                e.currentTarget.style.color = '#94a3b8';
+                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
+              }}
+            >
+              <Search size={13} style={{ color: '#38bdf8' }} />
+              <span className="search-pill-text">Tìm nhanh</span>
+              <kbd style={{
+                fontSize: '10px',
+                padding: '1px 5px',
+                borderRadius: '4px',
+                background: 'rgba(0, 0, 0, 0.4)',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
+                color: '#cbd5e1',
+                fontFamily: 'monospace'
+              }}>Ctrl K</kbd>
+            </button>
+          )}
           {user ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{
