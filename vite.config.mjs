@@ -18,7 +18,7 @@ function internalCodeObfuscatorPlugin() {
         const obfuscated = JavaScriptObfuscator.obfuscate(code, {
           compact: true,
           controlFlowFlattening: true,
-          controlFlowFlatteningThreshold: 0.25,
+          controlFlowFlatteningThreshold: 0.15,
           deadCodeInjection: false,
           debugProtection: false,
           disableConsoleOutput: true,
@@ -29,18 +29,18 @@ function internalCodeObfuscatorPlugin() {
           selfDefending: false,
           simplify: true,
           splitStrings: true,
-          splitStringsChunkLength: 8,
+          splitStringsChunkLength: 10,
           stringArray: true,
           stringArrayCallsTransform: true,
-          stringArrayCallsTransformThreshold: 0.5,
+          stringArrayCallsTransformThreshold: 0.4,
           stringArrayEncoding: ['base64'],
           stringArrayIndexShift: true,
           stringArrayRotate: true,
           stringArrayShuffle: true,
-          stringArrayWrappersCount: 2,
+          stringArrayWrappersCount: 1,
           stringArrayWrappersChainedCalls: true,
           stringArrayWrappersType: 'variable',
-          stringArrayThreshold: 0.8,
+          stringArrayThreshold: 0.75,
           transformObjectKeys: true,
           unicodeEscapeSequence: false
         });
@@ -72,7 +72,7 @@ export default defineConfig({
       compress: {
         drop_console: true,
         drop_debugger: true,
-        passes: 2,
+        passes: 1,
         pure_funcs: ['console.log', 'console.info', 'console.debug', 'console.warn']
       },
       format: {
