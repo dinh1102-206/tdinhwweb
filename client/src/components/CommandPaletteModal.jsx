@@ -186,7 +186,7 @@ export default function CommandPaletteModal({ isOpen, onClose, onSelectAction, u
         display: 'flex',
         alignItems: 'flex-start',
         justifyContent: 'center',
-        padding: '80px 16px 24px',
+        padding: 'clamp(20px, 8vh, 80px) 12px 20px',
         animation: 'fadeIn 0.15s ease-out'
       }}
     >
@@ -217,30 +217,37 @@ export default function CommandPaletteModal({ isOpen, onClose, onSelectAction, u
             type="text"
             value={query}
             onChange={e => { setQuery(e.target.value); setSelectedIndex(0); }}
-            placeholder="Tìm nhanh tính năng (Voice 24/7, Custom RPC, Token, Sniper...)..."
+            placeholder="Tìm nhanh tính năng..."
             style={{
               width: '100%',
               background: 'transparent',
               border: 'none',
               outline: 'none',
               color: '#ffffff',
-              fontSize: '15px',
+              fontSize: '16px',
               fontFamily: 'inherit',
               fontWeight: 500
             }}
           />
-          <span style={{
-            fontSize: '11px',
-            fontFamily: 'monospace',
-            color: '#94a3b8',
-            padding: '3px 7px',
-            borderRadius: '6px',
-            background: 'rgba(255, 255, 255, 0.06)',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
-            flexShrink: 0
-          }}>
-            ESC để đóng
-          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            style={{
+              background: 'rgba(255, 255, 255, 0.08)',
+              border: 'none',
+              borderRadius: '8px',
+              padding: '6px',
+              color: '#cbd5e1',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
+            }}
+            title="Đóng (ESC)"
+          >
+            <X size={16} />
+          </button>
         </div>
 
         {/* Command Items List */}

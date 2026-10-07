@@ -173,7 +173,7 @@ export default function Hero({ user, onGetStarted, onOpenPalette }) {
       {/* ========================================================
           1. TOP TELEMETRY CAPSULE (HUD STATUS)
          ======================================================== */}
-      <div style={{
+      <div className="hero-telemetry-capsule" style={{
         display: 'inline-flex',
         alignItems: 'center',
         gap: '12px',
@@ -382,7 +382,7 @@ export default function Hero({ user, onGetStarted, onOpenPalette }) {
         )}
 
         {/* Live Counters Bottom Pill */}
-        <div style={{
+        <div className="hero-counters-pill" style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -434,7 +434,8 @@ export default function Hero({ user, onGetStarted, onOpenPalette }) {
               onMouseEnter={() => cyberAudio.playHover()}
             >
               <Volume2 size={15} style={{ color: activeTab === 'voice' ? '#38bdf8' : '#94a3b8' }} />
-              <span>Voice 24/7 Cloud</span>
+              <span className="tab-full-label">Voice 24/7 Cloud</span>
+              <span className="tab-short-label">Voice 24/7</span>
             </button>
 
             <button 
@@ -447,7 +448,8 @@ export default function Hero({ user, onGetStarted, onOpenPalette }) {
               onMouseEnter={() => cyberAudio.playHover()}
             >
               <Gamepad2 size={15} style={{ color: activeTab === 'rpc' ? '#a78bfa' : '#94a3b8' }} />
-              <span>Custom Rich Presence</span>
+              <span className="tab-full-label">Custom Rich Presence</span>
+              <span className="tab-short-label">Rich Presence</span>
             </button>
 
             <button 
@@ -460,7 +462,8 @@ export default function Hero({ user, onGetStarted, onOpenPalette }) {
               onMouseEnter={() => cyberAudio.playHover()}
             >
               <Zap size={15} style={{ color: activeTab === 'matrix' ? '#10b981' : '#94a3b8' }} />
-              <span>Multi-Token Matrix</span>
+              <span className="tab-full-label">Multi-Token Matrix</span>
+              <span className="tab-short-label">Tokens</span>
             </button>
           </div>
 

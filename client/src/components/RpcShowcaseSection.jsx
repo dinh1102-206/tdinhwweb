@@ -117,10 +117,10 @@ export default function RpcShowcaseSection({ onGetStarted }) {
       </div>
 
       {/* Two Showcase Cards Side-by-Side */}
-      <div style={{
+      <div className="rpc-showcase-grid" style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-        gap: '28px',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
+        gap: '24px',
         alignItems: 'stretch'
       }}>
 

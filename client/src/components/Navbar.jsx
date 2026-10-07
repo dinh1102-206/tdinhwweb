@@ -29,6 +29,17 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
   };
 
   useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
     if (activeTab === 'landing') {
       document.body.classList.add('view-landing');
     } else {
@@ -226,7 +237,7 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
             >
               <Search size={13} style={{ color: '#38bdf8' }} />
               <span className="search-pill-text">Tìm nhanh</span>
-              <kbd style={{
+              <kbd className="kbd-shortcut" style={{
                 fontSize: '10px',
                 padding: '1px 5px',
                 borderRadius: '4px',
@@ -349,20 +360,52 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
           left: 0,
           right: 0,
           bottom: 0,
-          background: 'rgba(5, 7, 13, 0.95)',
+          background: 'rgba(5, 7, 13, 0.96)',
           backdropFilter: 'blur(28px)',
           WebkitBackdropFilter: 'blur(28px)',
           zIndex: 99,
-          padding: '24px 20px',
+          padding: '20px 16px calc(24px + env(safe-area-inset-bottom, 16px)) 16px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '12px',
+          gap: '10px',
+          overflowY: 'auto',
+          WebkitOverflowScrolling: 'touch',
           borderBottom: '1px solid rgba(56, 189, 248, 0.2)',
           animation: 'fadeIn 0.2s ease-out'
         }}>
           <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>
             ĐIỀU HƯỚNG TRANG WEB
           </div>
+
+          {onOpenPalette && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenPalette();
+              }}
+              style={{
+                width: '100%',
+                padding: '12px 16px',
+                borderRadius: '12px',
+                background: 'rgba(56, 189, 248, 0.08)',
+                border: '1px solid rgba(56, 189, 248, 0.25)',
+                color: '#38bdf8',
+                fontSize: '14.5px',
+                fontWeight: 600,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                cursor: 'pointer',
+                marginBottom: '4px',
+                textAlign: 'left'
+              }}
+            >
+              <Search size={16} />
+              <span>Tìm nhanh tính năng...</span>
+            </button>
+          )}
+
           {navLinks.map((link, idx) => (
             <button
               key={idx}

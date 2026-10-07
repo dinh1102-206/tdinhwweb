@@ -536,4 +536,89 @@ img, svg {
   user-drag: none;
 }
 
+/* ==========================================================================
+   MOBILE UI OPTIMIZATION (IOS & ANDROID TOUCH PERFECTION)
+   ========================================================================== */
+html, body {
+  overflow-x: hidden !important;
+  max-width: 100vw !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* 1. Mobile Search Pill */
+@media (max-width: 680px) {
+  .desktop-search-pill .search-pill-text,
+  .desktop-search-pill .kbd-shortcut {
+    display: none !important;
+  }
+  .desktop-search-pill {
+    padding: 7px 9px !important;
+    border-radius: 8px !important;
+  }
+  .partner-fade-mask {
+    width: 32px !important;
+  }
+}
+
+/* 2. Cockpit Tabs Short Labels on Mobile */
+.tab-short-label {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .tab-full-label {
+    display: none !important;
+  }
+  .tab-short-label {
+    display: inline !important;
+  }
+  .hero-telemetry-capsule {
+    font-size: 11px !important;
+    padding: 5px 14px !important;
+    gap: 8px !important;
+  }
+  .hero-counters-pill {
+    font-size: 11.5px !important;
+    padding: 6px 14px !important;
+    gap: 10px !important;
+  }
+  .hero-main-heading {
+    font-size: clamp(28px, 7.5vw, 42px) !important;
+  }
+}
+
+/* 3. Hero Simulator User Item on Small Screens */
+@media (max-width: 520px) {
+  .discord-user-item {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    padding: 12px 14px !important;
+  }
+}
+
+/* 4. Comparison Slider Frame on Mobile */
+@media (max-width: 640px) {
+  .profile-comparison-frame {
+    height: 480px !important;
+    border-radius: 18px !important;
+  }
+  .comparison-profile-card {
+    border-radius: 14px !important;
+  }
+}
+
+/* 5. Prevent iOS Safari auto-zoom on input focus */
+@media (max-width: 768px) {
+  input[type="text"],
+  input[type="password"],
+  input[type="url"],
+  input[type="search"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+
 

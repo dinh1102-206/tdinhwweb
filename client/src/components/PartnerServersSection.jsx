@@ -140,7 +140,7 @@ export default function PartnerServersSection({ onNavigateAdmin }) {
       </div>
 
       {/* Subtle Side Fade Gradients for Seamless Marquee */}
-      <div style={{
+      <div className="partner-fade-mask partner-fade-left" style={{
         position: 'absolute',
         top: '120px',
         left: 0,
@@ -150,7 +150,7 @@ export default function PartnerServersSection({ onNavigateAdmin }) {
         pointerEvents: 'none',
         zIndex: 10
       }} />
-      <div style={{
+      <div className="partner-fade-mask partner-fade-right" style={{
         position: 'absolute',
         top: '120px',
         right: 0,

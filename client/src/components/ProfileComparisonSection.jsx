@@ -92,18 +92,22 @@ export default function ProfileComparisonSection({ onGetStarted }) {
       {/* Interactive Split Comparison Frame */}
       <div 
         ref={containerRef}
+        className="profile-comparison-frame"
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
+        onTouchStart={handleMouseDown}
         onTouchMove={handleTouchMove}
+        onTouchEnd={handleMouseUp}
         style={{
           position: 'relative',
-          height: '420px',
+          height: '440px',
           borderRadius: '24px',
           overflow: 'hidden',
           border: '1px solid rgba(56, 189, 248, 0.3)',
           boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 35px rgba(56, 189, 248, 0.15)',
           userSelect: 'none',
-          cursor: 'ew-resize'
+          cursor: 'ew-resize',
+          touchAction: 'pan-y'
         }}
       >
         {/* ================= RIGHT / AFTER LAYER (TDINTASKED GOD-TIER) ================= */}
@@ -116,7 +120,7 @@ export default function ProfileComparisonSection({ onGetStarted }) {
           justifyContent: 'center',
           padding: '24px'
         }}>
-          <div style={{
+          <div className="comparison-profile-card" style={{
             width: '100%',
             maxWidth: '460px',
             background: 'rgba(15, 23, 42, 0.85)',
@@ -234,10 +238,9 @@ export default function ProfileComparisonSection({ onGetStarted }) {
           padding: '24px'
         }}>
           {/* Card must stay full size so it clips naturally */}
-          <div style={{
+          <div className="comparison-profile-card" style={{
             width: '100%',
             maxWidth: '460px',
-            minWidth: '380px',
             background: 'rgba(24, 28, 38, 0.95)',
             border: '1px solid rgba(255, 255, 255, 0.1)',
             borderRadius: '20px',
