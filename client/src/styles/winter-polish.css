@@ -512,3 +512,10 @@ h1, h2 { text-wrap: balance; }
   }
 }
 
+/* Hide duplicate header login button on mobile (Hero already has primary Discord CTA) */
+@media (max-width: 768px) {
+  .nav-login-btn {
+    display: none !important;
+  }
+}
+

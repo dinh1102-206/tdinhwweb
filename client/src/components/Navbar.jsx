@@ -307,7 +307,7 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <a
                 href={resolveBackendUrl('/auth/discord')}
-                className="btn-glow-primary"
+                className="btn-glow-primary nav-login-btn"
                 style={{ 
                   padding: '7px 18px', 
                   fontSize: '13px', 
