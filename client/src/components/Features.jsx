@@ -24,7 +24,7 @@ export default function Features({ onNavigate }) {
   const waveHeights = [14, 22, 10, 26, 18, 8, 24, 16, 28, 12, 20, 15, 25, 9, 21, 14];
 
   return (
-    <section className="fade-in-section is-visible" style={{
+    <section id="features" className="fade-in-section is-visible" style={{
       padding: '50px 6% 90px',
       maxWidth: '1440px',
       margin: '0 auto',

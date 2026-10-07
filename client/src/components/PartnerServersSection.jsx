@@ -75,7 +75,7 @@ export default function PartnerServersSection({ onNavigateAdmin }) {
   const marqueeItems = [...displayPartners, ...displayPartners];
 
   return (
-    <section className="fade-in-section is-visible" style={{
+    <section id="partners" className="fade-in-section is-visible" style={{
       maxWidth: '100%',
       margin: '60px 0 80px',
       overflow: 'hidden',

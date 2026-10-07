@@ -23,10 +23,10 @@
   --text-tertiary: #94a3b8;
   --text-muted: #64748b;
 
-  --accent-titanium: #ffffff;
-  --accent-cyan: #ffffff;
-  --accent-blue: #cbd5e1;
-  --accent-purple: #cbd5e1;
+  --accent-titanium: #f8fafc;
+  --accent-cyan: #38bdf8;
+  --accent-blue: #60a5fa;
+  --accent-purple: #a855f7;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -71,13 +71,17 @@ body::after {
 }
 
 .avatar-halo-ring {
-  background: rgba(255, 255, 255, 0.12) !important;
-  filter: none !important;
-  animation: none !important;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.4) 0%, transparent 75%) !important;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.35) !important;
 }
 
 .cyber-breathing-panel {
-  animation: none !important;
+  animation: cyberBreathe 4s ease-in-out infinite alternate !important;
+}
+
+@keyframes cyberBreathe {
+  0% { box-shadow: 0 0 15px rgba(56, 189, 248, 0.1); }
+  100% { box-shadow: 0 0 35px rgba(56, 189, 248, 0.28); }
 }
 
 /* Cho phép copy chữ */

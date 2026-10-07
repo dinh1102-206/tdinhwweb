@@ -199,9 +199,10 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
             lineHeight: 1.2
           }}>
             Trung Tâm Điều Hành <span style={{
-              background: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #64748b 100%)',
+              background: 'linear-gradient(135deg, #ffffff 0%, #38bdf8 50%, #818cf8 100%)',
               WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent'
+              WebkitTextFillColor: 'transparent',
+              filter: 'drop-shadow(0 0 12px rgba(56, 189, 248, 0.4))'
             }}>{user?.customNick || user?.username || 'Chủ Tài Khoản'}</span>
           </h1>
 

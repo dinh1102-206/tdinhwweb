@@ -74,7 +74,7 @@ export default function FaqSection({ onGetStarted }) {
   };
 
   return (
-    <section style={{ 
+    <section id="faq" style={{ 
       maxWidth: '1200px', 
       margin: '0 auto', 
       padding: '70px 24px 60px',

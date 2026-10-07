@@ -52,7 +52,7 @@ export default function RpcShowcaseSection({ onGetStarted }) {
   };
 
   return (
-    <section className="fade-in-section is-visible" style={{
+    <section id="showcase" className="fade-in-section is-visible" style={{
       maxWidth: '1440px',
       margin: '40px auto 70px',
       padding: '0 5%',
