@@ -307,35 +307,36 @@
    7. BRAND CENTER HERO TYPOGRAPHY & AMBIENT AURA
    ========================================================================== */
 .hero-brand-pill {
-  background: rgba(18, 22, 32, 0.72) !important;
-  border: 1px solid var(--obsidian-border-chrome) !important;
+  background: rgba(14, 22, 38, 0.85) !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
   box-shadow: 
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
     0 8px 24px rgba(0, 0, 0, 0.7),
-    0 0 20px rgba(255, 255, 255, 0.05) !important;
+    0 0 20px rgba(56, 189, 248, 0.25) !important;
   letter-spacing: 0.12em !important;
 }
 
 .brand-title-line {
-  background: linear-gradient(180deg, #ffffff 15%, #cbd5e1 65%, #64748b 100%) !important;
+  background: linear-gradient(180deg, #ffffff 15%, #e0f2fe 50%, #38bdf8 85%, #6366f1 100%) !important;
   -webkit-background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
-  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.9)) !important;
+  filter: drop-shadow(0 0 35px rgba(56, 189, 248, 0.45)) drop-shadow(0 8px 25px rgba(0, 0, 0, 0.9)) !important;
 }
 
 .brand-highlight {
-  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 40%, #94a3b8 100%) !important;
+  background: linear-gradient(135deg, #00f2fe 0%, #38bdf8 45%, #a855f7 100%) !important;
   -webkit-background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.6)) !important;
 }
 
-/* Subtle Ice-Breeze Aura behind Centerpiece */
+/* Luminous Multi-Layer Aura behind Centerpiece */
 .aura-core {
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.12) 0%, rgba(226, 232, 240, 0.05) 45%, transparent 75%) !important;
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.28) 0%, rgba(99, 102, 241, 0.16) 45%, transparent 75%) !important;
 }
 
 .aura-halo {
-  background: radial-gradient(ellipse at center, rgba(224, 242, 254, 0.06) 0%, rgba(203, 213, 225, 0.02) 50%, transparent 80%) !important;
+  background: radial-gradient(ellipse at center, rgba(168, 85, 247, 0.22) 0%, rgba(56, 189, 248, 0.08) 50%, transparent 80%) !important;
 }
 
 /* ==========================================================================

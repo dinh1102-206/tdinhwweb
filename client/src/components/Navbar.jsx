@@ -53,9 +53,35 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
         </div>
       </div>
 
-      {/* Góc trên bên phải đã được dọn sạch để không trùng lặp các nút điều hướng */}
+      {/* Góc trên bên phải: Nút hành động nhanh */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        {/* Empty for clean minimalist header */}
+        {user ? (
+          <button
+            type="button"
+            onClick={() => onNavigate('dashboard')}
+            className="btn-glow-primary"
+            style={{ padding: '6px 14px', fontSize: '12px', borderRadius: '8px' }}
+          >
+            Vào Bảng Điều Khiển
+          </button>
+        ) : (
+          <a
+            href="/auth/discord"
+            className="btn-glow-primary"
+            style={{ 
+              padding: '6px 14px', 
+              fontSize: '12px', 
+              borderRadius: '8px', 
+              textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px'
+            }}
+          >
+            <span>Đăng nhập</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        )}
       </div>
     </header>
   );
