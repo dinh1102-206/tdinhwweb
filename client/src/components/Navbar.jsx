@@ -5,6 +5,7 @@ import {
   X, 
   Sparkles, 
   Volume2, 
+  VolumeX,
   Gamepad2, 
   Users, 
   HelpCircle, 
@@ -20,6 +21,12 @@ import { cyberAudio } from '../utils/cyberAudio';
 export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSidebar, onOpenPalette }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(cyberAudio.isSoundEnabled());
+
+  const handleToggleSound = () => {
+    const nextState = cyberAudio.toggleSound();
+    setSoundEnabled(nextState);
+  };
 
   useEffect(() => {
     if (activeTab === 'landing') {
@@ -230,6 +237,36 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
               }}>Ctrl K</kbd>
             </button>
           )}
+
+          {/* Sci-Fi Web Audio SFX Toggle */}
+          <button
+            type="button"
+            onClick={handleToggleSound}
+            className="btn-sound-toggle"
+            title={soundEnabled ? 'Tắt âm thanh hiệu ứng (Mute SFX)' : 'Bật âm thanh hiệu ứng (Enable SFX)'}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '32px',
+              height: '32px',
+              borderRadius: '8px',
+              background: soundEnabled ? 'rgba(56, 189, 248, 0.12)' : 'rgba(255, 255, 255, 0.04)',
+              border: `1px solid ${soundEnabled ? 'rgba(56, 189, 248, 0.35)' : 'rgba(255, 255, 255, 0.08)'}`,
+              color: soundEnabled ? '#38bdf8' : '#64748b',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease'
+            }}
+            onMouseEnter={(e) => {
+              cyberAudio.playHover();
+              e.currentTarget.style.transform = 'scale(1.08)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'scale(1)';
+            }}
+          >
+            {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+          </button>
           {user ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{
