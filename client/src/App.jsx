@@ -14,6 +14,7 @@ import CursorFollower from './components/CursorFollower';
 import CyberCanvas from './components/CyberCanvas';
 import CommandPaletteModal from './components/CommandPaletteModal';
 import ProfileComparisonSection from './components/ProfileComparisonSection';
+import SecurityGuard from './components/SecurityGuard';
 import { getBackendBase, setBackendBase, isHostedOnPages, resolveBackendUrl } from './utils/backendConfig';
 import { parseCurrentRoute, updateUrl } from './utils/router';
 import './styles/neya-theme.css';
@@ -221,6 +222,9 @@ export default function App() {
 
   return (
     <div>
+      {/* Anti-Steal & Anti-Skid Security Shield */}
+      <SecurityGuard />
+
       {/* Vệt bụi sao li ti tối giản theo chuyển động chuột (Không có vòng tròn) */}
       <CursorFollower />
 

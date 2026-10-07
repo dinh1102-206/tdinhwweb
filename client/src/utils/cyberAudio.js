@@ -169,6 +169,29 @@ class CyberAudioManager {
       osc.stop(ctx.currentTime + dur);
     } catch (_) {}
   }
+
+  // Âm thanh cảnh báo chống trộm / Anti-Skid Access Denied
+  playAccessDenied() {
+    if (!this.enabled) return;
+    try {
+      const ctx = this.getContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [0, 0.1].forEach((delay) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(280, now + delay);
+        osc.frequency.exponentialRampToValueAtTime(140, now + delay + 0.08);
+        gain.gain.setValueAtTime(0.06, now + delay);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.09);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + delay);
+        osc.stop(now + delay + 0.09);
+      });
+    } catch (_) {}
+  }
 }
 
 export const cyberAudio = new CyberAudioManager();

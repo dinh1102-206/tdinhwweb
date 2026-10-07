@@ -519,3 +519,21 @@ h1, h2 { text-wrap: balance; }
   }
 }
 
+/* Anti-Skid & Anti-Theft Animations & Asset Protection */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 15px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+img, svg {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+
