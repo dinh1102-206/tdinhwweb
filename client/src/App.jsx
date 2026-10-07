@@ -34,55 +34,8 @@ export default function App() {
   const [showConfigModal, setShowConfigModal] = useState(false);
   const [backendInput, setBackendInput] = useState(getBackendBase());
   const isPages = isHostedOnPages();
-  const videoRef = useRef(null);
-  const videoDashboardRef = useRef(null);
 
   const isDashboard = (activeView === 'dashboard' && Boolean(user)) || (loading && initialRoute.view === 'dashboard');
-
-  // Guarantee seamless background video autoplay across all browsers
-  useEffect(() => {
-    const playBoth = () => {
-      [videoRef.current, videoDashboardRef.current].forEach((v) => {
-        if (v) {
-          v.defaultMuted = true;
-          v.muted = true;
-          const promise = v.play();
-          if (promise !== undefined) {
-            promise.catch(() => {});
-          }
-        }
-      });
-    };
-
-    playBoth();
-
-    // Fallback: trigger playback on user touch/click anywhere on document
-    const handleFirstInteraction = () => {
-      playBoth();
-      window.removeEventListener('click', handleFirstInteraction);
-      window.removeEventListener('touchstart', handleFirstInteraction);
-    };
-    window.addEventListener('click', handleFirstInteraction, { once: true });
-    window.addEventListener('touchstart', handleFirstInteraction, { once: true });
-
-    return () => {
-      window.removeEventListener('click', handleFirstInteraction);
-      window.removeEventListener('touchstart', handleFirstInteraction);
-    };
-  }, []);
-
-  // Ensure active view's video is playing on navigation switch
-  useEffect(() => {
-    if (isDashboard) {
-      if (videoDashboardRef.current) {
-        videoDashboardRef.current.play().catch(() => {});
-      }
-    } else {
-      if (videoRef.current) {
-        videoRef.current.play().catch(() => {});
-      }
-    }
-  }, [isDashboard]);
 
   const fetchUser = async () => {
     try {
