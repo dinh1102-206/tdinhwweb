@@ -181,9 +181,6 @@ export default function App() {
       {/* Vệt bụi sao li ti tối giản theo chuyển động chuột (Không có vòng tròn) */}
       <CursorFollower />
 
-      {/* Cyber Constellation Particle Network (60fps Canvas) */}
-      <CyberCanvas />
-
       {/* Command Palette Modal (Ctrl + K / Raycast Spotlight) */}
       <CommandPaletteModal
         isOpen={isPaletteOpen}
@@ -199,22 +196,10 @@ export default function App() {
         user={user}
       />
 
-      {/* Background Container & Landing Ambient Lighting */}
+      {/* Background Container & Space Starfield Canvas */}
       <div className="app-bg-solid-wrapper">
         <div className="app-bg-solid" />
-
-        {/* Ánh sáng nền đa tầng cho Landing Page */}
-        {!isDashboard && (
-          <div className="landing-ambient-lights" aria-hidden="true">
-            <div className="landing-light-spotlight" />
-            <div className="landing-aurora-orb landing-orb-cyan" />
-            <div className="landing-aurora-orb landing-orb-purple" />
-            <div className="landing-aurora-orb landing-orb-blue" />
-            <div className="landing-aurora-orb landing-orb-emerald" />
-            <div className="landing-light-horizon" />
-            <div className="landing-light-grid" />
-          </div>
-        )}
+        <CyberCanvas />
       </div>
 
       {isDashboard && <div className="app-bg-overlay dashboard-overlay" />}
