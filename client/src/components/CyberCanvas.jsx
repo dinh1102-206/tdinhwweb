@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 
 /**
- * CyberCanvas.jsx — Canvas hạt lượng tử & mạng lưới chòm sao phản ứng theo chuột
- * Siêu nhẹ (<2KB), 60FPS tối ưu GPU, tự ngắt khi tab bị ẩn để tiết kiệm pin.
+ * CyberCanvas.jsx — Space Warp Starfield & Cyber Particle Network Background
+ * Kết hợp Warp 3D Starfield trôi dạt theo không gian chiều sâu (Z-axis) và hiệu ứng parallax phản ứng theo chuột,
+ * tạo cảm giác du hành vũ trụ không gian sâu cực kỳ mượt mà (60FPS GPU tối ưu).
  */
 export default function CyberCanvas() {
   const canvasRef = useRef(null);
@@ -23,94 +24,117 @@ export default function CyberCanvas() {
     };
     window.addEventListener('resize', handleResize);
 
-    const mouse = { x: -1000, y: -1000, radius: 140 };
+    // Mouse coordinates & smooth lerp parallax target
+    let mouseX = 0;
+    let mouseY = 0;
+    let targetX = 0;
+    let targetY = 0;
+
     const handleMouseMove = (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
+      mouseX = (e.clientX - width / 2) * 0.001;
+      mouseY = (e.clientY - height / 2) * 0.001;
     };
+
     const handleMouseLeave = () => {
-      mouse.x = -1000;
-      mouse.y = -1000;
+      mouseX = 0;
+      mouseY = 0;
     };
+
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('mouseleave', handleMouseLeave);
 
-    // Sinh 45 hạt (vừa đủ mượt mà không hao CPU)
-    const particleCount = Math.min(50, Math.floor((width * height) / 25000));
-    const particles = [];
+    // 1. Khởi tạo Space Starfield (400 ngôi sao 3D có chiều sâu z)
+    const starCount = 380;
+    const stars = Array.from({ length: starCount }, () => ({
+      x: (Math.random() - 0.5) * width * 2,
+      y: (Math.random() - 0.5) * height * 2,
+      z: Math.random() * width,
+      size: Math.random() * 1.5 + 0.5,
+      // Đa sắc độ: trắng tinh tú, xanh cyan, tím neon điểm xuyết
+      hue: Math.random() > 0.8 ? (Math.random() > 0.5 ? 'rgba(56, 189, 248, ' : 'rgba(168, 85, 247, ') : 'rgba(255, 255, 255, '
+    }));
 
-    const colors = [
-      'rgba(56, 189, 248, ',  // Sky cyan
-      'rgba(99, 102, 241, ',  // Indigo
-      'rgba(168, 85, 247, ',  // Purple
-      'rgba(16, 185, 129, '   // Emerald
-    ];
+    // 2. Chùm hạt constellation liên kết neon nhẹ điểm xuyết
+    const constellationCount = 20;
+    const constellationPoints = Array.from({ length: constellationCount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      radius: Math.random() * 1.6 + 0.8
+    }));
 
-    for (let i = 0; i < particleCount; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: (Math.random() - 0.5) * 0.45,
-        radius: Math.random() * 1.8 + 0.8,
-        colorPrefix: colors[Math.floor(Math.random() * colors.length)],
-        baseAlpha: Math.random() * 0.4 + 0.3
-      });
-    }
-
-    const draw = () => {
+    const render = () => {
+      // Clear canvas với nền trong suốt để hoà quyện cùng ánh sáng nền của web
       ctx.clearRect(0, 0, width, height);
 
-      // Cập nhật và vẽ các hạt
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
+      // Lerp mouse target cho chuyển động mượt mà
+      targetX += (mouseX - targetX) * 0.05;
+      targetY += (mouseY - targetY) * 0.05;
 
-        if (p.x < 0) p.x = width;
-        else if (p.x > width) p.x = 0;
-        if (p.y < 0) p.y = height;
-        else if (p.y > height) p.y = 0;
-
-        // Tương tác đẩy hạt nhẹ theo chuột
-        const dx = mouse.x - p.x;
-        const dy = mouse.y - p.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < mouse.radius) {
-          const force = (mouse.radius - dist) / mouse.radius;
-          p.x -= (dx / dist) * force * 1.5;
-          p.y -= (dy / dist) * force * 1.5;
+      // --- VẼ CÁC NGÔI SAO SPACE STARFIELD (WARP EFFECT) ---
+      for (let i = 0; i < stars.length; i++) {
+        const star = stars[i];
+        star.z -= 0.65;
+        if (star.z <= 0) {
+          star.z = width;
+          star.x = (Math.random() - 0.5) * width * 2;
+          star.y = (Math.random() - 0.5) * height * 2;
         }
 
-        // Vẽ hạt phát sáng
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `${p.colorPrefix}${p.baseAlpha})`;
-        ctx.shadowBlur = 8;
-        ctx.shadowColor = `${p.colorPrefix}0.8)`;
-        ctx.fill();
-        ctx.shadowBlur = 0;
+        const k = 250 / star.z;
+        const px = star.x * k + width / 2 + targetX * 160;
+        const py = star.y * k + height / 2 + targetY * 160;
 
-        // Nối dây thần kinh neon giữa các hạt gần nhau
-        for (let j = i + 1; j < particles.length; j++) {
-          const p2 = particles[j];
-          const dist2 = Math.hypot(p.x - p2.x, p.y - p2.y);
-          if (dist2 < 120) {
-            const alpha = (1 - dist2 / 120) * 0.18;
+        if (px >= 0 && px <= width && py >= 0 && py <= height) {
+          const depthRatio = 1 - star.z / width;
+          const pSize = Math.max(0.4, depthRatio * star.size * 2);
+          const alpha = Math.min(1, Math.max(0.15, depthRatio * 0.95));
+
+          ctx.fillStyle = `${star.hue}${alpha})`;
+          ctx.beginPath();
+          ctx.arc(px, py, pSize, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Ngôi sao gần thì có vầng sáng phát quang
+          if (pSize > 2.2) {
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = 'rgba(56, 189, 248, 0.6)';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+        }
+      }
+
+      // --- VẼ CÁC CHÙM DÂY LIÊN KẾT CHÒM SAO ĐIỂM XUYẾT ---
+      for (let i = 0; i < constellationPoints.length; i++) {
+        const cp = constellationPoints[i];
+        cp.x += cp.vx;
+        cp.y += cp.vy;
+        if (cp.x < 0) cp.x = width;
+        else if (cp.x > width) cp.x = 0;
+        if (cp.y < 0) cp.y = height;
+        else if (cp.y > height) cp.y = 0;
+
+        for (let j = i + 1; j < constellationPoints.length; j++) {
+          const cp2 = constellationPoints[j];
+          const dist = Math.hypot(cp.x - cp2.x, cp.y - cp2.y);
+          if (dist < 130) {
+            const lineAlpha = (1 - dist / 130) * 0.12;
             ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
-            ctx.lineWidth = 0.8;
+            ctx.moveTo(cp.x, cp.y);
+            ctx.lineTo(cp2.x, cp2.y);
+            ctx.strokeStyle = `rgba(56, 189, 248, ${lineAlpha})`;
+            ctx.lineWidth = 0.7;
             ctx.stroke();
           }
         }
       }
 
-      animId = requestAnimationFrame(draw);
+      animId = requestAnimationFrame(render);
     };
 
-    draw();
+    render();
 
     return () => {
       window.removeEventListener('resize', handleResize);
@@ -131,7 +155,7 @@ export default function CyberCanvas() {
         height: '100vh',
         pointerEvents: 'none',
         zIndex: 1,
-        opacity: 0.85
+        opacity: 0.95
       }} 
       aria-hidden="true" 
     />
