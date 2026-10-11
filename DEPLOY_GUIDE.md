@@ -4,6 +4,22 @@ Trang web đã được cấu hình tối ưu sẵn sàng deploy ngay lên bất
 
 ---
 
+## 0. ⚠️ BẮT BUỘC: ROTATE SECRET TRƯỚC KHI PUSH
+
+Các token/secret sau **từng nằm dạng văn bản rõ trong source** nên phải tạo mới trước khi đưa code lên GitHub:
+
+1. **Discord Bot Token** → Developer Portal → Bot → *Reset Token* (token cũ hardcode trong `server.js` và `services/botVrService.js`).
+2. **Discord Client Secret** → Developer Portal → OAuth2 → *Reset Secret*.
+3. **Cloudflare Turnstile Secret Key** → Cloudflare Dashboard → Turnstile → Rotate.
+4. **Link4M API Key** → link4m.co → tạo key mới (key cũ hardcode trong `services/link4mService.js`).
+5. **Discord User Token** của các tài khoản đang treo → đổi mật khẩu Discord để vô hiệu token cũ.
+
+Sau đó chạy `npm run rotate-credentials` để dọn credential còn lại trong `data/`, và `npm run check` để kiểm tra cú pháp.
+
+Chi tiết đầy đủ: xem [SECURITY.md](SECURITY.md).
+
+---
+
 ## 1. ĐẨY LÊN GITHUB (GIT PUSH)
 
 Mở Terminal / PowerShell tại thư mục dự án và chạy các lệnh:
@@ -49,6 +65,12 @@ git push -u origin main
    - `DISCORD_REDIRECT_URI`: `https://<ten-mien-render-cua-ban>.onrender.com/auth/discord/callback`
    - `SESSION_SECRET`: `nhap_chuoi_bi_mat_ngau_nhien_dai_o_day`
    - `ADMIN_IDS`: `1511259341532041368,917844743369658418` (Super Owner đã được code cố định, có thể thêm admin phụ phân tách bằng dấu phẩy)
+   - `NODE_ENV`: `production` (**bắt buộc** — tự tắt `/auth/demo*` và bật Secure cookie)
+   - `APP_URL`: `https://<ten-mien-render-cua-ban>`
+   - `ALLOWED_ORIGINS`: danh sách origin được gọi API kèm credentials (mặc định chỉ same-origin)
+   - `DISCORD_BOT_TOKEN`: bot token **mới** (không còn hardcode trong source)
+   - `LINK4M_API_KEY`: key **mới** (nếu dùng tính năng vượt link nhận Points)
+   - `CLOUDFLARE_TURNSTILE_SITE_KEY` / `CLOUDFLARE_TURNSTILE_SECRET_KEY`: nếu dùng Turnstile
 6. Bấm **Create Web Service** → Đợi 1-2 phút là trang web online!
 7. **Lưu ý Discord Developer Portal**:
    - Truy cập [Discord Developer Portal](https://discord.com/developers/applications) → Chọn ứng dụng của bạn.

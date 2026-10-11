@@ -138,10 +138,10 @@ export default function CommandPaletteModal({ isOpen, onClose, onSelectAction, u
 
   useEffect(() => {
     const handleKeyDown = (e) => {
+      // Ctrl/Cmd+K do App.jsx xử lý (chỉ một nơi đăng ký phím tắt, tránh mở/đóng chồng nhau).
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        if (isOpen) onClose();
-        else onSelectAction('open_palette');
+        return;
       }
 
       if (!isOpen) return;

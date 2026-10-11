@@ -1,54 +1,70 @@
 // services/link4mService.js — Link4M Shortener & Verification Engine
 const crypto = require('crypto');
 
-const LINK4M_API_KEY = process.env.LINK4M_API_KEY || '6a75e90d9a710228a14e6d06';
+const PENDING_TTL_MS = 2 * 60 * 60 * 1000; // 2 giờ
 
 class Link4mService {
   constructor() {
-    this.pendingVerifications = new Map(); // token -> { userId, createdAt, points, ip }
-    
-    // Auto-clean expired pending tokens (older than 2 hours)
-    setInterval(() => {
-      const now = Date.now();
-      for (const [token, data] of this.pendingVerifications.entries()) {
-        if (now - data.createdAt > 2 * 60 * 60 * 1000) {
-          this.pendingVerifications.delete(token);
-        }
+    // token -> { userId, createdAt, completed, completedAt, credited, ip }
+    this.pendingVerifications = new Map();
+
+    const cleanupTimer = setInterval(() => this._cleanup(), 10 * 60 * 1000);
+    if (typeof cleanupTimer.unref === 'function') cleanupTimer.unref();
+  }
+
+  _cleanup() {
+    const now = Date.now();
+    for (const [token, data] of this.pendingVerifications.entries()) {
+      if (now - data.createdAt > PENDING_TTL_MS) {
+        this.pendingVerifications.delete(token);
       }
-    }, 10 * 60 * 1000);
+    }
+  }
+
+  getApiKey() {
+    return String(process.env.LINK4M_API_KEY || '').trim();
+  }
+
+  isConfigured() {
+    return Boolean(this.getApiKey());
   }
 
   /**
-   * Tạo link rút gọn Link4M với URL đích ngẫu nhiên (base link random)
-   * để Link4M không bị trùng lặp URL đích.
+   * Tạo link rút gọn Link4M. Token phiên trả về client chỉ để đối chiếu,
+   * KHÔNG phải bằng chứng đã vượt link — bước xác minh thật nằm ở completeToken().
    */
   async generateShortLink(userId, originHost) {
+    const apiKey = this.getApiKey();
+    if (!apiKey) {
+      throw new Error('Máy chủ chưa cấu hình LINK4M_API_KEY. Vui lòng liên hệ Admin.');
+    }
+
     const token = crypto.randomBytes(16).toString('hex');
     const randomSlug = crypto.randomBytes(6).toString('hex');
-    const randomSalt = Math.floor(Math.random() * 900000 + 100000);
 
-    // Lưu phiên chờ xác minh (+10 points)
     this.pendingVerifications.set(token, {
       userId: String(userId),
       createdAt: Date.now(),
-      points: 10
+      completed: false,
+      completedAt: null,
+      credited: false,
+      ip: ''
     });
 
-    // Base link ngẫu nhiên đến trang đích xác minh
-    let baseDomain = process.env.APP_URL;
+    // Base URL công khai: bắt buộc cấu hình để Link4M chấp nhận link đích.
+    let baseDomain = String(process.env.APP_URL || process.env.PUBLIC_BASE_URL || '').trim();
     if (!baseDomain) {
       if (originHost && !originHost.includes('localhost') && !originHost.includes('127.0.0.1')) {
         baseDomain = `https://${originHost}`;
       } else {
-        // Fallback domain công khai để Link4M không từ chối localhost
-        baseDomain = 'https://dinh1102-206.github.io/tdinhwweb';
+        throw new Error('Chưa cấu hình APP_URL nên không thể tạo link Link4M công khai. Vui lòng đặt APP_URL trong .env');
       }
     }
 
-    const destinationUrl = `${baseDomain.replace(/\/+$/, '')}/verify-link/${randomSlug}?token=${token}&sig=${randomSalt}&uid=${userId}&time=${Date.now()}`;
+    // Không nhúng userId vào URL đích để tránh lộ thông tin người dùng qua Referer/log.
+    const destinationUrl = `${baseDomain.replace(/\/+$/, '')}/verify-link/${randomSlug}?token=${token}`;
 
-    // Gọi Link4M Quick Link API
-    const quickApiUrl = `https://link4m.co/st?api=${LINK4M_API_KEY}&url=${encodeURIComponent(destinationUrl)}`;
+    const quickApiUrl = `https://link4m.co/st?api=${apiKey}&url=${encodeURIComponent(destinationUrl)}`;
 
     try {
       const res = await fetch(quickApiUrl, {
@@ -56,45 +72,59 @@ class Link4mService {
         redirect: 'manual',
         headers: {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-        }
+        },
+        signal: AbortSignal.timeout(15000)
       });
 
       const location = res.headers.get('location');
       if (location && (location.startsWith('http://') || location.startsWith('https://'))) {
-        return {
-          ok: true,
-          token,
-          shortUrl: location
-        };
+        return { ok: true, token, shortUrl: location };
       }
 
-      // Fallback: nếu không redirect lấy được location, dùng trực tiếp link /st
-      return {
-        ok: true,
-        token,
-        shortUrl: quickApiUrl
-      };
+      return { ok: true, token, shortUrl: quickApiUrl };
     } catch (err) {
       console.error('Lỗi khi gọi Link4M API:', err.message);
-      return {
-        ok: true,
-        token,
-        shortUrl: quickApiUrl
-      };
+      return { ok: true, token, shortUrl: quickApiUrl };
     }
   }
 
   /**
-   * Xác minh mã token sau khi người dùng vượt link4m thành công
+   * Đánh dấu token đã thực sự đi qua trang xác minh của máy chủ
+   * (người dùng được Link4M chuyển hướng về /verify-link?token=...).
+   */
+  completeToken(token, meta = {}) {
+    if (!token) return null;
+    const data = this.pendingVerifications.get(String(token).trim());
+    if (!data) return null;
+    if (!data.completed) {
+      data.completed = true;
+      data.completedAt = Date.now();
+      data.ip = String(meta.ip || data.ip || '');
+    }
+    return data;
+  }
+
+  getTokenStatus(token) {
+    if (!token) return null;
+    const data = this.pendingVerifications.get(String(token).trim());
+    if (!data) return null;
+    return { completed: Boolean(data.completed), credited: Boolean(data.credited) };
+  }
+
+  /**
+   * Xác minh token để cộng điểm. Chỉ token ĐÃ đi qua trang xác minh
+   * (completed === true) và chưa từng được cộng (credited === false) mới hợp lệ,
+   * nhờ vậy không thể gọi generate -> verify để farm điểm.
    */
   verifyToken(token) {
     if (!token) return null;
     const cleanToken = String(token).trim();
     const data = this.pendingVerifications.get(cleanToken);
     if (!data) return null;
+    if (!data.completed || data.credited) return null;
 
-    // Xóa ngay để chống reuse
-    this.pendingVerifications.delete(cleanToken);
+    data.credited = true;
+    data.creditedAt = Date.now();
     return data;
   }
 }

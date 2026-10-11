@@ -3,32 +3,61 @@ const path = require('path');
 const { randomBytes } = require('crypto');
 const { DiscordSession } = require('./discordSession');
 const firebaseService = require('./firebaseService');
+const db = require('../db');
 
 const SESSIONS_FILE = path.join(__dirname, '..', 'data', 'sessions.json');
 
 class SessionManager {
   constructor() {
     this.sessions = new Map();
+    this._saveTimer = null;
     this._load();
+
+    // Ghi nốt dữ liệu đang chờ khi tiến trình thoát
+    process.on('exit', () => {
+      if (this._saveTimer) {
+        try { this._saveNow(); } catch (_) {}
+      }
+    });
   }
 
   _id() {
     return randomBytes(4).toString('hex');
   }
 
-  _save() {
+  /** Ghi ngay ra file (atomic: ghi file tạm rồi rename) */
+  _saveNow() {
+    if (this._saveTimer) {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = null;
+    }
     try {
       const data = {};
       for (const [id, s] of this.sessions.entries()) {
         data[id] = s.toSaveJSON();
       }
-      if (!fs.existsSync(path.dirname(SESSIONS_FILE))) {
-        fs.mkdirSync(path.dirname(SESSIONS_FILE), { recursive: true });
-      }
-      fs.writeFileSync(SESSIONS_FILE, JSON.stringify(data, null, 2));
+      const dir = path.dirname(SESSIONS_FILE);
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      const tmpPath = `${SESSIONS_FILE}.${process.pid}.tmp`;
+      fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2));
+      fs.renameSync(tmpPath, SESSIONS_FILE);
     } catch (err) {
       console.error('Lỗi khi lưu sessions ra file:', err.message);
     }
+  }
+
+  /**
+   * Ghi có gom nhóm (debounce): trạng thái session thay đổi rất thường xuyên
+   * (mỗi lần _emit, mỗi vòng spam...) nên không thể ghi file đồng bộ liên tục
+   * vì sẽ chặn event loop.
+   */
+  _save() {
+    if (this._saveTimer) return;
+    this._saveTimer = setTimeout(() => {
+      this._saveTimer = null;
+      this._saveNow();
+    }, 1000);
+    if (typeof this._saveTimer.unref === 'function') this._saveTimer.unref();
   }
 
   _load() {
@@ -41,7 +70,7 @@ class SessionManager {
           this._onSessionChange(s);
         });
         this.sessions.set(id, session);
-        // Auto-reconnect tokens on startup
+        // Tự động kết nối lại các token đang bật khi khởi động
         if (opts.wasRunning !== false && opts.token) {
           setTimeout(() => {
             session.start();
@@ -61,23 +90,37 @@ class SessionManager {
     }
   }
 
+  _isSuper(ownerId) {
+    return db.isSuperOwner(ownerId);
+  }
+
+  _canAccess(session, ownerId, isSuper) {
+    if (!ownerId) return true; // lời gọi nội bộ không truyền owner
+    if (isSuper || this._isSuper(ownerId)) return true;
+    return session.ownerId === ownerId;
+  }
+
   listAll() {
     return [...this.sessions.values()].map((s) => s.toJSON());
   }
 
-  list(ownerId) {
-    const filtered = [...this.sessions.values()].filter((s) => s.ownerId === ownerId);
-    if (filtered.length === 0) {
-      // Fallback: Nếu user chưa có token riêng, hiển thị các token demo/hệ thống
-      return [...this.sessions.values()].filter((s) => s.ownerId === 'demo_user_88').map((s) => s.toJSON());
+  /**
+   * Danh sách session của một người dùng.
+   * KHÔNG còn fallback trả session của 'demo_user_88' (trước đây làm rò token chéo user).
+   */
+  list(ownerId, isSuper = false) {
+    if (isSuper || this._isSuper(ownerId)) {
+      return this.listAll();
     }
-    return filtered.map((s) => s.toJSON());
+    return [...this.sessions.values()]
+      .filter((s) => s.ownerId === ownerId)
+      .map((s) => s.toJSON());
   }
 
   get(id, ownerId) {
     const s = this.sessions.get(id);
     if (!s) return null;
-    if (ownerId && s.ownerId !== ownerId && ownerId !== '917844743369658418') return null;
+    if (ownerId && s.ownerId !== ownerId && !this._isSuper(ownerId)) return null;
     return s;
   }
 
@@ -87,7 +130,7 @@ class SessionManager {
       this._onSessionChange(s);
     });
     this.sessions.set(id, session);
-    this._save();
+    this._saveNow();
     if (firebaseService.isFirebaseEnabled()) {
       firebaseService.saveSession(ownerId, session.toJSON()).catch(() => {});
     }
@@ -95,13 +138,6 @@ class SessionManager {
   }
 
   addMany(ownerId, tokens, shared = {}) {
-    // Defensively handle swapped arguments if caller passes (ownerId, shared, tokens)
-    if (tokens && !Array.isArray(tokens) && (Array.isArray(shared) || typeof shared === 'string')) {
-      const temp = tokens;
-      tokens = shared;
-      shared = temp || {};
-    }
-
     let tokenList = [];
     if (Array.isArray(tokens)) {
       tokenList = tokens;
@@ -131,87 +167,66 @@ class SessionManager {
     if (!s) return false;
     s.stop();
     this.sessions.delete(id);
-    this._save();
+    this._saveNow();
     if (firebaseService.isFirebaseEnabled()) {
       firebaseService.deleteSession(id).catch(() => {});
     }
     return true;
   }
 
-  clearRpcAll(ownerId, isSuper = false, options = {}) {
+  _forEachOwned(ownerId, isSuper, fn) {
     let count = 0;
     for (const s of this.sessions.values()) {
-      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
-        s.clearRpc(options);
+      if (this._canAccess(s, ownerId, isSuper)) {
+        fn(s);
         count++;
       }
     }
-    this._save();
+    return count;
+  }
+
+  clearRpcAll(ownerId, isSuper = false, options = {}) {
+    const count = this._forEachOwned(ownerId, isSuper, (s) => s.clearRpc(options));
+    this._saveNow();
     return count;
   }
 
   startAll(ownerId, isSuper = false) {
-    let count = 0;
-    for (const s of this.sessions.values()) {
-      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
-        s.start();
-        count++;
-      }
-    }
-    this._save();
+    const count = this._forEachOwned(ownerId, isSuper, (s) => s.start());
+    this._saveNow();
     return count;
   }
 
   stopAll(ownerId, isSuper = false) {
-    let count = 0;
-    for (const s of this.sessions.values()) {
-      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
-        s.stop();
-        count++;
-      }
-    }
-    this._save();
+    const count = this._forEachOwned(ownerId, isSuper, (s) => s.stop());
+    this._saveNow();
     return count;
   }
 
   updateAll(ownerId, patch, clearFirst = false, isSuper = false) {
-    let count = 0;
-    for (const s of this.sessions.values()) {
-      if (isSuper || s.ownerId === ownerId || s.ownerId === 'demo_user_88') {
-        s.updateConfig(patch, clearFirst);
-        count++;
-      }
-    }
-    this._save();
+    const count = this._forEachOwned(ownerId, isSuper, (s) => s.updateConfig(patch, clearFirst));
+    this._saveNow();
     return count;
   }
 
   voiceAll(ownerId, action = 'join', guildId, channelId, isSuper = false) {
-    let count = 0;
-    for (const s of this.sessions.values()) {
-      if (isSuper || s.ownerId === ownerId) {
-        if (action === 'leave') {
-          s.leaveVoice();
-        } else {
-          s.joinVoice(guildId || s.guildId, channelId || s.channelId);
-        }
-        count++;
+    const count = this._forEachOwned(ownerId, isSuper, (s) => {
+      if (action === 'leave') {
+        s.leaveVoice();
+      } else {
+        s.joinVoice(guildId || s.guildId, channelId || s.channelId);
       }
-    }
-    this._save();
+    });
+    this._saveNow();
     return count;
   }
 
   spamAll(ownerId, start = true, isSuper = false) {
-    let count = 0;
-    for (const s of this.sessions.values()) {
-      if (isSuper || s.ownerId === ownerId) {
-        if (start) s.startSpam();
-        else s.stopSpam();
-        count++;
-      }
-    }
-    this._save();
+    const count = this._forEachOwned(ownerId, isSuper, (s) => {
+      if (start) s.startSpam();
+      else s.stopSpam();
+    });
+    this._saveNow();
     return count;
   }
 
@@ -226,7 +241,7 @@ class SessionManager {
       s.stop();
       s.token = result.newToken;
       if (result.username) s.username = result.username;
-      this._save();
+      this._saveNow();
       if (wasRunning) {
         setTimeout(() => {
           s.start();
@@ -250,7 +265,7 @@ class SessionManager {
         updated++;
       }
     }
-    if (updated > 0) this._save();
+    if (updated > 0) this._saveNow();
     return updated;
   }
 }

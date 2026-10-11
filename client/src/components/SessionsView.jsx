@@ -12,6 +12,7 @@ import {
   Layers 
 } from 'lucide-react';
 import { useModal } from '../context/ModalContext';
+import { readApiError } from '../utils/api';
 
 export default function SessionsView({ sessions, onRefresh }) {
   const { confirm, toast } = useModal();
@@ -20,7 +21,8 @@ export default function SessionsView({ sessions, onRefresh }) {
   const handleToggle = async (id, currentState) => {
     const act = (currentState === 'online' || currentState === 'connecting') ? 'stop' : 'start';
     try {
-      await fetch(`/api/sessions/${id}/${act}`, { method: 'POST' });
+      const res = await fetch(`/api/sessions/${id}/${act}`, { method: 'POST' });
+      if (!res.ok) throw new Error(await readApiError(res, 'Thao tác thất bại'));
       onRefresh();
     } catch (err) {
       toast('Lỗi: ' + err.message, 'error');
@@ -65,7 +67,8 @@ export default function SessionsView({ sessions, onRefresh }) {
     if (!ok) return;
 
     try {
-      await fetch(`/api/sessions/${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/sessions/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error(await readApiError(res, 'Xóa session thất bại'));
       toast('Đã xóa session thành công!', 'success');
       onRefresh();
     } catch (err) {
@@ -75,7 +78,8 @@ export default function SessionsView({ sessions, onRefresh }) {
 
   const handleStartAll = async () => {
     try {
-      await fetch('/api/sessions/start-all', { method: 'POST' });
+      const res = await fetch('/api/sessions/start-all', { method: 'POST' });
+      if (!res.ok) throw new Error(await readApiError(res, 'Khởi chạy thất bại'));
       toast('Đã khởi chạy kết nối tất cả session!', 'success');
       onRefresh();
     } catch (err) {
@@ -85,7 +89,8 @@ export default function SessionsView({ sessions, onRefresh }) {
 
   const handleStopAll = async () => {
     try {
-      await fetch('/api/sessions/stop-all', { method: 'POST' });
+      const res = await fetch('/api/sessions/stop-all', { method: 'POST' });
+      if (!res.ok) throw new Error(await readApiError(res, 'Dừng session thất bại'));
       toast('Đã dừng tất cả session!', 'info');
       onRefresh();
     } catch (err) {

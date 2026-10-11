@@ -32,7 +32,7 @@ function ensureDbFile() {
       }
     }
     if (updated) {
-      fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2));
+      writeJsonAtomic(DB_PATH, data);
     }
   } catch (_) {}
 }
@@ -75,7 +75,7 @@ function addAdminId(id) {
   const list = getAdminIds();
   if (!list.includes(strId)) {
     list.push(strId);
-    fs.writeFileSync(ADMINS_PATH, JSON.stringify({ admins: list }, null, 2));
+    writeJsonAtomic(ADMINS_PATH, { admins: list });
   }
   const db = readDb();
   if (db.users[strId]) {
@@ -102,7 +102,12 @@ function removeAdminId(id) {
 
 function readDb() {
   ensureDbFile();
-  const raw = fs.readFileSync(DB_PATH, 'utf-8');
+  let raw;
+  try {
+    raw = fs.readFileSync(DB_PATH, 'utf-8');
+  } catch (err) {
+    return { users: {} };
+  }
   try {
     return JSON.parse(raw);
   } catch {
@@ -110,8 +115,20 @@ function readDb() {
   }
 }
 
+/**
+ * Ghi JSON kiểu atomic (ghi file tạm rồi rename) để tránh hỏng dữ liệu
+ * nếu tiến trình bị dừng giữa lúc ghi.
+ */
+function writeJsonAtomic(filePath, value) {
+  const dir = path.dirname(filePath);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  const tmpPath = `${filePath}.${process.pid}.tmp`;
+  fs.writeFileSync(tmpPath, typeof value === 'string' ? value : JSON.stringify(value, null, 2));
+  fs.renameSync(tmpPath, filePath);
+}
+
 function writeDb(data) {
-  fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2));
+  writeJsonAtomic(DB_PATH, data);
 }
 
 /**
@@ -355,8 +372,12 @@ function addPoints(id, amount, type = 'link4m_bypass') {
       id: strId,
       username: 'User_' + strId.slice(-4),
       avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
+      role: getUserRole(strId),
+      authToken: 'td_tok_' + crypto.randomBytes(32).toString('hex'),
       credits: 0,
       points: 0,
+      unlockedFeatures: {},
+      history: [],
       createdAt: new Date().toISOString()
     };
   }
@@ -433,10 +454,12 @@ function unlockFeature(id, featureId, planKey) {
   const user = getUser(strId);
   if (!user) throw new Error('User not found');
   
-  const featureConfig = FEATURE_PLANS[featureId];
+  const featureConfig = Object.prototype.hasOwnProperty.call(FEATURE_PLANS, featureId) ? FEATURE_PLANS[featureId] : null;
   if (!featureConfig) throw new Error('Tính năng không hợp lệ: ' + featureId);
   
-  const plan = featureConfig.plans[planKey];
+  const plan = featureConfig.plans && Object.prototype.hasOwnProperty.call(featureConfig.plans, planKey)
+    ? featureConfig.plans[planKey]
+    : null;
   if (!plan) throw new Error('Gói thời gian không hợp lệ: ' + planKey);
   
   const role = getUserRole(strId);
@@ -611,7 +634,7 @@ function setSetting(key, value) {
     const raw = fs.readFileSync(SETTINGS_PATH, 'utf-8');
     const data = JSON.parse(raw);
     data[key] = value;
-    fs.writeFileSync(SETTINGS_PATH, JSON.stringify(data, null, 2));
+    writeJsonAtomic(SETTINGS_PATH, data);
     return data;
   } catch (e) {
     console.error('setSetting error:', e);
@@ -652,7 +675,7 @@ function createAccessKey({ code, points = 50, days = 0, prizeLabel = '', creator
   };
 
   keys.unshift(newKey);
-  fs.writeFileSync(KEYS_PATH, JSON.stringify({ keys }, null, 2));
+  writeJsonAtomic(KEYS_PATH, { keys });
   return newKey;
 }
 
@@ -677,13 +700,14 @@ function redeemAccessKey(userId, keyStr) {
   keyObj.usedBy = String(userId);
   keyObj.usedAt = new Date().toISOString();
 
+  // Đánh dấu key đã dùng TRƯỚC khi cộng điểm để key không thể dùng lại nếu bước sau gặp lỗi.
+  writeJsonAtomic(KEYS_PATH, { keys });
+
   let pointsAdded = 0;
   if (keyObj.points > 0) {
     addPoints(userId, keyObj.points);
     pointsAdded = keyObj.points;
   }
-
-  fs.writeFileSync(KEYS_PATH, JSON.stringify({ keys }, null, 2));
 
   return {
     success: true,
@@ -697,7 +721,7 @@ function deleteAccessKey(keyIdOrCode) {
   ensureExtraDbFiles();
   let keys = getAllAccessKeys();
   keys = keys.filter(k => k.id !== keyIdOrCode && k.code !== keyIdOrCode);
-  fs.writeFileSync(KEYS_PATH, JSON.stringify({ keys }, null, 2));
+  writeJsonAtomic(KEYS_PATH, { keys });
   return { success: true };
 }
 
@@ -715,7 +739,7 @@ function getPartnerServers() {
 if (firebaseService.isFirebaseEnabled()) {
   firebaseService.getPartnerServers().then(cloudPartners => {
     if (cloudPartners && cloudPartners.length > 0) {
-      fs.writeFileSync(PARTNERS_PATH, JSON.stringify({ partners: cloudPartners }, null, 2));
+      writeJsonAtomic(PARTNERS_PATH, { partners: cloudPartners });
       console.log(`[DATABASE] Đã nạp ${cloudPartners.length} server đối tác từ Cloud Firestore!`);
     } else {
       // Nếu cloud chưa có, đồng bộ danh sách local hiện tại lên cloud luôn
@@ -758,7 +782,7 @@ function updatePartnerServer(id, updateData) {
   const idx = list.findIndex(s => s.id === id);
   if (idx !== -1) {
     list[idx] = { ...list[idx], ...updateData };
-    fs.writeFileSync(PARTNERS_PATH, JSON.stringify({ partners: list }, null, 2));
+    writeJsonAtomic(PARTNERS_PATH, { partners: list });
 
     // Đồng bộ lên Cloud Firestore
     if (firebaseService.isFirebaseEnabled()) {

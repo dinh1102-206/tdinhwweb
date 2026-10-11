@@ -72,8 +72,8 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
     setStatusMsg({ text: '', type: '' });
 
     try {
-      const res = await fetch(`/api/sessions/${activeSession.id}`, {
-        method: 'PUT',
+      const res = await fetch(`/api/sessions/${activeSession.id}/update`, {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           autoReplyEnabled,
@@ -108,8 +108,8 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
     if (!activeSession.id) return;
     setSaving(true);
     try {
-      const res = await fetch(`/api/sessions/${activeSession.id}`, {
-        method: 'PUT',
+      const res = await fetch(`/api/sessions/${activeSession.id}/update`, {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           rpcName: preset.name,

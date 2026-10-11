@@ -4,37 +4,56 @@ import App from './App';
 import { ModalProvider } from './context/ModalContext';
 import { getBackendBase } from './utils/backendConfig';
 
-// Intercept fetch for persistent session authentication & GitHub Pages cross-origin backend
+// Intercept fetch để:
+//  1. trỏ tới backend đã cấu hình (GitHub Pages / tên miền khác)
+//  2. gắn Authorization: Bearer <token> — CHỈ với backend tin cậy (same-origin hoặc backend đã cấu hình)
+//  3. parse JSON an toàn khi server trả HTML (tránh lỗi "Unexpected token '<'")
 const originalFetch = window.fetch;
-window.fetch = async function (url, options = {}) {
-  let targetUrl = url;
-  const backend = getBackendBase();
-  if (typeof url === 'string' && url.startsWith('/') && backend) {
-    targetUrl = backend + url;
-  }
 
-  // Luôn gửi cookie credentials
+function resolveTargetUrl(url) {
+  if (typeof url !== 'string') return url;
+  const backend = getBackendBase();
+  if (url.startsWith('/') && backend) return backend + url;
+  return url;
+}
+
+// Chỉ gửi token tới same-origin hoặc chính backend đã cấu hình.
+// (Trước đây chỉ cần URL chứa '/api/' là token bị gửi đi, kể cả sang domain lạ.)
+function isTrustedApiTarget(targetUrl) {
+  if (typeof targetUrl !== 'string') return false;
+  if (targetUrl.startsWith('/')) return true;
+  try {
+    const targetOrigin = new URL(targetUrl, window.location.origin).origin;
+    if (targetOrigin === window.location.origin) return true;
+    const backend = getBackendBase();
+    if (backend && targetOrigin === new URL(backend, window.location.origin).origin) return true;
+    return false;
+  } catch (_) {
+    return false;
+  }
+}
+
+window.fetch = async function (url, options = {}) {
+  const targetUrl = resolveTargetUrl(url);
+
   options = {
     ...options,
     credentials: options.credentials || 'include'
   };
 
-  // Tự động đính kèm Token xác thực vĩnh viễn từ localStorage nếu có
   try {
     const storedToken = localStorage.getItem('td_auth_token');
-    if (storedToken && typeof url === 'string' && (url.startsWith('/api') || url.includes('/api/'))) {
+    if (storedToken && typeof targetUrl === 'string' && targetUrl.includes('/api/') && isTrustedApiTarget(targetUrl)) {
       let headersObj = options.headers || {};
       if (headersObj instanceof Headers) {
         if (!headersObj.has('Authorization')) {
           headersObj.set('Authorization', `Bearer ${storedToken}`);
         }
-      } else {
-        if (!headersObj['Authorization'] && !headersObj['authorization']) {
-          headersObj = {
-            ...headersObj,
-            'Authorization': `Bearer ${storedToken}`
-          };
-        }
+      } else if (!headersObj['Authorization'] && !headersObj['authorization']) {
+        headersObj = {
+          ...headersObj,
+          'Authorization': `Bearer ${storedToken}`
+        };
       }
       options.headers = headersObj;
     }
@@ -42,12 +61,30 @@ window.fetch = async function (url, options = {}) {
 
   const res = await originalFetch.call(this, targetUrl, options);
 
-  // Safely wrap res.json() to prevent "Unexpected token '<', <!DOCTYPE... is not valid JSON"
+  // Bọc res.json(): đọc body đúng MỘT lần rồi cache lại để gọi .json() nhiều lần vẫn hoạt động.
+  let cachedJson = null;
+  let jsonResolved = false;
+
   res.json = async function () {
-    const text = await res.text();
-    if (!text || !text.trim()) return {};
+    if (jsonResolved) return cachedJson;
+    jsonResolved = true;
+
+    let text;
     try {
-      return JSON.parse(text);
+      text = await res.text();
+    } catch (_) {
+      cachedJson = {};
+      return cachedJson;
+    }
+
+    if (!text || !text.trim()) {
+      cachedJson = {};
+      return cachedJson;
+    }
+
+    try {
+      cachedJson = JSON.parse(text);
+      return cachedJson;
     } catch (_) {
       if (text.includes('<!DOCTYPE') || text.includes('<html') || text.includes('<!doctype')) {
         if (res.status === 401 || res.status === 403) {

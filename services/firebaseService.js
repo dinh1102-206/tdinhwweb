@@ -96,11 +96,11 @@ module.exports = {
     if (!doc.exists) throw new Error('User not found in Firebase');
 
     const data = doc.data();
-    const newCredits = (data.credits || 0) + Number(amount);
+    const creditsDelta = Number(amount) || 0; // FieldValue.increment: không ghi đè khi có request đồng thời
     const historyItem = { type, amount: Number(amount), at: new Date().toISOString() };
     
     await ref.update({
-      credits: newCredits,
+      credits: FieldValue.increment(creditsDelta),
       history: FieldValue.arrayUnion(historyItem)
     });
 
@@ -114,8 +114,8 @@ module.exports = {
       createdAt: new Date().toISOString()
     });
 
-    data.credits = newCredits;
-    return data;
+    const fresh = await ref.get();
+    return fresh.exists ? fresh.data() : null;
   },
 
   async spendCredits(id, amount, reason = 'usage') {
@@ -126,11 +126,11 @@ module.exports = {
 
     const data = doc.data();
     if ((data.credits || 0) < amount) return null;
-    const newCredits = (data.credits || 0) - Number(amount);
+    const creditsDelta = -(Number(amount) || 0);
     const historyItem = { type: reason, amount: -Number(amount), at: new Date().toISOString() };
 
     await ref.update({
-      credits: newCredits,
+      credits: FieldValue.increment(creditsDelta),
       history: FieldValue.arrayUnion(historyItem)
     });
 
@@ -142,15 +142,19 @@ module.exports = {
       createdAt: new Date().toISOString()
     });
 
-    data.credits = newCredits;
-    return data;
+    const fresh = await ref.get();
+    return fresh.exists ? fresh.data() : null;
   },
 
   async saveSession(ownerId, sessionData) {
     if (!isFirebaseEnabled || !firestore) return null;
-    await firestore.collection('sessions').doc(String(sessionData.id)).set({
+    // KHÔNG đẩy token thô lên cloud: chỉ lưu bản xem trước để tránh rò rỉ credential.
+    const { token, ...safeData } = sessionData || {};
+    const tokenPreview = token ? `${String(token).slice(0, 10)}…${String(token).slice(-4)}` : '';
+    await firestore.collection('sessions').doc(String(safeData.id)).set({
       ownerId: String(ownerId),
-      ...sessionData,
+      ...safeData,
+      tokenPreview,
       updatedAt: new Date().toISOString()
     });
   },

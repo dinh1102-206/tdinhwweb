@@ -63,14 +63,20 @@ export default function WebhookView({ sessions = [], onRefreshSessions }) {
 
     setSavingAll(true);
     try {
+      let failed = 0;
       for (const s of sessions) {
-        await fetch(`/api/sessions/${s.id}`, {
-          method: 'PUT',
+        const res = await fetch(`/api/sessions/${s.id}/update`, {
+          method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ webhookUrl: webhookUrl.trim() })
         });
+        if (!res.ok) failed++;
       }
-      setStatusMsg({ text: `Đã liên kết Webhook này vào toàn bộ ${sessions.length} token trong kho! Khi có sự cố, hệ thống sẽ tự động bắn cảnh báo về Discord.`, type: 'success' });
+      if (failed > 0) {
+        setStatusMsg({ text: `Đã liên kết Webhook vào ${sessions.length - failed}/${sessions.length} token. ${failed} token lỗi (kiểm tra lại tính năng Webhook đã mở khóa chưa).`, type: 'error' });
+      } else {
+        setStatusMsg({ text: `Đã liên kết Webhook này vào toàn bộ ${sessions.length} token trong kho! Khi có sự cố, hệ thống sẽ tự động bắn cảnh báo về Discord.`, type: 'success' });
+      }
       if (onRefreshSessions) onRefreshSessions();
     } catch (err) {
       setStatusMsg({ text: 'Lỗi khi liên kết: ' + err.message, type: 'error' });

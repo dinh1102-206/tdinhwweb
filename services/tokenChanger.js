@@ -4,6 +4,12 @@ const crypto = require('crypto');
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const BUILD_NUMBER = 373618;
 const BASE_URL = 'https://discord.com/api/v9';
+const REQUEST_TIMEOUT_MS = 15000;
+
+/** fetch có timeout: trước đây mọi request không có timeout nên có thể treo vô hạn */
+function fetchWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
+  return fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
+}
 
 function getSuperProperties() {
   const props = {
@@ -74,7 +80,7 @@ class TokenRegenerator {
 
   async getFingerprint() {
     try {
-      const res = await fetch(`${BASE_URL}/experiments`, {
+      const res = await fetchWithTimeout(`${BASE_URL}/experiments`, {
         method: 'GET',
         headers: getHeaders()
       });
@@ -88,7 +94,7 @@ class TokenRegenerator {
 
   async checkToken() {
     try {
-      const res = await fetch(`${BASE_URL}/users/@me`, {
+      const res = await fetchWithTimeout(`${BASE_URL}/users/@me`, {
         method: 'GET',
         headers: getHeaders(this.token)
       });
@@ -101,7 +107,7 @@ class TokenRegenerator {
 
   async requestHandoff() {
     try {
-      const res = await fetch(`${BASE_URL}/auth/handoff`, {
+      const res = await fetchWithTimeout(`${BASE_URL}/auth/handoff`, {
         method: 'POST',
         headers: getHeaders(this.token),
         body: JSON.stringify({ key: this.handoffKey })
@@ -116,7 +122,7 @@ class TokenRegenerator {
 
   async exchangeHandoff(handoffToken, fingerprint) {
     try {
-      const res = await fetch(`${BASE_URL}/auth/handoff/exchange`, {
+      const res = await fetchWithTimeout(`${BASE_URL}/auth/handoff/exchange`, {
         method: 'POST',
         headers: getHeaders(null, fingerprint),
         body: JSON.stringify({
@@ -134,7 +140,7 @@ class TokenRegenerator {
 
   async logoutOld() {
     try {
-      await fetch(`${BASE_URL}/auth/logout`, {
+      await fetchWithTimeout(`${BASE_URL}/auth/logout`, {
         method: 'POST',
         headers: getHeaders(this.token),
         body: JSON.stringify({ provider: null, voip_provider: null })
@@ -147,7 +153,7 @@ class TokenRegenerator {
 
   async verifyNew(token) {
     try {
-      const res = await fetch(`${BASE_URL}/users/@me`, {
+      const res = await fetchWithTimeout(`${BASE_URL}/users/@me`, {
         method: 'GET',
         headers: getHeaders(token)
       });
@@ -163,35 +169,37 @@ class TokenRegenerator {
       return { success: false, error: 'Token trống' };
     }
 
-    // Step 1: Check if original token is alive
+    // Bước 1: kiểm tra token gốc còn sống
     const user = await this.checkToken();
     if (!user) {
       return { success: false, error: 'Token đã die hoặc bị khóa (Locked/Invalid)' };
     }
 
-    // Step 2: Request token regeneration
+    // Bước 2: yêu cầu chuỗi cấp phát token mới
     const handoffToken = await this.requestHandoff();
     if (!handoffToken) {
       return { success: false, username: user.username, error: 'Không khởi tạo được chuỗi cấp phát bảo mật' };
     }
 
-    // Step 3: Get experiment fingerprint
+    // Bước 3: lấy fingerprint thí nghiệm
     const fingerprint = await this.getFingerprint();
 
-    // Step 4: Exchange for new token
+    // Bước 4: đổi lấy token mới
     const newToken = await this.exchangeHandoff(handoffToken, fingerprint);
     if (!newToken) {
       return { success: false, username: user.username, error: 'Cấp phát token mới thất bại' };
     }
 
-    // Step 5: Invalidate old token session
-    await this.logoutOld();
-
-    // Step 6: Verify new token
+    // Bước 5: XÁC MINH token mới TRƯỚC khi huỷ token cũ.
+    // (trước đây làm ngược lại: logout token cũ trước rồi mới verify, nếu token mới hỏng
+    //  thì người dùng mất luôn token cũ mà không có token mới dùng được)
     const verifiedUser = await this.verifyNew(newToken);
     if (!verifiedUser) {
-      return { success: false, username: user.username, error: 'Token mới không vượt qua bước xác minh' };
+      return { success: false, username: user.username, error: 'Token mới không vượt qua bước xác minh — token cũ được giữ nguyên' };
     }
+
+    // Bước 6: huỷ phiên của token cũ
+    await this.logoutOld();
 
     this.newToken = newToken;
     return {
@@ -204,18 +212,34 @@ class TokenRegenerator {
   }
 }
 
+const MAX_BATCH_SIZE = 100;
+const CONCURRENCY = 3;
+
 /**
- * Batch regenerates an array of tokens
+ * Đổi token hàng loạt (giới hạn số lượng + chạy song song có kiểm soát để không treo request).
  */
 async function regenerateTokens(tokens = []) {
-  const results = [];
-  for (let i = 0; i < tokens.length; i++) {
-    const raw = String(tokens[i] || '').trim();
-    if (!raw || raw.startsWith('#')) continue;
-    const client = new TokenRegenerator(raw);
-    const result = await client.regenerate();
-    results.push(result);
+  const list = (Array.isArray(tokens) ? tokens : [])
+    .map((t) => String(t || '').trim())
+    .filter((t) => t && !t.startsWith('#'))
+    .slice(0, MAX_BATCH_SIZE);
+
+  const results = new Array(list.length);
+  let cursor = 0;
+
+  async function worker() {
+    while (cursor < list.length) {
+      const index = cursor++;
+      const client = new TokenRegenerator(list[index]);
+      try {
+        results[index] = await client.regenerate();
+      } catch (err) {
+        results[index] = { success: false, error: err.message };
+      }
+    }
   }
+
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, list.length) }, worker));
   return results;
 }
 

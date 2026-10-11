@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   ShieldCheck, 
   Cpu, 
@@ -48,12 +48,15 @@ export default function AdminView({ user, onRefreshUser }) {
   const [partnerResolving, setPartnerResolving] = useState(false);
   const [previewPartner, setPreviewPartner] = useState(null);
 
+  // Debounce kiểm tra invite: trước đây gọi API ngay mỗi lần gõ 1 ký tự => spam Discord API
+  const inviteCheckTimer = useRef(null);
+
   // System Settings State
   const [settings, setSettings] = useState({
     targetGuildId: '1531113946663354539',
     discordBotToken: '',
     hasBotToken: false,
-    cloudflareTurnstileSiteKey: '1x00000000000000000000AA',
+    cloudflareTurnstileSiteKey: '',
     cloudflareTurnstileSecretKey: '',
     hasTurnstileSecret: false,
     maskedTurnstileSecret: '',
@@ -709,7 +712,7 @@ export default function AdminView({ user, onRefreshUser }) {
               type="text"
               value={settings.cloudflareTurnstileSiteKey}
               onChange={(e) => setSettings({ ...settings, cloudflareTurnstileSiteKey: e.target.value })}
-              placeholder="1x00000000000000000000AA"
+              placeholder="1x0000000000000000 (Site Key do Cloudflare cấp)"
               className="neya-input mono"
               style={{ width: '100%', fontSize: '13px' }}
             />
@@ -840,7 +843,8 @@ export default function AdminView({ user, onRefreshUser }) {
               onChange={(e) => {
                 const val = e.target.value;
                 setPartnerInviteInput(val);
-                handleCheckInvite(val);
+                if (inviteCheckTimer.current) clearTimeout(inviteCheckTimer.current);
+                inviteCheckTimer.current = setTimeout(() => handleCheckInvite(val), 600);
               }}
               placeholder="Dán link mời (VD: https://discord.gg/winter hoặc mã invite...)"
               className="neya-input mono"

@@ -4,6 +4,21 @@ const logger = require('./loggerService');
 
 const GATEWAY = 'wss://gateway.discord.gg/?v=9&encoding=json';
 
+// Giới hạn số lần tự kết nối lại để không spam Gateway (trước đây retry vô hạn mỗi 3s)
+const MAX_RECONNECT_ATTEMPTS = 25;
+const REST_TIMEOUT_MS = 15000;
+
+/**
+ * Gắn timeout cho request REST thủ công (https.request) để tránh treo socket vô hạn.
+ */
+function applyTimeout(req, ms = REST_TIMEOUT_MS) {
+  if (!req || typeof req.setTimeout !== 'function') return req;
+  req.setTimeout(ms, () => {
+    try { req.destroy(new Error('Discord REST timeout')); } catch (_) {}
+  });
+  return req;
+}
+
 const DEVICE_PROFILES = {
   vr: { os: 'android', browser: 'Discord VR', device: 'oculus', browser_user_agent: 'Discord VR / Oculus Quest 2', os_version: '10', client_build_number: 196014 },
   desktop: { os: 'Windows', browser: 'Discord Client', device: '', browser_user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Discord/1.0.9156', os_version: '10', client_build_number: 260000 },
@@ -59,6 +74,10 @@ class DiscordSession {
     // Tùy chỉnh thời gian RPC & mở rộng tính năng
     this.rpcTimeMode = opts.rpcTimeMode || 'none'; // 'none' | 'live' | 'custom_hours' | 'custom_epoch'
     this.rpcCustomHours = opts.rpcCustomHours != null ? String(opts.rpcCustomHours) : '12938194812';
+    // Hai trường dưới đây được updateConfig ghi vào nhưng trước đây không khởi tạo/không lưu
+    // => chế độ elapsed_custom / countdown bị sai sau khi reload. Nay lưu và khôi phục đầy đủ.
+    this.rpcElapsedSeconds = opts.rpcElapsedSeconds != null ? Number(opts.rpcElapsedSeconds) : null;
+    this.rpcCountdownSeconds = opts.rpcCountdownSeconds != null ? Number(opts.rpcCountdownSeconds) : null;
     this.rpcStartTimestamp = opts.rpcStartTimestamp || null;
     this.rpcStreamUrl = opts.rpcStreamUrl || '';
     this.rpcPartyCurrent = opts.rpcPartyCurrent != null ? Number(opts.rpcPartyCurrent) : null;
@@ -96,6 +115,15 @@ class DiscordSession {
     this.autoReplyMentionsOnly = Boolean(opts.autoReplyMentionsOnly);
     this.autoReplyCooldown = Math.max(3, Number(opts.autoReplyCooldown) || 15);
     this._replyCooldownMap = new Map();
+
+    // Dọn cache cooldown auto-reply để không phình bộ nhớ theo thời gian
+    const cooldownCleanup = setInterval(() => {
+      const now = Date.now();
+      for (const [userId, ts] of this._replyCooldownMap.entries()) {
+        if (now - ts > 10 * 60 * 1000) this._replyCooldownMap.delete(userId);
+      }
+    }, 5 * 60 * 1000);
+    if (typeof cooldownCleanup.unref === 'function') cooldownCleanup.unref();
 
     // Auto Typing
     this.autoTypingEnabled = Boolean(opts.autoTypingEnabled);
@@ -150,6 +178,8 @@ class DiscordSession {
       rpcSmallText: this.rpcSmallText,
       rpcTimeMode: this.rpcTimeMode,
       rpcCustomHours: this.rpcCustomHours,
+      rpcElapsedSeconds: this.rpcElapsedSeconds,
+      rpcCountdownSeconds: this.rpcCountdownSeconds,
       rpcStartTimestamp: this.rpcStartTimestamp,
       rpcStreamUrl: this.rpcStreamUrl,
       rpcPartyCurrent: this.rpcPartyCurrent,
@@ -193,7 +223,6 @@ class DiscordSession {
       username: this.username,
       avatar: this.avatar,
       lastMessage: this.lastMessage,
-      tokenPreview: preview,
       isBot: Boolean(this.isBot),
     };
   }
@@ -220,6 +249,8 @@ class DiscordSession {
       rpcSmallText: this.rpcSmallText,
       rpcTimeMode: this.rpcTimeMode,
       rpcCustomHours: this.rpcCustomHours,
+      rpcElapsedSeconds: this.rpcElapsedSeconds,
+      rpcCountdownSeconds: this.rpcCountdownSeconds,
       rpcStartTimestamp: this.rpcStartTimestamp,
       rpcStreamUrl: this.rpcStreamUrl,
       rpcPartyCurrent: this.rpcPartyCurrent,
@@ -262,6 +293,16 @@ class DiscordSession {
 
   _emit() {
     try { this.onChange(this); } catch (_) {}
+  }
+
+  /** Ghi log kèm ownerId để mỗi người dùng chỉ xem được log của mình */
+  _log(entry) {
+    return logger.add({
+      ownerId: this.ownerId,
+      sessionId: this.id,
+      sessionLabel: this.label || this.username,
+      ...entry
+    });
   }
 
   _set(state, msg) {
@@ -436,8 +477,34 @@ class DiscordSession {
   start() {
     if (this.running) return;
     this.running = true;
+    this._reconnectAttempts = 0;
     this._set('connecting', 'Đang kết nối Discord Gateway…');
     this._connect();
+  }
+
+  /**
+   * Hẹn kết nối lại với backoff luỹ thừa (có trần) và chỉ giữ MỘT timer duy nhất,
+   * nhờ vậy không thể mở trùng socket cho cùng một session.
+   */
+  _scheduleReconnect(baseDelayMs = 3000) {
+    if (this._reconnectTimer) return;
+    this._reconnectAttempts = (this._reconnectAttempts || 0) + 1;
+    if (this._reconnectAttempts > MAX_RECONNECT_ATTEMPTS) {
+      this.running = false;
+      this._set('error', `Đã thử kết nối lại ${MAX_RECONNECT_ATTEMPTS} lần nhưng không thành công — tạm dừng phiên để tránh spam Gateway.`);
+      return;
+    }
+    const delay = Math.min(baseDelayMs * Math.pow(2, Math.min(this._reconnectAttempts - 1, 6)), 60000);
+    this._set('connecting', `Đang kết nối lại sau ${Math.round(delay / 1000)}s (lần ${this._reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})…`);
+    this._reconnectTimer = setTimeout(() => {
+      this._reconnectTimer = null;
+      this._connect();
+    }, delay);
+  }
+
+  /** Header Authorization chuẩn: bot token bắt buộc có tiền tố "Bot " khi gọi REST */
+  _authHeader() {
+    return this.isBot ? `Bot ${this.token}` : this.token;
   }
 
   stop() {
@@ -453,13 +520,13 @@ class DiscordSession {
   }
 
   _clearTimers() {
-    for (const t of [this.heartbeatTimer, this.rotateTimer, this.spamTimer, this.voiceKeepTimer, this.autoTypingTimer, this.rpcImageTimer, this._voiceReconnectTimer]) {
+    for (const t of [this.heartbeatTimer, this.rotateTimer, this.spamTimer, this.voiceKeepTimer, this.autoTypingTimer, this.rpcImageTimer, this._voiceReconnectTimer, this._reconnectTimer]) {
       if (t) {
         clearInterval(t);
         clearTimeout(t);
       }
     }
-    this.heartbeatTimer = this.rotateTimer = this.spamTimer = this.voiceKeepTimer = this.autoTypingTimer = this.rpcImageTimer = this._voiceReconnectTimer = null;
+    this.heartbeatTimer = this.rotateTimer = this.spamTimer = this.voiceKeepTimer = this.autoTypingTimer = this.rpcImageTimer = this._voiceReconnectTimer = this._reconnectTimer = null;
   }
 
   _startImageRotate() {
@@ -477,6 +544,10 @@ class DiscordSession {
 
   _connect() {
     if (!this.running) return;
+    // Nếu đã có socket đang mở/đang kết nối thì không mở thêm (tránh 2 kết nối song song)
+    if (this.ws && (this.ws.readyState === WebSocket.CONNECTING || this.ws.readyState === WebSocket.OPEN)) {
+      return;
+    }
     const ws = new WebSocket(GATEWAY);
     this.ws = ws;
 
@@ -489,13 +560,16 @@ class DiscordSession {
       if (op === 10) {
         // HELLO
         const interval = d.heartbeat_interval || 41250;
+        if (this.heartbeatTimer) clearInterval(this.heartbeatTimer); // tránh interval mồ côi
         this.heartbeatTimer = setInterval(() => this._send(1, this.seq), interval);
-        setTimeout(() => this._send(1, this.seq), interval * 0.3);
+        const firstBeat = setTimeout(() => this._send(1, this.seq), interval * 0.3);
+        if (typeof firstBeat.unref === 'function') firstBeat.unref();
         this._identify();
       } else if (op === 0) {
         // DISPATCH
         if (t === 'READY') {
           const u = d.user || {};
+          this._reconnectAttempts = 0; // kết nối thành công => reset bộ đếm backoff
           if (u.bot) this.isBot = true;
           this.username = u.username || '?';
           this.userId = String(u.id || '');
@@ -505,7 +579,7 @@ class DiscordSession {
             this.avatar = `https://cdn.discordapp.com/embed/avatars/${Number(u.discriminator || 0) % 5}.png`;
           }
           this._set('online', `Online: ${this.username}`);
-          logger.add({
+          this._log({
             sessionId: this.id,
             sessionLabel: this.label || this.username,
             type: 'auth',
@@ -527,7 +601,7 @@ class DiscordSession {
         } else if (t === 'VOICE_STATE_UPDATE' && String(d.user_id) === String(this.userId)) {
           this.voiceState = d.channel_id ? 'connected' : 'left';
           this.lastMessage = 'Voice: ' + this.voiceState;
-          logger.add({
+          this._log({
             sessionId: this.id,
             sessionLabel: this.label || this.username,
             type: 'voice',
@@ -540,7 +614,7 @@ class DiscordSession {
             if (this._voiceReconnectTimer) clearTimeout(this._voiceReconnectTimer);
             this._voiceReconnectTimer = setTimeout(() => {
               if (this.running && this.guildId && this.channelId && this.voiceState !== 'connected') {
-                logger.add({
+                this._log({
                   sessionId: this.id,
                   sessionLabel: this.label || this.username,
                   type: 'voice',
@@ -579,7 +653,7 @@ class DiscordSession {
         this.running = false;
         this._set('error', 'Token không hợp lệ hoặc đã bị đổi pass (Close 4004)');
         this._sendWebhookAlert('Cảnh báo: Token bị vô hiệu hóa', `Token của phiên **${this.label}** (@${this.username || 'N/A'}) không hợp lệ hoặc đã bị đổi mật khẩu (Close 4004).`, 0xff4b2b);
-        logger.add({
+        this._log({
           sessionId: this.id,
           sessionLabel: this.label || this.username,
           type: 'error',
@@ -593,7 +667,7 @@ class DiscordSession {
       if (code === 4014 && this.isBot && this.intents !== 0) {
         this.intents = 0;
         this.lastMessage = 'Gateway 4014: Tự động chuyển sang Basic Intents (0)...';
-        if (this.running) setTimeout(() => this._connect(), 1500);
+        if (this.running) this._scheduleReconnect(1500);
         return;
       }
 
@@ -602,13 +676,13 @@ class DiscordSession {
         this._triedBotToggle = true;
         this.isBot = !this.isBot;
         this.lastMessage = 'Tự động nhận diện lại cấu trúc Token...';
-        if (this.running) setTimeout(() => this._connect(), 1500);
+        if (this.running) this._scheduleReconnect(1500);
         return;
       }
 
       if (this.running) {
-        this._set('connecting', 'Đang kết nối lại sau 3s…');
-        setTimeout(() => this._connect(), 3000);
+        // Backoff luỹ thừa (có trần 60s) và tự dừng sau MAX_RECONNECT_ATTEMPTS lần
+        this._scheduleReconnect(3000);
       }
     });
 
@@ -639,6 +713,8 @@ class DiscordSession {
     this.rpcPartyCurrent = null;
     this.rpcPartyMax = null;
     this.rpcTimeMode = 'none';
+    this.rpcElapsedSeconds = null;
+    this.rpcCountdownSeconds = null;
 
     if (options.clearCustomStatus) {
       this.customStatus = '';
@@ -674,10 +750,11 @@ class DiscordSession {
         fetch('https://discord.com/api/v9/users/@me/settings', {
           method: 'PATCH',
           headers: {
-            'Authorization': this.token,
+            'Authorization': this._authHeader(),
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ custom_status: null })
+          body: JSON.stringify({ custom_status: null }),
+          signal: AbortSignal.timeout(10000)
         }).catch(() => {});
       } catch (_) {}
     }
@@ -993,13 +1070,15 @@ class DiscordSession {
 
   _sendMessage(content) {
     if (!this.textChannelId) return;
+    // Đang bị rate limit thì không gửi tiếp (tránh bị Discord khoá tài khoản)
+    if (this._rateLimitedUntil && Date.now() < this._rateLimitedUntil) return;
     const data = JSON.stringify({ content });
     const req = https.request({
       hostname: 'discord.com',
       path: `/api/v9/channels/${this.textChannelId}/messages`,
       method: 'POST',
       headers: {
-        Authorization: this.token,
+        Authorization: this._authHeader(),
         'Content-Type': 'application/json',
         'Content-Length': Buffer.byteLength(data),
         'User-Agent': (DEVICE_PROFILES[this.device] || DEVICE_PROFILES.desktop).browser_user_agent,
@@ -1012,7 +1091,9 @@ class DiscordSession {
         const typeLabel = this.spamType === 'tru' ? 'Trụ' : 'Ngôn';
         this.lastMessage = `Spam ${typeLabel} OK (${new Date().toLocaleTimeString('vi-VN')})`;
       } else if (res.statusCode === 429) {
-        this.lastMessage = 'Spam bị Rate Limit (HTTP 429)';
+        // Bị rate limit: tạm dừng gửi 30s thay vì tiếp tục bắn đúng chu kỳ
+        this._rateLimitedUntil = Date.now() + 30000;
+        this.lastMessage = 'Spam bị Rate Limit (HTTP 429) — tạm dừng gửi 30s';
       } else if (res.statusCode === 401 || res.statusCode === 403) {
         this.lastMessage = `Spam dừng: Lỗi quyền/token (HTTP ${res.statusCode})`;
         this.stopSpam();
@@ -1022,6 +1103,7 @@ class DiscordSession {
       this._emit();
     });
 
+    applyTimeout(req);
     req.on('error', (e) => {
       this.lastMessage = 'Spam lỗi: ' + e.message;
       this._emit();
@@ -1129,7 +1211,7 @@ class DiscordSession {
       path: `/api/v9/channels/${channelId}/messages`,
       method: 'POST',
       headers: {
-        Authorization: this.token,
+        Authorization: this._authHeader(),
         'Content-Type': 'application/json',
         'Content-Length': Buffer.byteLength(data),
         'User-Agent': (DEVICE_PROFILES[this.device] || DEVICE_PROFILES.desktop).browser_user_agent,
@@ -1137,7 +1219,7 @@ class DiscordSession {
     }, (res) => {
       res.resume();
       if (res.statusCode >= 200 && res.statusCode < 300) {
-        logger.add({
+        this._log({
           sessionId: this.id,
           sessionLabel: this.label || this.username,
           type: 'reply',
@@ -1147,8 +1229,9 @@ class DiscordSession {
       }
     });
 
+    applyTimeout(req);
     req.on('error', (e) => {
-      logger.add({
+      this._log({
         sessionId: this.id,
         sessionLabel: this.label || this.username,
         type: 'reply',
@@ -1168,14 +1251,14 @@ class DiscordSession {
       path: `/api/v9/channels/${channelId}/messages/${messageId}/reactions/${encodedEmoji}/%40me`,
       method: 'PUT',
       headers: {
-        Authorization: this.token,
+        Authorization: this._authHeader(),
         'Content-Length': 0,
         'User-Agent': (DEVICE_PROFILES[this.device] || DEVICE_PROFILES.desktop).browser_user_agent,
       },
     }, (res) => {
       res.resume();
       if (res.statusCode >= 200 && res.statusCode < 300) {
-        logger.add({
+        this._log({
           sessionId: this.id,
           sessionLabel: this.label || this.username,
           type: 'react',
@@ -1185,6 +1268,7 @@ class DiscordSession {
       }
     });
 
+    applyTimeout(req);
     req.on('error', () => {});
     req.end();
   }
@@ -1200,14 +1284,15 @@ class DiscordSession {
         path: `/api/v9/channels/${this.autoTypingChannelId}/typing`,
         method: 'POST',
         headers: {
-          Authorization: this.token,
+          Authorization: this._authHeader(),
           'Content-Length': 0,
           'User-Agent': (DEVICE_PROFILES[this.device] || DEVICE_PROFILES.desktop).browser_user_agent,
         },
       }, (res) => {
         res.resume();
       });
-      req.on('error', () => {});
+      applyTimeout(req);
+    req.on('error', () => {});
       req.end();
     };
 

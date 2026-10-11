@@ -8,6 +8,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "build": "vite build",
+    "check": "node scripts/check-syntax.js",
+    "rotate-credentials": "node scripts/rotate-local-credentials.js",
     "tunnel": "node run-tunnel.js"
   },
   "engines": {

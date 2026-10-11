@@ -63,8 +63,10 @@ export default defineConfig({
   ],
   root: './client',
   base: process.env.VITE_BASE || './',
+  // Cho phép đổi thư mục cache/outDir khi build trong môi trường bị giới hạn quyền ghi
+  cacheDir: process.env.VITE_CACHE_DIR || 'node_modules/.vite',
   build: {
-    outDir: '../public/dist',
+    outDir: process.env.VITE_OUT_DIR || '../public/dist',
     emptyOutDir: true,
     sourcemap: false,
     minify: 'terser',

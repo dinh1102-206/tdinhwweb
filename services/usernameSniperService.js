@@ -22,6 +22,8 @@ class UsernameSniperService {
     this.timer = null;
     this.logs = [];
     this.lastResult = null;
+    // Người đang sở hữu tiến trình Sniper (chống việc user khác điều khiển tiến trình của nhau)
+    this.ownerId = null;
   }
 
   log(text, type = 'info') {
@@ -35,9 +37,28 @@ class UsernameSniperService {
     console.log(`[Sniper ${entry.time}] ${text}`);
   }
 
-  getStatus() {
+  /**
+   * Trạng thái Sniper. Chỉ chủ sở hữu (hoặc Super Owner) xem được chi tiết;
+   * người khác chỉ thấy trạng thái tổng quát, không lộ token/webhook/log.
+   */
+  getStatus(ctx = {}) {
+    const ownerId = ctx && ctx.ownerId ? String(ctx.ownerId) : null;
+    const isSuper = Boolean(ctx && ctx.isSuper);
+    const isOwner = !this.ownerId || !ownerId || isSuper || this.ownerId === ownerId;
+
+    if (!isOwner) {
+      return {
+        status: this.status,
+        locked: true,
+        attempts: this.attempts,
+        message: 'Tiến trình Sniper đang được điều khiển bởi người dùng khác.'
+      };
+    }
+
     return {
       status: this.status,
+      locked: false,
+      ownerId: this.ownerId,
       targetUsernames: this.targetUsernames,
       totalProxies: this.proxies.length,
       liveProxiesCount: this.liveProxies.length,
@@ -107,15 +128,16 @@ class UsernameSniperService {
    * Quét toàn bộ danh sách Proxy để lọc ra những proxy Live
    */
   async testAllProxies(proxyList) {
+    const list = (Array.isArray(proxyList) ? proxyList : []).slice(0, 200);
     this.status = 'testing_proxies';
-    this.log(`Bắt đầu kiểm tra ${proxyList.length} proxy qua kết nối Discord API...`);
+    this.log(`Bắt đầu kiểm tra ${list.length} proxy qua kết nối Discord API...`);
 
     const results = [];
     const validLive = [];
 
     // Chạy batch 10 proxy song song
-    for (let i = 0; i < proxyList.length; i += 10) {
-      const chunk = proxyList.slice(i, i + 10);
+    for (let i = 0; i < list.length; i += 10) {
+      const chunk = list.slice(i, i + 10);
       const batchRes = await Promise.all(chunk.map(p => this.checkProxyLive(p)));
       for (const r of batchRes) {
         results.push(r);
@@ -124,18 +146,18 @@ class UsernameSniperService {
     }
 
     this.liveProxies = validLive;
-    this.log(`Hoàn tất kiểm tra proxy: ${validLive.length}/${proxyList.length} proxy LIVE hợp lệ.`, validLive.length > 0 ? 'success' : 'error');
+    this.log(`Hoàn tất kiểm tra proxy: ${validLive.length}/${list.length} proxy LIVE hợp lệ.`, validLive.length > 0 ? 'success' : 'error');
     
     if (this.webhookUrl) {
       this.sendWebhookNotification(
         '🌐 Báo cáo Kiểm Tra Proxy Live',
-        `Đã kiểm tra **${proxyList.length}** proxy.\n• Proxy Live: **${validLive.length}**\n• Proxy Dead: **${proxyList.length - validLive.length}**`,
+        `Đã kiểm tra **${list.length}** proxy.\n• Proxy Live: **${validLive.length}**\n• Proxy Dead: **${list.length - validLive.length}**`,
         validLive.length > 0 ? 0x10b981 : 0xef4444
       );
     }
 
     return {
-      total: proxyList.length,
+      total: list.length,
       liveCount: validLive.length,
       liveProxies: validLive,
       details: results
@@ -146,7 +168,10 @@ class UsernameSniperService {
    * Gửi thông báo Discord Webhook
    */
   async sendWebhookNotification(title, description, color = 0x38bdf8, fields = []) {
-    if (!this.webhookUrl || !this.webhookUrl.startsWith('http')) return;
+    // Chỉ cho phép webhook Discord thật (trước đây chỉ cần startsWith('http') => SSRF tới host nội bộ)
+    if (!this.webhookUrl || !/^https:\/\/(canary\.|ptb\.)?discord(app)?\.com\/api\/(v\d+\/)?webhooks\//.test(this.webhookUrl)) {
+      return;
+    }
 
     try {
       const payload = JSON.stringify({
@@ -184,8 +209,14 @@ class UsernameSniperService {
   /**
    * Bắt đầu tiến trình Sniper
    */
-  async startSniper(config = {}) {
+  async startSniper(config = {}, ctx = {}) {
+    const ownerId = ctx && ctx.ownerId ? String(ctx.ownerId) : null;
+    const isSuper = Boolean(ctx && ctx.isSuper);
+
     if (this.status === 'running') {
+      if (this.ownerId && ownerId && !isSuper && this.ownerId !== ownerId) {
+        return { ok: false, error: 'Sniper đang chạy cho người dùng khác. Vui lòng thử lại sau.' };
+      }
       return { ok: false, error: 'Sniper đang trong tiến trình chạy!' };
     }
 
@@ -196,19 +227,21 @@ class UsernameSniperService {
       password = '',
       webhookUrl = '',
       intervalMs = 1500
-    } = config;
+    } = config || {};
 
     const cleanUsernames = (Array.isArray(targetUsernames) ? targetUsernames : String(targetUsernames).split(/[\n,]/))
-      .map(u => u.trim().toLowerCase().replace(/^@/, ''))
-      .filter(u => u.length >= 2 && u.length <= 32);
+      .map(u => String(u).trim().toLowerCase().replace(/^@/, ''))
+      .filter(u => u.length >= 2 && u.length <= 32)
+      .slice(0, 200);
 
     if (cleanUsernames.length === 0) {
       return { ok: false, error: 'Vui lòng nhập ít nhất 1 username mục tiêu cần snipe!' };
     }
 
     const rawProxies = (Array.isArray(proxies) ? proxies : String(proxies).split(/\r?\n/))
-      .map(p => p.trim())
-      .filter(Boolean);
+      .map(p => String(p).trim())
+      .filter(Boolean)
+      .slice(0, 200);
 
     if (rawProxies.length === 0) {
       return { 
@@ -217,11 +250,17 @@ class UsernameSniperService {
       };
     }
 
+    const cleanWebhook = String(webhookUrl || '').trim();
+    if (cleanWebhook && !/^https:\/\/(canary\.|ptb\.)?discord(app)?\.com\/api\/(v\d+\/)?webhooks\//.test(cleanWebhook)) {
+      return { ok: false, error: 'Webhook URL không hợp lệ. Chỉ chấp nhận webhook Discord (https://discord.com/api/webhooks/...)' };
+    }
+
+    this.ownerId = ownerId;
     this.targetUsernames = cleanUsernames;
     this.proxies = rawProxies;
-    this.token = token.trim();
-    this.password = password.trim();
-    this.webhookUrl = webhookUrl.trim();
+    this.token = String(token || '').trim();
+    this.password = String(password || '').trim();
+    this.webhookUrl = cleanWebhook;
     this.intervalMs = Math.max(800, Number(intervalMs) || 1500);
     this.attempts = 0;
     this.currentProxyIndex = 0;
@@ -489,8 +528,10 @@ class UsernameSniperService {
       return Math.random() > 0.5 ? '_' : '.';
     };
 
-    // Hỗ trợ sinh tối đa 10,000,000 (10 triệu) username
-    const targetCount = Math.max(1, Math.min(10000000, Number(count) || 4));
+    // Giới hạn trần sinh username: trước đây cho tới 10 triệu và chạy đồng bộ
+    // trên main thread => treo cả máy chủ (DoS).
+    const MAX_GENERATE = 20000;
+    const targetCount = Math.max(1, Math.min(MAX_GENERATE, Number(count) || 4));
     const results = new Set();
     let tries = 0;
     let duplicateStreak = 0;
@@ -570,7 +611,12 @@ class UsernameSniperService {
     return Array.from(results);
   }
 
-  stopSniper() {
+  stopSniper(ctx = {}) {
+    const ownerId = ctx && ctx.ownerId ? String(ctx.ownerId) : null;
+    const isSuper = Boolean(ctx && ctx.isSuper);
+    if (this.ownerId && ownerId && !isSuper && this.ownerId !== ownerId) {
+      return { ok: false, error: 'Tiến trình Sniper đang thuộc về người dùng khác.' };
+    }
     this.status = 'stopped';
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;

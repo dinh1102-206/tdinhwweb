@@ -1,0 +1,17 @@
+# Không đưa secret, dữ liệu runtime và rác vào image
+node_modules
+npm-debug.log
+.env
+.env.*
+!.env.example
+data
+firebase-key*.json
+*-firebase-adminsdk-*.json
+public/uploads
+new
+.git
+.gitignore
+.dockerignore
+*.md
+*.log
+*.zip

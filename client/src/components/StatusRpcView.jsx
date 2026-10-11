@@ -1088,7 +1088,7 @@ if __name__ == "__main__":
         })
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Khởi động Bot VR thất bại');
+      if (!res.ok || !data.data) throw new Error(data.error || 'Khởi động Bot VR thất bại');
       setBotVrStatus(data.data);
       setBotTokenInput('');
       const msg = '🚀 Đã kích hoạt Bot VR thành công! Bot đang mang huy hiệu kính VR xanh trên Discord.';
@@ -1109,6 +1109,7 @@ if __name__ == "__main__":
     try {
       const res = await fetch('/api/bot-vr/stop', { method: 'POST' });
       const data = await res.json();
+      if (!res.ok || !data.data) throw new Error(data.error || 'Dừng Bot VR thất bại');
       setBotVrStatus(data.data);
       const msg = '⏹️ Đã dừng Bot VR Gateway.';
       setBotFeedback(msg);
@@ -1134,6 +1135,7 @@ if __name__ == "__main__":
         })
       });
       const data = await res.json();
+      if (!res.ok || !data.data) throw new Error(data.error || 'Cập nhật Bot VR thất bại');
       setBotVrStatus(data.data);
       const msg = '✅ Đã cập nhật trạng thái hiển thị cho Bot VR';
       setBotFeedback(msg);

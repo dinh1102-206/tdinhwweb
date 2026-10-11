@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { useModal } from '../context/ModalContext';
 import TokenGuideModal from './TokenGuideModal';
-import TurnstileWidget from './TurnstileWidget';
+import { readApiError } from '../utils/api';
 
 export default function TokenManagerView({ sessions, onRefresh }) {
   const { confirm, toast } = useModal();
@@ -141,11 +141,17 @@ export default function TokenManagerView({ sessions, onRefresh }) {
 
     setLoading(true);
     try {
-      for (const s of (sessions || [])) {
-        await fetch(`/api/sessions/${s.id}`, { method: 'DELETE' });
-      }
+      const list = sessions || [];
+      const results = await Promise.allSettled(
+        list.map((s) => fetch(`/api/sessions/${s.id}`, { method: 'DELETE' }))
+      );
+      const failed = results.filter((r) => r.status === 'rejected' || !r.value.ok).length;
       if (onRefresh) onRefresh();
-      toast('Đã dọn dẹp sạch toàn bộ kho token!', 'success');
+      if (failed > 0) {
+        toast(`Đã xoá ${list.length - failed}/${list.length} token, ${failed} token lỗi khi xoá.`, 'error');
+      } else {
+        toast('Đã dọn dẹp sạch toàn bộ kho token!', 'success');
+      }
     } catch (err) {
       toast('Lỗi: ' + err.message, 'error');
     } finally {
@@ -181,7 +187,8 @@ export default function TokenManagerView({ sessions, onRefresh }) {
   // Xóa lẻ 1 token
   const handleDeleteSingle = async (id) => {
     try {
-      await fetch(`/api/sessions/${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/sessions/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error(await readApiError(res, 'Gỡ token thất bại'));
       toast('Đã gỡ bỏ token khỏi kho!', 'info');
       if (onRefresh) onRefresh();
     } catch (err) {

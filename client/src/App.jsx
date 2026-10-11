@@ -92,17 +92,41 @@ export default function App() {
   };
 
   useEffect(() => {
-    // 1. Check for login token passed via URL (e.g. from OAuth2 callback or demo login)
+    // 1. Nhận "login code" dùng một lần từ URL (OAuth2 callback / demo login) rồi đổi lấy authToken.
+    //    Auth token vĩnh viễn KHÔNG bao giờ được đặt trên URL nữa.
     const params = new URLSearchParams(window.location.search);
-    const tokenParam = params.get('token');
-    if (tokenParam) {
-      localStorage.setItem('td_auth_token', tokenParam.trim());
+    const loginCode = params.get('login_code');
+    if (loginCode || params.has('token')) {
+      params.delete('login_code');
       params.delete('token');
       const cleanSearch = params.toString() ? `?${params.toString()}` : '';
       window.history.replaceState({}, document.title, `${window.location.pathname}${cleanSearch}${window.location.hash}`);
     }
 
-    fetchUser();
+    const bootstrap = async () => {
+      if (loginCode) {
+        try {
+          const res = await fetch('/api/auth/exchange', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: loginCode })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.authToken) {
+              localStorage.setItem('td_auth_token', data.authToken);
+            }
+          } else {
+            setAuthError('Mã đăng nhập đã hết hạn hoặc đã được dùng. Vui lòng đăng nhập lại.');
+          }
+        } catch (_) {
+          setAuthError('Không kết nối được máy chủ để hoàn tất đăng nhập.');
+        }
+      }
+      await fetchUser();
+    };
+
+    bootstrap();
 
     const handlePopState = () => {
       const route = parseCurrentRoute();
@@ -133,6 +157,20 @@ export default function App() {
     };
   }, []);
 
+  // Track scroll percentage for smooth top progress indicator (inspired by modern landing pages)
+  const [scrollProgress, setScrollProgress] = useState(0);
+  useEffect(() => {
+    const handleScroll = () => {
+      const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (totalScroll > 0) {
+        const currentProgress = window.scrollY / totalScroll;
+        setScrollProgress(Math.min(1, Math.max(0, currentProgress)));
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   // Global Shortcut: Ctrl+K / Cmd+K to open Command Palette
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -147,7 +185,8 @@ export default function App() {
 
   const handleSelectView = (view, tab) => {
     if (view === 'dashboard' && !user) {
-      window.location.href = '/auth/discord';
+      // Dùng đúng backend đã cấu hình (quan trọng khi chạy trên GitHub Pages)
+      window.location.href = resolveBackendUrl('/auth/discord');
       return;
     }
     const nextTab = tab || (view === 'dashboard' ? (activeTab || 'tokens') : '');
@@ -175,6 +214,13 @@ export default function App() {
 
   return (
     <div>
+      {/* Top scroll progress indicator */}
+      <div 
+        className="site-scroll-progress" 
+        style={{ transform: `scaleX(${scrollProgress})` }} 
+        aria-hidden="true" 
+      />
+
       {/* Anti-Steal & Anti-Skid Security Shield */}
       <SecurityGuard />
 

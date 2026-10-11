@@ -50,68 +50,82 @@ export default function VoiceView({ sessions, onRefresh }) {
   };
 
   // Đếm ngược Hẹn Giờ Tắt (Sleep Timer)
+  // LƯU Ý: side effect (fetch/toast) KHÔNG được đặt trong updater của setState —
+  // React StrictMode gọi updater 2 lần nên trước đây lệnh rời voice bị gửi trùng.
   useEffect(() => {
     if (sleepSecondsLeft === null || sleepSecondsLeft <= 0) return;
     const interval = setInterval(() => {
-      setSleepSecondsLeft(prev => {
-        if (prev <= 1) {
-          fetch('/api/sessions/voice-all', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'leave' })
-          }).then(() => {
-            if (onRefresh) onRefresh();
-            toast('⏰ Hết giờ hẹn (Sleep Timer)! Đã tự động cho toàn bộ token rời Voice.', 'info');
-          }).catch(() => {});
-          return null;
-        }
-        return prev - 1;
-      });
+      setSleepSecondsLeft((prev) => (prev === null ? null : Math.max(0, prev - 1)));
     }, 1000);
     return () => clearInterval(interval);
   }, [sleepSecondsLeft]);
 
-  // Vòng lặp Anti-Ban Mô Phỏng Người Dùng Thật
+  // Bộ đếm về 0 => thực hiện hành động (tách riêng khỏi updater)
+  useEffect(() => {
+    if (sleepSecondsLeft !== 0) return;
+    setSleepSecondsLeft(null);
+    fetch('/api/sessions/voice-all', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'leave' })
+    })
+      .then(() => {
+        if (onRefresh) onRefresh();
+        toast('⏰ Hết giờ hẹn (Sleep Timer)! Đã tự động cho toàn bộ token rời Voice.', 'info');
+      })
+      .catch(() => {});
+  }, [sleepSecondsLeft]);
+
+  // Đếm ngược chu kỳ Anti-Ban
   useEffect(() => {
     if (!humanCycleEnabled || !guildId || !channelId) return;
+    if (cyclePhase === 'idle') return; // đã "rời tất cả" thì không tự vào lại
     const interval = setInterval(() => {
-      setCycleSecondsLeft(prev => {
-        if (prev <= 1) {
-          if (cyclePhase === 'active') {
-            fetch('/api/sessions/voice-all', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'leave' })
-            }).then(() => {
-              if (onRefresh) onRefresh();
-              toast(`☕ Chu kỳ mô phỏng: Đang tạm nghỉ ${restMinutes} phút để tránh bị Discord nghi ngờ!`, 'info');
-            }).catch(() => {});
-            setCyclePhase('resting');
-            return restMinutes * 60;
-          } else {
-            fetch('/api/sessions/voice-all', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                action: 'join',
-                guildId: guildId.trim(),
-                channelId: channelId.trim(),
-                mute,
-                deaf
-              })
-            }).then(() => {
-              if (onRefresh) onRefresh();
-              toast('🟢 Chu kỳ mô phỏng: Hết giờ giải lao, đã tự động vào lại Voice!', 'success');
-            }).catch(() => {});
-            setCyclePhase('active');
-            return stayMinutes * 60;
-          }
-        }
-        return prev - 1;
-      });
+      setCycleSecondsLeft((prev) => (prev === null ? null : Math.max(0, prev - 1)));
     }, 1000);
     return () => clearInterval(interval);
-  }, [humanCycleEnabled, cyclePhase, guildId, channelId, mute, deaf, stayMinutes, restMinutes]);
+  }, [humanCycleEnabled, cyclePhase, guildId, channelId]);
+
+  // Vòng lặp Anti-Ban Mô Phỏng Người Dùng Thật (side effect nằm ngoài updater)
+  useEffect(() => {
+    if (!humanCycleEnabled || !guildId || !channelId) return;
+    if (cyclePhase === 'idle') return;
+    if (cycleSecondsLeft !== 0) return;
+
+    if (cyclePhase === 'active') {
+      fetch('/api/sessions/voice-all', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'leave' })
+      })
+        .then(() => {
+          if (onRefresh) onRefresh();
+          toast(`☕ Chu kỳ mô phỏng: Đang tạm nghỉ ${restMinutes} phút để tránh bị Discord nghi ngờ!`, 'info');
+        })
+        .catch(() => {});
+      setCyclePhase('resting');
+      setCycleSecondsLeft(restMinutes * 60);
+    } else {
+      fetch('/api/sessions/voice-all', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'join',
+          guildId: guildId.trim(),
+          channelId: channelId.trim(),
+          mute,
+          deaf
+        })
+      })
+        .then(() => {
+          if (onRefresh) onRefresh();
+          toast('🟢 Chu kỳ mô phỏng: Hết giờ giải lao, đã tự động vào lại Voice!', 'success');
+        })
+        .catch(() => {});
+      setCyclePhase('active');
+      setCycleSecondsLeft(stayMinutes * 60);
+    }
+  }, [cycleSecondsLeft, cyclePhase, humanCycleEnabled, guildId, channelId, mute, deaf, stayMinutes, restMinutes]);
 
   // Tự động load cấu hình đã lưu từ Backend
   useEffect(() => {

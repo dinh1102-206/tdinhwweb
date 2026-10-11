@@ -52,3 +52,18 @@ Mở trình duyệt: http://localhost:5173
 *   **Frontend**: React, Vite, Lucide-react, CSS (Theme Neumorphism/Glassmorphism).
 *   **Backend**: Express.js, session middleware, Discord OAuth2. Tích hợp upload đa CDN (Catbox, Litterbox).
 *   **Cloud API**: Hệ thống giả lập Gateway V10 giữ kết nối Voice và Status.
+
+## 4. Kiểm tra & bảo mật
+
+```bash
+npm run check               # kiểm tra cú pháp toàn bộ server + client
+npm run rotate-credentials  # làm sạch & làm mới credential trong thư mục data/
+```
+
+*   **Đọc [SECURITY.md](SECURITY.md) trước khi deploy.** Trong đó có danh sách credential cần rotate,
+    các biến môi trường bắt buộc (`NODE_ENV=production`, `SESSION_SECRET`, `ALLOWED_ORIGINS`...) và
+    toàn bộ thay đổi bảo mật đã áp dụng.
+*   Token/secret **không còn hardcode trong source**: bot token, Link4M key và Turnstile secret đều đọc
+    từ biến môi trường hoặc cấu hình Admin. Hãy rotate các key cũ vì chúng từng nằm trong source.
+*   Route `/auth/demo` và `/auth/demo-user` **tự động tắt khi `NODE_ENV=production`**.
+*   Auth token không còn xuất hiện trên URL: đăng nhập dùng `login_code` một lần, đổi lấy token qua API.

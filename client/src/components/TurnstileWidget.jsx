@@ -34,9 +34,9 @@ export default function TurnstileWidget({
         }
       })
       .catch(() => {
-        if (isMounted) {
-          setActiveSiteKey('1x00000000000000000000AA'); // Default Cloudflare test key
-        }
+        // KHÔNG fallback sang site key test của Cloudflare (key test luôn trả về pass
+        // => CAPTCHA coi như vô hiệu). Không có key thì không render widget.
+        if (isMounted) setActiveSiteKey('');
       });
 
     return () => {

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { readApiError } from '../utils/api';
 import { 
   ArrowRight, 
   Activity, 
@@ -90,6 +91,7 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'leave' })
       });
+      if (!res.ok) throw new Error(await readApiError(res, 'Không thể cho token rời phòng voice'));
       const data = await res.json();
       toast(`✅ Toàn bộ ${data.count || 0} token đã rời phòng voice.`, 'info');
       if (onRefresh) onRefresh();
@@ -104,6 +106,7 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
     setBulkLoading(true);
     try {
       const res = await fetch('/api/sessions/start-all', { method: 'POST' });
+      if (!res.ok) throw new Error(await readApiError(res, 'Không thể khởi chạy token'));
       const data = await res.json();
       toast(`⚡ Đã kích hoạt Gateway Heartbeat cho ${data.count || sessions.length} token!`, 'success');
       if (onRefresh) onRefresh();
@@ -127,6 +130,7 @@ export default function DashboardOverviewView({ user, sessions = [], onSelectTab
     setBulkLoading(true);
     try {
       const res = await fetch('/api/sessions/stop-all', { method: 'POST' });
+      if (!res.ok) throw new Error(await readApiError(res, 'Không thể dừng token'));
       const data = await res.json();
       toast(`⏹️ Đã tạm dừng toàn bộ ${data.count || 0} token.`, 'info');
       if (onRefresh) onRefresh();

@@ -38,7 +38,8 @@ async function sendAdminWebhook({ title, description, color = 0x38bdf8, fields =
     const res = await fetch(webhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(10000)
     });
 
     return res.ok;

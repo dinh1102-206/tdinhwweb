@@ -5,9 +5,11 @@ bin/
 
 # Environment and sensitive keys
 .env
-.env.local
+.env.*
+!.env.example
 *-firebase-adminsdk-*.json
 firebase-key.json
+firebase-key*.json
 
 # Data files (local database, partners, keys, users & sessions)
 data/*.json
@@ -17,10 +19,18 @@ data/*.json
 /dist/
 !public/dist/
 
+# Uploaded files (runtime user content)
+public/uploads/*
+!public/uploads/.gitkeep
+
 # OS / Editor files
 .DS_Store
 Thumbs.db
 *.log
 *.zip
-new/extracted/
 
+# Scratch / extracted artifacts
+new/
+tmp/
+*.tmp
+.dsh-*

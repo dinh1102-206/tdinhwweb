@@ -13,6 +13,7 @@ import {
   CheckCircle2, 
   ShieldAlert
 } from 'lucide-react';
+import { readApiError } from '../utils/api';
 
 export default function ConsoleView({ sessions = [] }) {
   const [logs, setLogs] = useState([]);
@@ -29,16 +30,38 @@ export default function ConsoleView({ sessions = [] }) {
         ? `/api/logs?sessionId=${encodeURIComponent(selectedSession)}` 
         : '/api/logs';
       const res = await fetch(url);
-      if (res.ok) {
-        const data = await res.json();
-        setLogs(data.logs || []);
+      if (!res.ok) {
+        const msg = await readApiError(res, 'Không tải được log từ máy chủ');
+        setLogs([{
+          id: 'log-fetch-error',
+          timeFormatted: new Date().toLocaleTimeString('vi-VN'),
+          type: 'error',
+          level: 'error',
+          sessionLabel: 'System',
+          text: '⚠️ ' + msg
+        }]);
+        return;
       }
-    } catch (_) {}
+      const data = await res.json();
+      setLogs(data.logs || []);
+    } catch (err) {
+      setLogs([{
+        id: 'log-fetch-error',
+        timeFormatted: new Date().toLocaleTimeString('vi-VN'),
+        type: 'error',
+        level: 'error',
+        sessionLabel: 'System',
+        text: '⚠️ Không kết nối được máy chủ: ' + err.message
+      }]);
+    }
   };
 
   useEffect(() => {
     fetchLogs();
-    const interval = setInterval(fetchLogs, 2000);
+    // Không gọi API khi tab đang ẩn để tránh tốn tài nguyên vô ích
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') fetchLogs();
+    }, 2000);
     return () => clearInterval(interval);
   }, [isPaused, selectedSession]);
 
@@ -50,9 +73,19 @@ export default function ConsoleView({ sessions = [] }) {
 
   const handleClearLogs = async () => {
     try {
-      await fetch('/api/logs/clear', { method: 'POST' });
+      const res = await fetch('/api/logs/clear', { method: 'POST' });
+      if (!res.ok) throw new Error(await readApiError(res, 'Không xoá được log'));
       setLogs([]);
-    } catch (_) {}
+    } catch (err) {
+      setLogs([{
+        id: 'log-clear-error',
+        timeFormatted: new Date().toLocaleTimeString('vi-VN'),
+        type: 'error',
+        level: 'error',
+        sessionLabel: 'System',
+        text: '⚠️ ' + err.message
+      }]);
+    }
   };
 
   const filteredLogs = logs.filter(l => {

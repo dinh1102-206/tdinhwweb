@@ -25,14 +25,14 @@ export default function CreditsView({ user, onRefreshUser }) {
 
   useEffect(() => {
     fetch('/api/packages')
-      .then(res => res.json())
+      .then(res => (res.ok ? res.json() : Promise.reject(new Error('Không tải được danh sách gói'))))
       .then(setPackages)
-      .catch(console.error);
+      .catch((err) => toast('Lỗi: ' + err.message, 'error'));
 
     fetch('/api/features/status')
-      .then(res => res.json())
+      .then(res => (res.ok ? res.json() : Promise.reject(new Error('Không tải được trạng thái tính năng'))))
       .then(setFeaturesStatus)
-      .catch(console.error);
+      .catch((err) => toast('Lỗi: ' + err.message, 'error'));
   }, []);
 
   const handlePurchase = async (pkgId) => {
@@ -44,9 +44,15 @@ export default function CreditsView({ user, onRefreshUser }) {
         body: JSON.stringify({ packageId: pkgId })
       });
       const data = await res.json();
+
+      // Server trả 202 + pending: chưa tích hợp cổng thanh toán nên credit KHÔNG tự cộng.
+      if (data && data.pending) {
+        toast(data.message || 'Đã ghi nhận yêu cầu nạp, vui lòng chờ Admin xác nhận.', 'info');
+        return;
+      }
       if (!res.ok) throw new Error(data.error || 'Nạp credit thất bại');
-      
-      toast(`Đã cộng thành công +${data.added} credit! Dữ liệu đã lưu vào Firestore.`, 'success');
+
+      toast(`Đã cộng thành công +${data.added} credit!`, 'success');
       if (onRefreshUser) onRefreshUser();
     } catch (err) {
       toast('Lỗi: ' + err.message, 'error');
