@@ -47,7 +47,7 @@ export default function TermsOfService({ onBack }) {
           Điều Khoản Dịch Vụ (Terms of Service)
         </h1>
         <p style={{ color: '#94a3b8', fontSize: '13.5px', lineHeight: 1.6, margin: 0 }}>
-          Cập nhật lần cuối: <strong>04/10/2026</strong>. Bằng việc truy cập hoặc sử dụng ứng dụng bot và các dịch vụ thuộc hệ sinh thái <strong>tdintasked</strong>, bạn đồng ý tuân thủ toàn bộ các điều khoản được quy định dưới đây.
+          Cập nhật lần cuối: <strong>04/10/2026</strong>. Bằng việc truy cập hoặc sử dụng ứng dụng bot và các dịch vụ thuộc hệ sinh thái <strong>noxis home</strong>, bạn đồng ý tuân thủ toàn bộ các điều khoản được quy định dưới đây.
         </p>
       </div>
 
@@ -76,7 +76,7 @@ export default function TermsOfService({ onBack }) {
               <strong>Hành vi nghiêm cấm:</strong> Nghiêm cấm sử dụng ứng dụng cho các hành vi quấy rối, phá hoại máy chủ, phân phối phần mềm độc hại, lừa đảo (phishing), vi phạm pháp luật hiện hành hoặc cố ý làm gián đoạn hạ tầng máy chủ của hệ thống.
             </li>
             <li>
-              <strong>Hạn ngạch &amp; Tỷ lệ request:</strong> Nghiêm cấm hành vi tấn công DDoS, spam request gây quá tải hệ thống API của tdintasked.
+              <strong>Hạn ngạch &amp; Tỷ lệ request:</strong> Nghiêm cấm hành vi tấn công DDoS, spam request gây quá tải hệ thống API của noxis home.
             </li>
           </ul>
         </section>
@@ -89,7 +89,7 @@ export default function TermsOfService({ onBack }) {
             Dịch vụ được cung cấp trên cơ sở nguyên trạng <em>"AS IS"</em> và <em>"AS AVAILABLE"</em>. Chúng tôi nỗ lực tối đa để duy trì thời gian hoạt động liên tục (uptime 99.9%), tuy nhiên không cam kết dịch vụ sẽ hoàn toàn không bị gián đoạn trong các trường hợp Discord thay đổi API, bảo trì máy chủ định kỳ hoặc sự cố mạng bất khả kháng.
           </p>
           <p style={{ color: '#cbd5e1', fontSize: '13.5px', lineHeight: 1.7, margin: 0 }}>
-            tdintasked không chịu trách nhiệm đối với bất kỳ thiệt hại trực tiếp hoặc gián tiếp nào, bao gồm nhưng không giới hạn ở việc tài khoản người dùng bị hạn chế tính năng hoặc cấm bởi Discord do vi phạm quy tắc sử dụng của nền tảng này.
+            noxis home không chịu trách nhiệm đối với bất kỳ thiệt hại trực tiếp hoặc gián tiếp nào, bao gồm nhưng không giới hạn ở việc tài khoản người dùng bị hạn chế tính năng hoặc cấm bởi Discord do vi phạm quy tắc sử dụng của nền tảng này.
           </p>
         </section>
 

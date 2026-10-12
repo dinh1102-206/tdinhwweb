@@ -47,7 +47,7 @@ export default function PrivacyPolicy({ onBack }) {
           Chính Sách Bảo Mật (Privacy Policy)
         </h1>
         <p style={{ color: '#94a3b8', fontSize: '13.5px', lineHeight: 1.6, margin: 0 }}>
-          Cập nhật lần cuối: <strong>04/10/2026</strong>. Chính sách này giải thích rõ ràng và minh bạch về cách ứng dụng và trang web <strong>tdintasked</strong> thu thập, lưu trữ, sử dụng và bảo vệ thông tin của bạn khi tích hợp với Discord.
+          Cập nhật lần cuối: <strong>04/10/2026</strong>. Chính sách này giải thích rõ ràng và minh bạch về cách ứng dụng và trang web <strong>noxis home</strong> thu thập, lưu trữ, sử dụng và bảo vệ thông tin của bạn khi tích hợp với Discord.
         </p>
       </div>
 

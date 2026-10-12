@@ -767,7 +767,7 @@ const handleVerifyLink = async (req, res) => {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lỗi Xác Minh - tdintasked</title>
+  <title>Lỗi Xác Minh - noxis home</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -844,7 +844,7 @@ const handleVerifyLink = async (req, res) => {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vượt Link Thành Công! +10 Points - tdintasked</title>
+  <title>Vượt Link Thành Công! +10 Points - noxis home</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1734,15 +1734,15 @@ app.post('/api/webhook/test', requireAuth, heavyLimiter, async (req, res) => {
 
   try {
     logger.sendDiscordWebhook(url, {
-      title: title || '⚡ Kiểm tra kết nối Webhook tdintasked',
-      description: description || 'Webhook của bạn đã được kết nối thành công với hệ thống tdintasked!',
+      title: title || '⚡ Kiểm tra kết nối Webhook noxis home',
+      description: description || 'Webhook của bạn đã được kết nối thành công với hệ thống noxis home!',
       color: 0x00f2fe,
       fields: [
         { name: 'Người gửi', value: `<@${req.session.discordId}>`, inline: true },
         { name: 'Thời gian', value: new Date().toLocaleString('vi-VN'), inline: true },
         { name: 'Trạng thái', value: '🟢 Hoạt động tốt 100%', inline: false }
       ],
-      footer: { text: 'tdintasked Webhook Manager' }
+      footer: { text: 'noxis home Webhook Manager' }
     });
     res.json({ ok: true, message: 'Đã gửi thông báo webhook thành công!' });
   } catch (err) {

@@ -170,7 +170,7 @@ export default function TokenManagerView({ sessions, onRefresh }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `tdintasked-tokens-${Date.now()}.txt`;
+    a.download = `noxis-home-tokens-${Date.now()}.txt`;
     a.click();
     URL.revokeObjectURL(url);
     toast('Đã tải xuống danh sách token thành công!', 'success');

@@ -239,7 +239,7 @@ export default function ConsoleView({ sessions = [] }) {
             <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#f43f5e', display: 'inline-block' }} />
             <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#fbbf24', display: 'inline-block' }} />
             <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#10b981', display: 'inline-block' }} />
-            <span style={{ fontSize: '11px', color: '#64748b', marginLeft: '10px', fontFamily: 'var(--font-mono)' }}>console://tdintasked.telemetry</span>
+            <span style={{ fontSize: '11px', color: '#64748b', marginLeft: '10px', fontFamily: 'var(--font-mono)' }}>console://noxishome.telemetry</span>
           </div>
           <span style={{ fontSize: '11px', color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
             {filteredLogs.length} events

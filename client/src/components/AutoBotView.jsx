@@ -239,7 +239,7 @@ export default function AutoBotView({ sessions = [], onRefreshSessions }) {
                 rows={3}
                 value={autoReplyText}
                 onChange={(e) => setAutoReplyText(e.target.value)}
-                placeholder="Ví dụ: Hiện tại mình đang AFK / bận học, có gì nhắn lại sau nhé! (tdintasked auto)"
+                placeholder="Ví dụ: Hiện tại mình đang AFK / bận học, có gì nhắn lại sau nhé! (noxis home auto)"
                 style={{
                   width: '100%',
                   background: 'rgba(5, 8, 16, 0.65)',

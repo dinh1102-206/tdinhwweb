@@ -138,7 +138,7 @@ export default function Navbar({ user, onNavigate, activeTab, onToggleMobileSide
             </div>
             <div>
               <span style={{ fontWeight: 900, fontSize: '16px', letterSpacing: '-0.03em', color: '#ffffff' }}>
-                TDINTASKED
+                NOXIS HOME
               </span>
               <span style={{ 
                 color: '#38bdf8', 

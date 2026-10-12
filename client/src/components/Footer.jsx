@@ -26,7 +26,7 @@ export default function Footer({ onNavigate }) {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
             <span style={{ fontWeight: 800, fontSize: '16px', color: '#ffffff', letterSpacing: '-0.03em' }}>
-              TDINTASKED<span style={{ color: '#94a3b8', fontSize: '13px', marginLeft: '2px', fontWeight: 600 }}>OS</span>
+              NOXIS HOME<span style={{ color: '#94a3b8', fontSize: '13px', marginLeft: '2px', fontWeight: 600 }}>OS</span>
             </span>
             <span style={{
               fontSize: '10px',
@@ -123,7 +123,7 @@ export default function Footer({ onNavigate }) {
         color: '#64748b',
         fontSize: '11.5px'
       }}>
-        <span>© {year} tdintasked. Mọi quyền được bảo lưu.</span>
+        <span>© {year} noxis home. Mọi quyền được bảo lưu.</span>
         <span>Không liên kết trực thuộc hoặc ủy quyền bởi Discord Inc.</span>
       </div>
     </footer>

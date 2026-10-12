@@ -71,7 +71,7 @@ export default function CustomerProfileView({ user, sessions, onRefreshUser, onL
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `tdintasked-backup-${user?.username || 'user'}-${Date.now()}.json`;
+    a.download = `noxis-home-backup-${user?.username || 'user'}-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -93,7 +93,7 @@ export default function CustomerProfileView({ user, sessions, onRefreshUser, onL
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <h3 style={{ fontSize: '20px', fontWeight: 800, color: '#f8fafc' }}>
-                {customNick || user?.username || 'Khách hàng tdintasked'}
+                {customNick || user?.username || 'Khách hàng noxis home'}
               </h3>
               <span className="pill-badge active" style={{ fontSize: '10.5px' }}>
                 <ShieldCheck size={12} color="#38bdf8" /> VERIFIED CLIENT
@@ -165,7 +165,7 @@ export default function CustomerProfileView({ user, sessions, onRefreshUser, onL
               {user?.createdAt ? new Date(user.createdAt).toLocaleDateString('vi-VN') : 'Mới tham gia'}
             </div>
             <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-              Hệ thống tdintasked
+              Hệ thống noxis home
             </div>
           </div>
         </div>

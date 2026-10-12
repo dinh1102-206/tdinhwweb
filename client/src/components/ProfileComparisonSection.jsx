@@ -85,7 +85,7 @@ export default function ProfileComparisonSection({ onGetStarted }) {
           Biến Profile Tầm Thường Thành Tâm Điểm Máy Chủ
         </h2>
         <p style={{ color: '#94a3b8', fontSize: '14.5px', maxWidth: '620px', margin: '0 auto', lineHeight: 1.6 }}>
-          Kéo thanh trượt để so sánh trực quan giữa tài khoản Discord thông thường và tài khoản được kích hoạt siêu công nghệ bởi tdintasked.
+          Kéo thanh trượt để so sánh trực quan giữa tài khoản Discord thông thường và tài khoản được kích hoạt siêu công nghệ bởi noxis home.
         </p>
       </div>
 
@@ -147,7 +147,7 @@ export default function ProfileComparisonSection({ onGetStarted }) {
                 borderRadius: '6px',
                 backdropFilter: 'blur(10px)'
               }}>
-                ✨ TDINTASKED ACTIVATED
+                ✨ NOXIS HOME ACTIVATED
               </span>
             </div>
 
@@ -190,7 +190,7 @@ export default function ProfileComparisonSection({ onGetStarted }) {
               </div>
 
               <div style={{ color: '#ffffff', fontWeight: 800, fontSize: '17px' }}>tdinh#1102</div>
-              <div style={{ color: '#94a3b8', fontSize: '12px', marginBottom: '14px' }}>Giữ kết nối Voice 24/7 • tdintasked OS</div>
+              <div style={{ color: '#94a3b8', fontSize: '12px', marginBottom: '14px' }}>Giữ kết nối Voice 24/7 • noxis home OS</div>
 
               {/* Rich Presence Activity */}
               <div style={{

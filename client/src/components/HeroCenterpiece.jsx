@@ -8,7 +8,7 @@ import React, { useRef, useState } from 'react';
  * - Comms: Gateway Sync & Token Stats
  */
 export default function HeroCenterpiece({
-  brandTag = 'TDINTASKED // 24-7 PRESENCE',
+  brandTag = 'NOXIS HOME // 24-7 PRESENCE',
   title = 'Biến profile của bạn thành nơi trưng bày sở thích',
   description = 'Hạ tầng đám mây giữ kết nối voice channel vĩnh cửu, giả lập Rich Presence đa nền tảng.',
   accentColor = '#ffffff',
@@ -129,7 +129,7 @@ export default function HeroCenterpiece({
           style={{ cursor: 'pointer' }}
         >
           {characterImg
-            ? <img src={characterImg} alt="Linh vật tdintasked" draggable={false} />
+            ? <img src={characterImg} alt="Linh vật noxis home" draggable={false} />
             : <div style={{ aspectRatio: '3/4', borderRadius: 24, background: 'rgba(255,255,255,.04)', border: '1px dashed rgba(255,255,255,.2)' }} />}
 
           {/* Sóng xung kích Shockwaves */}

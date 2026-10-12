@@ -340,7 +340,7 @@ export default function CommandPaletteModal({ isOpen, onClose, onSelectAction, u
             <span>↑↓ để di chuyển</span>
             <span>↵ để chọn</span>
           </div>
-          <span style={{ color: '#38bdf8', fontWeight: 600 }}>TDINTASKED SPOTLIGHT SEARCH</span>
+          <span style={{ color: '#38bdf8', fontWeight: 600 }}>NOXIS HOME SPOTLIGHT SEARCH</span>
         </div>
       </div>
     </div>

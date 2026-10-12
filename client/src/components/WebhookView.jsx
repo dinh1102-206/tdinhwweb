@@ -13,7 +13,7 @@ import {
 
 export default function WebhookView({ sessions = [], onRefreshSessions }) {
   const [webhookUrl, setWebhookUrl] = useState('');
-  const [testTitle, setTestTitle] = useState('⚡ Thông báo thử nghiệm tdintasked');
+  const [testTitle, setTestTitle] = useState('⚡ Thông báo thử nghiệm noxis home');
   const [testDesc, setTestDesc] = useState('Hệ thống webhook thông báo của bạn đã sẵn sàng tiếp nhận sự kiện!');
   const [sending, setSending] = useState(false);
   const [statusMsg, setStatusMsg] = useState({ text: '', type: '' });

@@ -62,7 +62,7 @@ export default function Hero({ user, onGetStarted, onOpenPalette }) {
       id: 'vscode',
       name: 'Visual Studio Code',
       type: 'DEVELOPING IN VS CODE',
-      details: 'Workspace: tdintasked-cluster',
+      details: 'Workspace: noxis-home-cluster',
       state: 'Editing: server.js (3,240 lines)',
       icon: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=160&auto=format&fit=crop&q=80',
       badge: '💻 DEV PRO'
@@ -225,7 +225,7 @@ export default function Hero({ user, onGetStarted, onOpenPalette }) {
         </div>
 
         <h1 className="hero-main-heading">
-          <span className="brand-title-line" style={{ letterSpacing: '-0.04em' }}>TDINTASKED</span>
+          <span className="brand-title-line" style={{ letterSpacing: '-0.04em' }}>NOXIS HOME</span>
           <span className="brand-subtitle-line">
             Đẳng cấp tự động hóa Discord <span className="brand-highlight">hoàn toàn độc bản.</span>
           </span>
@@ -505,7 +505,7 @@ export default function Hero({ user, onGetStarted, onOpenPalette }) {
                 </div>
                 <div>
                   <div style={{ color: '#ffffff', fontWeight: 750, fontSize: '15px' }}>
-                    🔊 ❄️ Chill Voice 24/7 [tdintasked Gateway]
+                    🔊 ❄️ Chill Voice 24/7 [noxis home Gateway]
                   </div>
                   <div style={{ color: '#94a3b8', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span>Bitrate: 384 kbps</span>

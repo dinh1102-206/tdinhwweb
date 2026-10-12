@@ -318,7 +318,7 @@ export default function Dashboard({
               </div>
               <div>
                 <div style={{ fontSize: '13px', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-                  tdintasked <span style={{ color: '#94a3b8', fontWeight: 500 }}>OS</span>
+                  noxis home <span style={{ color: '#94a3b8', fontWeight: 500 }}>OS</span>
                 </div>
                 <div style={{ fontSize: '10px', color: '#64748b', fontFamily: 'var(--font-mono, monospace)', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '2px' }}>
                   <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 6px #10b981' }} />
